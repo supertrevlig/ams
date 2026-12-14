@@ -1,6 +1,6 @@
 # Job Ad Pipeline — Plan
 
-Status: design settled, nothing implemented yet. This document is the handoff for a fresh session.
+Status: design settled; milestone 1 (scaffold) implemented. Next: milestone 2. This document is the handoff for a fresh session.
 
 ## Goal
 
@@ -43,10 +43,11 @@ Swagger: `https://links.api.jobtechdev.se/swagger.json` (Swagger 2.0, API v1.4.7
 
 - Snapshot contains **41,532 records**, all with `isValid = true`, zero duplicate `id`s. The search API reported `total.value = 41532` — the two agree.
 - 38,837,443 bytes gzipped; member is `jobtechdev/minio/arkiv/output.json`, 321,515,290 bytes uncompressed, one JSON object per line, LF-terminated.
+- Reading the full file in DuckDB with the explicit column contract below: **1.5 s**.
 - File lands at **~17:14 UTC daily** (measured 17:13:51–17:14:56 across six consecutive days).
 - **1,247 files** available, `2021-03-31` through today.
 - New ads per day: **1,796–2,582 on weekdays**, 196–296 on weekends.
-- `firstSeen` range within a snapshot: 2025-03-06 → 2026-12-14 (long-running ads persist ~21 months).
+- `firstSeen` range within a snapshot: 2024-01-26 → 2026-12-14 (long-running ads persist almost 3 years).
 - Stream + `JSON.parse` all records in Node 26: **7.7 s, 93 MB RSS**. Python equivalent: 14.5 s. Either is fine; Node is not the bottleneck.
 
 ### Gotchas
@@ -71,14 +72,17 @@ original_source_links, sourceLinks, ssyk_lvl4, text_enrichments_results,
 workplace_addresses
 ```
 
-`originalJobPosting`: `@context, @type, datePosted, employmentType, experienceRequirements, hiringOrganization, identifier, jobLocation, relevantOccupation, scraper, title, totalJobOpenings, url, validThrough`.
+`originalJobPosting`: `@context, @type, baseSalary, datePosted, educationRequirements, employmentType, experienceRequirements, hiringOrganization, identifier, jobLocation, occupationalCategory, relevantOccupation, scraper, skills, title, totalJobOpenings, url, validThrough`.
 
 Data-quality notes from the Dec 14 file:
 
 - 867 records have no `application_deadline`.
 - 5 records have `hiringOrganization.name: null`.
-- `sourceLinks` length ranges 1–49 (1 for 36,623 records).
-- `workplace_addresses` can be empty.
+- `sourceLinks` length ranges 1–49 (1 for 36,624 records).
+- `workplace_addresses` is empty in 19,136 records (46%).
+- `ssyk_lvl4` is a four-digit string and leading zeros are significant (`"0110"`), so it is stored as text, not INTEGER.
+- `relevantOccupation` is missing in 1,056 records. When present, `occupationalCategory` is an object in 39,925 records, a string in 217, and absent in 334. The whole field is stored as JSON.
+- `jobLocation` is an object in most records and an array in some. It is not loaded; `workplace_addresses` covers location.
 - No malformed lines. (An earlier claim of 2 bad lines was a Python text-mode artifact; a byte-level check found none, and Node parsed all 41,532.)
 
 ## Architecture
@@ -153,9 +157,9 @@ No retry loop: a 404 is reported plainly, because a human is running this.
 
 ### Tables (migrations/001_init.sql)
 
-- `schema_migrations(version INTEGER PK, applied_at TIMESTAMP)`
+- `schema_migrations(version INTEGER PK, applied_at TIMESTAMP)` — created by `db.ts` before applying numbered files
 - `stage_runs(stage VARCHAR, run_date DATE, status VARCHAR, records_raw INTEGER, inserted INTEGER, updated INTEGER, deleted INTEGER, duration_ms BIGINT, error VARCHAR, started_at TIMESTAMP, finished_at TIMESTAMP, PRIMARY KEY (stage, run_date, started_at))`
-- `ingest_ads(...)` — current state, one row per `id`, flattened, plus `canonical_hash`, `first_seen_snapshot`, `last_seen_snapshot`
+- `ingest_ads(...)` — current state, one row per `id`, flattened: `headline, employer_name, employer_url, url, identifier, employment_type, date_posted, valid_through, application_deadline, published_at, first_seen, detected_language, is_valid, ssyk_lvl4, occupation, brief_description, source_links, workplace_addresses, text_enrichments_results, source_hash, canonical_hash, first_seen_snapshot, last_seen_snapshot`
 - `ingest_ad_events(snapshot_date, id, event, hash_before, hash_after)` — `inserted | updated | deleted`
 - Views: `ads` over `ingest_ads`, `ad_events` over `ingest_ad_events`, `jobs_deduped` (see below)
 
@@ -176,7 +180,7 @@ SELECT * FROM read_json($path, format='newline_delimited', columns={
   application_deadline: 'TIMESTAMP',
   brief_description: 'VARCHAR',
   date_to_display_as_publish_date: 'TIMESTAMP',
-  ssyk_lvl4: 'INTEGER',
+  ssyk_lvl4: 'VARCHAR',
   sourceLinks: 'STRUCT(displayName VARCHAR, link VARCHAR)[]',
   workplace_addresses: 'STRUCT(municipality VARCHAR, region VARCHAR, country VARCHAR)[]',
   text_enrichments_results: 'JSON',
@@ -185,13 +189,15 @@ SELECT * FROM read_json($path, format='newline_delimited', columns={
     url VARCHAR,
     identifier VARCHAR,
     employmentType VARCHAR,
-    hiringOrganization STRUCT(name VARCHAR),
-    relevantOccupation STRUCT(occupationalCategory VARCHAR)
+    datePosted DATE,
+    validThrough DATE,
+    hiringOrganization STRUCT(name VARCHAR, url VARCHAR),
+    relevantOccupation JSON
   )'
 });
 ```
 
-Verify these struct definitions against the real nested shape before committing — this is the one part of the SQL that should be tested against the file rather than written blind. `read_json_objects` is the escape hatch if a field resists typing.
+Verified against all 41,532 records on 2026-12-14: this contract loads cleanly in 1.5 s. Extra JSON keys (`*_concept_id` inside `workplace_addresses`, `skills` etc. inside `originalJobPosting`) are ignored by the explicit struct types. Polymorphic fields stay JSON (`relevantOccupation`) or are dropped (`jobLocation`). `read_json_objects` remains the escape hatch if another field resists typing.
 
 ### Delta
 
@@ -222,10 +228,12 @@ Lossless at rest, changeable at query time:
 CREATE VIEW jobs_deduped AS
 SELECT * FROM ads
 QUALIFY row_number() OVER (
-  PARTITION BY normalize(headline), normalize(employer_name)
+  PARTITION BY lower(trim(headline)), lower(trim(employer_name))
   ORDER BY first_seen
 ) = 1;
 ```
+
+DuckDB has no `normalize()`; accent folding would be `strip_accents`, deferred until stage 2 owns real normalization.
 
 ### CLI
 
@@ -253,7 +261,7 @@ raw kept   data/raw/2026-12-14.tar.gz (38 MB)
 
 ## Config
 
-`tsconfig.json`: `module: "nodenext"`, `target: "es2025"`, `strict: true`, `noEmit: true`, `allowImportingTsExtensions: true`, `erasableSyntaxOnly: true`.
+`tsconfig.json`: `module: "nodenext"`, `target: "es2025"`, `strict: true`, `noEmit: true`, `allowImportingTsExtensions: true`, `erasableSyntaxOnly: true`, plus `verbatimModuleSyntax: true` and `types: ["node"]`.
 
 `erasableSyntaxOnly` makes the compiler reject syntax that Node's type stripping cannot handle (enums, namespaces, parameter properties), so `node src/cli.ts` can never drift from `tsc --noEmit`. Relative imports must end in `.ts`.
 
@@ -269,9 +277,9 @@ DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will
 
 ## Milestones
 
-1. Scaffold: `package.json`, `tsconfig.json`, `.gitignore`, `db.ts`, `log.ts`, `cli.ts`, `migrations/001_init.sql`.
+1. Scaffold: `package.json`, `tsconfig.json`, `.gitignore`, `db.ts`, `log.ts`, `cli.ts`, `migrations/001_init.sql`. — done.
 2. Fetch + extract for a single date, verified by sha256 and file size.
-3. Load one snapshot into DuckDB; verify column mapping against the real nested structs.
+3. Load one snapshot into DuckDB using the verified column contract.
 4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views.
 5. Report output and `stage_runs` bookkeeping.
 6. Fixture + test covering: null `hiringOrganization.name`, 49-element `sourceLinks`, empty `workplace_addresses`, missing `application_deadline`, `text_enrichments_results` as JSON.

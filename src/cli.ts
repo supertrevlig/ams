@@ -1,0 +1,100 @@
+import { parseArgs } from 'node:util';
+import { log, printReport, type Stage } from './log.ts';
+
+// One line per stage. Adding a stage means adding its folder and this entry.
+const stages: Record<string, Stage> = {};
+
+const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Stockholm',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function todayStockholm(): string {
+  return stockholmDate.format(new Date());
+}
+
+function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function printUsage(): void {
+  const names = Object.keys(stages).sort();
+  const list = names.length === 0 ? '  (none yet)' : names.map((name) => `  ${name}`).join('\n');
+  console.log(`Usage: node src/cli.ts <stage> [options]
+
+Stages:
+${list}
+
+Options:
+  --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
+  --dry-run           run the stage, then roll back
+  -h, --help          show this help`);
+}
+
+async function main(): Promise<number> {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: process.argv.slice(2),
+      allowPositionals: true,
+      options: {
+        date: { type: 'string' },
+        'dry-run': { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+      },
+    });
+  } catch (error) {
+    log.error(error instanceof Error ? error.message : String(error));
+    printUsage();
+    return 2;
+  }
+
+  const { values, positionals } = parsed;
+  if (values.help === true) {
+    printUsage();
+    return 0;
+  }
+  if (positionals.length === 0) {
+    printUsage();
+    return 2;
+  }
+
+  const [name, ...extra] = positionals;
+  if (extra.length > 0) {
+    log.error(`unexpected arguments: ${extra.join(' ')}`);
+    return 2;
+  }
+
+  const stage = stages[name];
+  if (stage === undefined) {
+    log.error(`unknown stage: ${name}`);
+    printUsage();
+    return 2;
+  }
+
+  const date = values.date ?? todayStockholm();
+  if (!isIsoDate(date)) {
+    log.error(`invalid --date: ${date} (expected YYYY-MM-DD)`);
+    return 2;
+  }
+
+  const report = await stage({ date, dryRun: values['dry-run'] });
+  printReport(report);
+  return 0;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    log.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  },
+);
