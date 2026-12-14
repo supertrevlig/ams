@@ -1,6 +1,6 @@
 # Job Ad Pipeline — Plan
 
-Status: design settled; milestones 1–3 (scaffold, fetch + extract, typed staging) implemented. Next: milestone 4 (delta + upsert). This document is the handoff for a fresh session.
+Status: design settled; milestones 1–4 (scaffold, fetch + extract, typed staging, delta + upsert) implemented. Next: milestone 5 (report + `stage_runs`). This document is the handoff for a fresh session.
 
 ## Goal
 
@@ -219,6 +219,13 @@ WHERE a.id IS NULL OR n.id IS NULL
 
 Then delete removed ids and upsert changed/added rows into `ingest_ads`.
 
+Implemented in `delta.sql` with two deviations, both measured:
+
+- `canonical_hash` is `md5` over the flattened content columns: title, employer name/url, ad url, identifier, employment type, date posted, valid through, application deadline, publish date, language, validity, SSYK, occupation JSON, description, source links, workplace addresses. Source `firstSeen`/`hashsum` and the enrichment JSON are excluded, so enrichment-only churn does not emit events.
+- The current state is rebuilt with `DELETE` + vectorized `INSERT`, not `UPDATE`. DuckDB's row-wise `UPDATE ... FROM` over this wide table measured **563 s** for a no-op day versus **3.3 s** for the rebuild. `previous` supplies `first_seen_snapshot`; `last_seen_snapshot` advances for every ad in the snapshot.
+
+`--dry-run` runs staging and delta, reports the counts, then rolls back.
+
 Expiry is a disappearance, so `deleted` events are the only record that an ad closed. Keep them forever.
 
 ### Dedupe
@@ -281,7 +288,7 @@ DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will
 1. Scaffold: `package.json`, `tsconfig.json`, `.gitignore`, `db.ts`, `log.ts`, `cli.ts`, `migrations/001_init.sql`. — done.
 2. Fetch + extract for a single date, verified by sha256 and file size. — done.
 3. Load one snapshot into DuckDB using the verified column contract. — done (staging only; the run rolls back until delta exists).
-4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views.
+4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views. — done (rebuild instead of UPDATE; see Delta).
 5. Report output and `stage_runs` bookkeeping.
 6. Fixture + test covering: null `hiringOrganization.name`, 49-element `sourceLinks`, empty `workplace_addresses`, missing `application_deadline`, `text_enrichments_results` as JSON.
 
