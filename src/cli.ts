@@ -1,8 +1,11 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
+import { run as runIngest } from './stages/ingest/index.ts';
 
 // One line per stage. Adding a stage means adding its folder and this entry.
-const stages: Record<string, Stage> = {};
+const stages: Record<string, Stage> = {
+  ingest: runIngest,
+};
 
 const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Stockholm',

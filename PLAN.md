@@ -1,6 +1,6 @@
 # Job Ad Pipeline — Plan
 
-Status: design settled; milestone 1 (scaffold) implemented. Next: milestone 2. This document is the handoff for a fresh session.
+Status: design settled; milestones 1–2 (scaffold, fetch + extract) implemented. Next: milestone 3. This document is the handoff for a fresh session.
 
 ## Goal
 
@@ -145,7 +145,8 @@ Adding a stage = one folder + one line in `cli.ts`. If a change requires touchin
 10  HEAD tarball
       404 -> fail fast with "not published yet, expected after ~17:15 UTC"
 15  download to data/raw/<date>.tar.gz.part
-      verify content-length and sha256, then atomic rename
+      verify byte count against content-length, compute sha256 (the source
+      publishes no checksum), then atomic rename
 20  tar -xOzf <tarball> jobtechdev/minio/arkiv/output.json > data/tmp/<date>.jsonl
 25  DuckDB: BEGIN; staging; delta; update ads; record run; COMMIT
 30  remove tmp jsonl, print report, exit 0
@@ -278,7 +279,7 @@ DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will
 ## Milestones
 
 1. Scaffold: `package.json`, `tsconfig.json`, `.gitignore`, `db.ts`, `log.ts`, `cli.ts`, `migrations/001_init.sql`. — done.
-2. Fetch + extract for a single date, verified by sha256 and file size.
+2. Fetch + extract for a single date, verified by sha256 and file size. — done.
 3. Load one snapshot into DuckDB using the verified column contract.
 4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views.
 5. Report output and `stage_runs` bookkeeping.

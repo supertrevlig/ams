@@ -1,0 +1,65 @@
+import { createHash } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { mkdir, rename, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+
+const SNAPSHOT_BASE = 'https://data.arbetsformedlingen.se/annonser/jobtechlinks';
+
+export interface FetchResult {
+  path: string;
+  bytes: number;
+  sha256: string;
+}
+
+export async function fetchSnapshot(date: string, rawDir: string): Promise<FetchResult> {
+  const url = `${SNAPSHOT_BASE}/${date}.tar.gz`;
+  const head = await fetch(url, { method: 'HEAD' });
+  if (head.status === 404) {
+    throw new Error(`${date} snapshot not published yet (expected after ~17:15 UTC)`);
+  }
+  if (!head.ok) {
+    throw new Error(`HEAD ${url} failed: ${head.status} ${head.statusText}`);
+  }
+  const declared = Number(head.headers.get('content-length'));
+  if (!Number.isSafeInteger(declared) || declared <= 0) {
+    throw new Error(`HEAD ${url} returned no usable content-length`);
+  }
+
+  await mkdir(rawDir, { recursive: true });
+  const target = path.join(rawDir, `${date}.tar.gz`);
+  const part = `${target}.part`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok || response.body === null) {
+      throw new Error(`GET ${url} failed: ${response.status} ${response.statusText}`);
+    }
+
+    let bytes = 0;
+    const hash = createHash('sha256');
+    const digest = new Transform({
+      transform(chunk: Buffer, _encoding, callback) {
+        bytes += chunk.length;
+        hash.update(chunk);
+        callback(null, chunk);
+      },
+    });
+
+    await pipeline(Readable.fromWeb(response.body), digest, createWriteStream(part));
+
+    if (bytes !== declared) {
+      throw new Error(
+        `size mismatch for ${date}: received ${bytes} bytes, content-length said ${declared}`,
+      );
+    }
+
+    const sha256 = hash.digest('hex');
+    await rename(part, target);
+    return { path: target, bytes, sha256 };
+  } catch (error) {
+    await rm(part, { force: true });
+    throw error;
+  }
+}
