@@ -1,6 +1,6 @@
 # Job Ad Pipeline — Plan
 
-Status: design settled; milestones 1–5 (scaffold, fetch + extract, typed staging, delta + upsert, report + `stage_runs`) implemented. Next: milestone 6 (fixture + tests). This document is the handoff for a fresh session.
+Status: stage 1 (milestones 1–6) implemented; acceptance passes. This document is the handoff for a fresh session.
 
 ## Goal
 
@@ -290,7 +290,7 @@ DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will
 3. Load one snapshot into DuckDB using the verified column contract. — done (staging only; the run rolls back until delta exists).
 4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views. — done (rebuild instead of UPDATE; see Delta).
 5. Report output and `stage_runs` bookkeeping. — done.
-6. Fixture + test covering: null `hiringOrganization.name`, 49-element `sourceLinks`, empty `workplace_addresses`, missing `application_deadline`, `text_enrichments_results` as JSON.
+6. Fixture + test covering: null `hiringOrganization.name`, 49-element `sourceLinks`, empty `workplace_addresses`, missing `application_deadline`, `text_enrichments_results` as JSON. — done (plus rerun, insert/update/delete, dry-run tests).
 
 ## Acceptance
 
@@ -311,4 +311,5 @@ Note: `2026-12-14.tar.gz` was already published at 17:14 UTC, so the first run w
 ## Notes
 
 - The job had prior investigation done against the live API and bucket; all numbers above are measured, not estimated.
+- `fixtures/20-ads.jsonl` is synthetic (fictional employers and text) so no real ad text is committed.
 - `opencode.jsonc` in this repo is missing a comma after the `opencode.jsonc` permission entry, so it does not parse. Also check whether the key should be `permission` (singular) per the schema. Unrelated to this plan; not touched.
