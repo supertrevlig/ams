@@ -28,6 +28,7 @@ export async function openDb(options: DbOptions): Promise<Db> {
   try {
     await connection.run(`SET threads = ${Math.max(1, Math.floor(options.threads ?? 4))}`);
     await connection.run(`SET memory_limit = '${options.memoryLimit ?? '4GB'}'`);
+    await connection.run("SET TimeZone = 'UTC'");
     if (options.readOnly !== true) {
       await migrate(connection);
     }

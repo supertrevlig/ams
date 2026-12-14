@@ -1,6 +1,6 @@
 # Job Ad Pipeline — Plan
 
-Status: design settled; milestones 1–4 (scaffold, fetch + extract, typed staging, delta + upsert) implemented. Next: milestone 5 (report + `stage_runs`). This document is the handoff for a fresh session.
+Status: design settled; milestones 1–5 (scaffold, fetch + extract, typed staging, delta + upsert, report + `stage_runs`) implemented. Next: milestone 6 (fixture + tests). This document is the handoff for a fresh session.
 
 ## Goal
 
@@ -159,7 +159,7 @@ No retry loop: a 404 is reported plainly, because a human is running this.
 ### Tables (migrations/001_init.sql)
 
 - `schema_migrations(version INTEGER PK, applied_at TIMESTAMP)` — created by `db.ts` before applying numbered files
-- `stage_runs(stage VARCHAR, run_date DATE, status VARCHAR, records_raw INTEGER, inserted INTEGER, updated INTEGER, deleted INTEGER, duration_ms BIGINT, error VARCHAR, started_at TIMESTAMP, finished_at TIMESTAMP, PRIMARY KEY (stage, run_date, started_at))`
+- `stage_runs(stage VARCHAR, run_date DATE, status VARCHAR, records_raw INTEGER, inserted INTEGER, updated INTEGER, deleted INTEGER, duration_ms BIGINT, error VARCHAR, started_at TIMESTAMP, finished_at TIMESTAMP, PRIMARY KEY (stage, run_date, started_at))` — `status` is `success | failed`. A failed run rolls back its data transaction, then commits a `failed` row separately. A `success` row makes reruns skip before the HEAD request. Timestamps are UTC.
 - `ingest_ads(...)` — current state, one row per `id`, flattened: `headline, employer_name, employer_url, url, identifier, employment_type, date_posted, valid_through, application_deadline, published_at, first_seen, detected_language, is_valid, ssyk_lvl4, occupation, brief_description, source_links, workplace_addresses, text_enrichments_results, source_hash, canonical_hash, first_seen_snapshot, last_seen_snapshot`
 - `ingest_ad_events(snapshot_date, id, event, hash_before, hash_after)` — `inserted | updated | deleted`
 - Views: `ads` over `ingest_ads`, `ad_events` over `ingest_ad_events`, `jobs_deduped` (see below)
@@ -273,7 +273,7 @@ raw kept   data/raw/2026-12-14.tar.gz (38 MB)
 
 `erasableSyntaxOnly` makes the compiler reject syntax that Node's type stripping cannot handle (enums, namespaces, parameter properties), so `node src/cli.ts` can never drift from `tsc --noEmit`. Relative imports must end in `.ts`.
 
-DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will otherwise request a lot of memory for sorting.
+DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will otherwise request a lot of memory for sorting. Also set `TimeZone = 'UTC'` so `current_timestamp` and bound ISO timestamps agree.
 
 ## TypeScript details
 
@@ -289,7 +289,7 @@ DuckDB pragmas: set `threads` and a memory limit explicitly; the delta join will
 2. Fetch + extract for a single date, verified by sha256 and file size. — done.
 3. Load one snapshot into DuckDB using the verified column contract. — done (staging only; the run rolls back until delta exists).
 4. Delta and `ingest_ads` upsert; `ads` and `ad_events` views. — done (rebuild instead of UPDATE; see Delta).
-5. Report output and `stage_runs` bookkeeping.
+5. Report output and `stage_runs` bookkeeping. — done.
 6. Fixture + test covering: null `hiringOrganization.name`, 49-element `sourceLinks`, empty `workplace_addresses`, missing `application_deadline`, `text_enrichments_results` as JSON.
 
 ## Acceptance

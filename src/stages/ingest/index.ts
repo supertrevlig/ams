@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
@@ -10,6 +10,7 @@ const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const RAW_DIR = path.join(DATA_DIR, 'raw');
 const TMP_DIR = path.join(DATA_DIR, 'tmp');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
+const STAGE = 'ingest';
 
 export interface ApplyResult {
   records: number;
@@ -24,6 +25,7 @@ export async function applySnapshot(
   jsonlPath: string,
   date: string,
   dryRun: boolean,
+  startedAt: Date,
 ): Promise<ApplyResult> {
   const [loadSql, deltaSql] = await Promise.all([
     readFile(path.join(import.meta.dirname, 'load.sql'), 'utf8'),
@@ -64,6 +66,29 @@ export async function applySnapshot(
     const total = await connection.runAndReadAll('SELECT count(*) FROM ads');
     result.adsTotal = Number(total.getRows()[0][0]);
 
+    if (!dryRun) {
+      await connection.run(
+        `INSERT INTO stage_runs (
+           stage, run_date, status, records_raw, inserted, updated, deleted,
+           duration_ms, error, started_at, finished_at
+         ) VALUES (
+           $stage, $date::DATE, 'success', $records, $inserted, $updated, $deleted,
+           $duration, NULL, $started::TIMESTAMP, $finished::TIMESTAMP
+         )`,
+        {
+          stage: STAGE,
+          date,
+          records: result.records,
+          inserted: result.inserted,
+          updated: result.updated,
+          deleted: result.deleted,
+          duration: Date.now() - startedAt.getTime(),
+          started: startedAt.toISOString(),
+          finished: new Date().toISOString(),
+        },
+      );
+    }
+
     log.info('applied delta', { ...result });
 
     if (dryRun) {
@@ -80,37 +105,125 @@ export async function applySnapshot(
   return result;
 }
 
-export const run: Stage = async (options: StageOptions): Promise<StageReport> => {
-  const startedAt = performance.now();
+async function findSuccessfulRun(
+  connection: DuckDBConnection,
+  date: string,
+): Promise<{ records: number } | null> {
+  const reader = await connection.runAndReadAll(
+    `SELECT records_raw FROM stage_runs
+     WHERE stage = $stage AND run_date = $date::DATE AND status = 'success'
+     ORDER BY started_at DESC
+     LIMIT 1`,
+    { stage: STAGE, date },
+  );
+  const row = reader.getRows()[0];
+  if (row === undefined) {
+    return null;
+  }
+  return { records: Number(row[0] ?? 0) };
+}
 
-  const download = await fetchSnapshot(options.date, RAW_DIR);
-  log.info('fetched snapshot', {
-    path: download.path,
-    bytes: download.bytes,
-    sha256: download.sha256,
-  });
-
-  const extract = await extractSnapshot(download.path, TMP_DIR, options.date);
-  log.info('extracted snapshot', { path: extract.path, bytes: extract.bytes });
-
-  const db = await openDb({ path: DB_PATH });
-  let applied: ApplyResult;
+async function recordFailure(
+  connection: DuckDBConnection,
+  date: string,
+  startedAt: Date,
+  error: unknown,
+): Promise<void> {
+  const message = error instanceof Error ? error.message : String(error);
   try {
-    applied = await applySnapshot(db.connection, extract.path, options.date, options.dryRun);
+    await connection.run('BEGIN');
+    await connection.run(
+      `INSERT INTO stage_runs (
+         stage, run_date, status, records_raw, inserted, updated, deleted,
+         duration_ms, error, started_at, finished_at
+       ) VALUES (
+         $stage, $date::DATE, 'failed', NULL, NULL, NULL, NULL,
+         $duration, $error, $started::TIMESTAMP, $finished::TIMESTAMP
+       )`,
+      {
+        stage: STAGE,
+        date,
+        duration: Date.now() - startedAt.getTime(),
+        error: message,
+        started: startedAt.toISOString(),
+        finished: new Date().toISOString(),
+      },
+    );
+    await connection.run('COMMIT');
+    log.warn('recorded failed run', { date, error: message });
+  } catch (recordError) {
+    try {
+      await connection.run('ROLLBACK');
+    } catch {
+      // The connection may already be unusable; the original error matters more.
+    }
+    log.error('could not record failed run', {
+      error: recordError instanceof Error ? recordError.message : String(recordError),
+    });
+  }
+}
+
+export const run: Stage = async (options: StageOptions): Promise<StageReport> => {
+  const startedAt = new Date();
+  const db = await openDb({ path: DB_PATH });
+  try {
+    const prior = await findSuccessfulRun(db.connection, options.date);
+    if (prior !== null) {
+      const total = await db.connection.runAndReadAll('SELECT count(*) FROM ads');
+      log.info('snapshot already ingested, skipping', { date: options.date });
+      return {
+        snapshot: options.date,
+        records: prior.records,
+        inserted: 0,
+        updated: 0,
+        deleted: 0,
+        rejected: 0,
+        adsTotal: Number(total.getRows()[0][0]),
+        durationMs: Date.now() - startedAt.getTime(),
+      };
+    }
+
+    const { download, extract, applied } = await (async () => {
+      try {
+        const download = await fetchSnapshot(options.date, RAW_DIR);
+        log.info('fetched snapshot', {
+          path: download.path,
+          bytes: download.bytes,
+          sha256: download.sha256,
+        });
+
+        const extract = await extractSnapshot(download.path, TMP_DIR, options.date);
+        log.info('extracted snapshot', { path: extract.path, bytes: extract.bytes });
+
+        const applied = await applySnapshot(
+          db.connection,
+          extract.path,
+          options.date,
+          options.dryRun,
+          startedAt,
+        );
+        return { download, extract, applied };
+      } catch (error) {
+        await recordFailure(db.connection, options.date, startedAt, error);
+        throw error;
+      }
+    })();
+
+    await rm(extract.path, { force: true });
+
+    return {
+      snapshot: options.date,
+      records: applied.records,
+      inserted: applied.inserted,
+      updated: applied.updated,
+      deleted: applied.deleted,
+      rejected: 0,
+      adsTotal: applied.adsTotal,
+      durationMs: Date.now() - startedAt.getTime(),
+      rawPath: path.relative(process.cwd(), download.path),
+      rawBytes: download.bytes,
+    };
   } finally {
     db.close();
   }
-
-  return {
-    snapshot: options.date,
-    records: applied.records,
-    inserted: applied.inserted,
-    updated: applied.updated,
-    deleted: applied.deleted,
-    rejected: 0,
-    adsTotal: applied.adsTotal,
-    durationMs: Math.round(performance.now() - startedAt),
-    rawPath: path.relative(process.cwd(), download.path),
-    rawBytes: download.bytes,
-  };
 };
