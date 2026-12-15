@@ -1,0 +1,349 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { openDb } from '../../db.ts';
+import type { StageReport } from '../../log.ts';
+import { normalizeLabel } from './normalize.ts';
+import { storeTaxonomy, type TaxonomySnapshot } from './taxonomy.ts';
+import { execute, type OccupationsDeps } from './index.ts';
+
+interface Env {
+  dir: string;
+  dbPath: string;
+  tmpDir: string;
+}
+
+async function makeEnv(): Promise<Env> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'ams-occupations-'));
+  return { dir, dbPath: path.join(dir, 'test.duckdb'), tmpDir: path.join(dir, 'tmp') };
+}
+
+function snapshot(): TaxonomySnapshot {
+  return {
+    concepts: [
+      {
+        concept_id: 'A',
+        preferred_label: 'Systemutvecklare',
+        definition: null,
+        deprecated: false,
+        replaced_by: null,
+        ssyk_lvl4: '2512',
+        ssyk_label: 'Mjukvaru- och systemutvecklare m.fl.',
+        isco_lvl4: '2511',
+        isco_label: 'Systemutvecklare och analytiker',
+        occupation_field: 'Data/IT',
+        occupation_field_id: 'F1',
+      },
+      {
+        concept_id: 'B',
+        preferred_label: 'Butiksmedarbetare',
+        definition: null,
+        deprecated: false,
+        replaced_by: null,
+        ssyk_lvl4: '5221',
+        ssyk_label: 'Butikspersonal',
+        isco_lvl4: '5221',
+        isco_label: 'Butikspersonal',
+        occupation_field: 'Försäljning',
+        occupation_field_id: 'F2',
+      },
+      {
+        concept_id: 'H',
+        preferred_label: 'Kock',
+        definition: null,
+        deprecated: false,
+        replaced_by: null,
+        ssyk_lvl4: '5120',
+        ssyk_label: 'Kockar',
+        isco_lvl4: '5120',
+        isco_label: 'Kockar',
+        occupation_field: 'Hotell och restaurang',
+        occupation_field_id: 'F3',
+      },
+      {
+        concept_id: 'D',
+        preferred_label: 'Systemutvecklare/Programmerare',
+        definition: null,
+        deprecated: true,
+        replaced_by: 'A',
+        ssyk_lvl4: '2512',
+        ssyk_label: 'Mjukvaru- och systemutvecklare m.fl.',
+        isco_lvl4: '2511',
+        isco_label: 'Systemutvecklare och analytiker',
+        occupation_field: 'Data/IT',
+        occupation_field_id: 'F1',
+      },
+    ],
+    terms: [
+      {
+        concept_id: 'A',
+        term: 'Systemutvecklare',
+        kind: 'preferred',
+        normalized: normalizeLabel('Systemutvecklare'),
+      },
+      {
+        concept_id: 'A',
+        term: 'Utvecklare',
+        kind: 'alternative',
+        normalized: normalizeLabel('Utvecklare'),
+      },
+      {
+        concept_id: 'B',
+        term: 'Butiksmedarbetare',
+        kind: 'preferred',
+        normalized: normalizeLabel('Butiksmedarbetare'),
+      },
+      {
+        concept_id: 'H',
+        term: 'Kock',
+        kind: 'preferred',
+        normalized: normalizeLabel('Kock'),
+      },
+    ],
+    relations: [],
+    pages: 1,
+    fetchedAt: new Date().toISOString(),
+    source: 'test',
+  };
+}
+
+async function seed(env: Env): Promise<void> {
+  const db = await openDb({ path: env.dbPath });
+  try {
+    await storeTaxonomy(db.connection, snapshot(), env.tmpDir);
+    await db.connection.run(`
+      INSERT INTO ingest_ads
+        (id, url, canonical_hash, occupation, headline, first_seen_snapshot,
+         last_seen_snapshot, valid_through)
+      VALUES
+        ('ad-source', 'https://example.com/1', 'h1',
+         '{"name":"Systemutvecklare","occupationalCategory":{"codeValue":"A"}}'::JSON,
+         'Systemutvecklare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+        ('ad-deprecated', 'https://example.com/2', 'h2',
+         '{"name":"Systemutvecklare/Programmerare","occupationalCategory":{"codeValue":"D"}}'::JSON,
+         'Systemutvecklare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+        ('ad-name', 'https://example.com/3', 'h3',
+         '{"name":"Butiksmedarbetare"}'::JSON,
+         'Butiksmedarbetare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+        ('ad-headline', 'https://example.com/4', 'h4', NULL,
+         'Senior Systemutvecklare sökes', DATE '2026-12-14', DATE '2026-12-14',
+         DATE '2026-12-31'),
+        ('ad-text', 'https://example.com/5', 'h5', NULL,
+         'Vi söker personal', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+        ('ad-unresolved', 'https://example.com/6', 'h6', NULL,
+         'Okänt yrke', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31')
+    `);
+    await db.connection.run(`
+      INSERT INTO fulltext_targets
+        (ad_id, doc_key, kind, target_url, source_canonical_hash, resolved_at)
+      VALUES ('ad-text', 'url:x', 'external', 'https://example.com/x', 'h5',
+              TIMESTAMP '2026-12-15 00:00:00')
+    `);
+    await db.connection.run(`
+      INSERT INTO fulltext_documents
+        (doc_key, kind, source_url, status, fetched_at, text)
+      VALUES ('url:x', 'external', 'https://example.com/x', 'ok',
+              TIMESTAMP '2026-12-15 00:00:00', 'Kock')
+    `);
+  } finally {
+    db.close();
+  }
+}
+
+function deps(env: Env, fetchTaxonomy: () => Promise<TaxonomySnapshot>): OccupationsDeps {
+  return { dbPath: env.dbPath, tmpDir: env.tmpDir, fetchTaxonomy };
+}
+
+function metric(report: StageReport, label: string): string | undefined {
+  return report.metrics?.find(([name]) => name === label)?.[1];
+}
+
+test('assigns source, remapped, label and unresolved ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    let fetches = 0;
+    const report = await execute(
+      { date: '2026-12-15', dryRun: false },
+      deps(env, async () => {
+        fetches += 1;
+        return snapshot();
+      }),
+    );
+    assert.equal(fetches, 0);
+    assert.equal(report.records, 6);
+    assert.equal(report.inserted, 6);
+    assert.equal(report.updated, 0);
+    assert.equal(metric(report, 'source'), '1');
+    assert.equal(metric(report, 'remapped'), '1');
+    assert.equal(metric(report, 'label'), '3');
+    assert.equal(metric(report, 'unresolved'), '1');
+    assert.equal(metric(report, 'review'), '4');
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const assignments = await db.connection.runAndReadAll(`
+        SELECT ad_id, concept_id, method, flags
+        FROM occupations_assignments ORDER BY ad_id
+      `);
+      const assignmentRows = assignments.getRows().map(([adId, conceptId, method, flags]) => {
+        const items = (flags as { items?: unknown[] }).items;
+        return [adId, conceptId, method, Array.isArray(items) ? items : []];
+      });
+      assert.deepEqual(assignmentRows, [
+        ['ad-deprecated', 'A', 'source_remapped', ['deprecated_remapped']],
+        ['ad-headline', 'A', 'label', ['label_unverified']],
+        ['ad-name', 'B', 'label', ['label_unverified']],
+        ['ad-source', 'A', 'source', []],
+        ['ad-text', 'H', 'label', ['label_unverified']],
+        ['ad-unresolved', null, 'unresolved', ['unresolved', 'no_source_concept']],
+      ]);
+
+      const view = await db.connection.runAndReadAll(`
+        SELECT ad_id, occupation_name, ssyk_lvl4, occupation_field, method
+        FROM ad_occupations ORDER BY ad_id
+      `);
+      assert.deepEqual(view.getRows(), [
+        ['ad-deprecated', 'Systemutvecklare', '2512', 'Data/IT', 'source_remapped'],
+        ['ad-headline', 'Systemutvecklare', '2512', 'Data/IT', 'label'],
+        ['ad-name', 'Butiksmedarbetare', '5221', 'Försäljning', 'label'],
+        ['ad-source', 'Systemutvecklare', '2512', 'Data/IT', 'source'],
+        ['ad-text', 'Kock', '5120', 'Hotell och restaurang', 'label'],
+        ['ad-unresolved', null, null, null, 'unresolved'],
+      ]);
+
+      const runs = await db.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'occupations' AND status = 'success'",
+      );
+      assert.equal(Number(runs.getRows()[0][0]), 1);
+    } finally {
+      db.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('reuses assignments and reprocesses changed ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-15', dryRun: false };
+    await execute(options, deps(env, async () => snapshot()));
+
+    const cached = await execute(options, deps(env, async () => snapshot()));
+    assert.equal(cached.records, 0);
+    assert.equal(cached.inserted, 0);
+    assert.equal(cached.updated, 0);
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(
+        "UPDATE ingest_ads SET canonical_hash = 'h1-changed' WHERE id = 'ad-source'",
+      );
+    } finally {
+      db.close();
+    }
+
+    const changed = await execute(options, deps(env, async () => snapshot()));
+    assert.equal(changed.records, 1);
+    assert.equal(changed.inserted, 0);
+    assert.equal(changed.updated, 1);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('respects limit and writes nothing on a dry run', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const dry = await execute(
+      { date: '2026-12-15', dryRun: true },
+      deps(env, async () => snapshot()),
+    );
+    assert.equal(dry.records, 6);
+    assert.equal(dry.inserted, 0);
+    assert.equal(metric(dry, 'unresolved'), '1');
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const before = await db.connection.runAndReadAll(
+        'SELECT count(*) FROM occupations_assignments',
+      );
+      assert.equal(Number(before.getRows()[0][0]), 0);
+    } finally {
+      db.close();
+    }
+
+    const limited = await execute(
+      { date: '2026-12-15', dryRun: false, limit: 2 },
+      deps(env, async () => snapshot()),
+    );
+    assert.equal(limited.records, 2);
+    assert.equal(limited.inserted, 2);
+
+    const db2 = await openDb({ path: env.dbPath });
+    try {
+      const count = await db2.connection.runAndReadAll(
+        'SELECT count(*) FROM occupations_assignments',
+      );
+      assert.equal(Number(count.getRows()[0][0]), 2);
+      const runs = await db2.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'occupations'",
+      );
+      assert.equal(Number(runs.getRows()[0][0]), 1);
+    } finally {
+      db2.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('refreshes the taxonomy and rewrites every assignment', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    await execute(
+      { date: '2026-12-15', dryRun: false },
+      deps(env, async () => snapshot()),
+    );
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(
+        "UPDATE occupations_meta SET value = '2000-01-01T00:00:00.000Z' WHERE key = 'taxonomy_fetched_at'",
+      );
+    } finally {
+      db.close();
+    }
+
+    let fetches = 0;
+    const refreshed = await execute(
+      { date: '2026-12-15', dryRun: false, refreshTaxonomy: true },
+      deps(env, async () => {
+        fetches += 1;
+        return { ...snapshot(), fetchedAt: '2026-12-16T00:00:00.000Z' };
+      }),
+    );
+    assert.equal(fetches, 1);
+    assert.equal(refreshed.records, 6);
+    assert.equal(refreshed.inserted, 0);
+    assert.equal(refreshed.updated, 6);
+
+    const db2 = await openDb({ path: env.dbPath });
+    try {
+      const meta = await db2.connection.runAndReadAll(
+        "SELECT value FROM occupations_meta WHERE key = 'taxonomy_fetched_at'",
+      );
+      assert.deepEqual(meta.getRows(), [['2026-12-16T00:00:00.000Z']]);
+    } finally {
+      db2.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});

@@ -1,6 +1,6 @@
 # Stage 3: occupation normalization and classification
 
-Status: approved design, not implemented.
+Status: milestones 1-2 implemented; embeddings and residual classification remain.
 
 Stage 3 gives every ad a canonical occupation from the JobTech Taxonomy, a
 derived SSYK-4/ISCO-4/occupation field, a confidence, and review flags. It also
@@ -43,6 +43,17 @@ Measured on the 2026-12-14 snapshot.
   `Functional developer`, `Fullstack-utvecklare`, `Tech lead`.
 - A deprecated concept has both `replaced_by` (one) and `substituted_by`
   (several). `replaced_by` is the canonical forward mapping.
+
+## Progress
+
+- Taxonomy loaded: 4,150 concepts, 20,621 terms, 30,003 relations.
+- All 41,532 ads assigned in the first run: 28,666 source, 11,259 remapped,
+  1,447 label, 160 unresolved. 41,372 ads (99.6%) have an active concept and
+  a taxonomy-derived SSYK; 0 deprecated concepts remain assigned.
+- Every label assignment carries `label_unverified` until embeddings validate
+  it (1,447 ads). 589 are additionally `label_ambiguous`.
+- The source SSYK column is ignored: the Allakando concept now resolves to
+  3333 for all 102 ads instead of the four codes the source carried.
 
 ## Layout
 
@@ -223,7 +234,9 @@ occupation field from the taxonomy, never from `ads.ssyk_lvl4`.
 - If the top two concepts are within 0.05, keep the higher one and add
   `label_ambiguous`.
 - Job titles and keywords are numerous and broad; they only win when no
-  preferred/alternative label matches.
+  preferred/alternative label matches. Single-word job titles are never used
+  for containment, and comma qualifiers (`Driftchef, data`) are not indexed as
+  standalone titles. Every label assignment is flagged `label_unverified`.
 
 ### Embedding kNN
 
@@ -242,8 +255,8 @@ occupation field from the taxonomy, never from `ads.ssyk_lvl4`.
 ### Flags
 
 `deprecated_remapped`, `ambiguous_replacement`, `unknown_source`,
-`no_source_concept`, `label_ambiguous`, `embedding_ambiguous`,
-`low_similarity`, `enrichment_conflict`, `unresolved`.
+`no_source_concept`, `label_unverified`, `label_ambiguous`,
+`embedding_ambiguous`, `low_similarity`, `enrichment_conflict`, `unresolved`.
 
 - `low_similarity`: cosine between the ad embedding and the assigned concept
   embedding is below the gold-calibrated low threshold.

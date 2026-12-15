@@ -3,6 +3,7 @@ export interface StageOptions {
   dryRun: boolean;
   limit?: number;
   refresh?: boolean;
+  refreshTaxonomy?: boolean;
 }
 
 export interface StageReport {

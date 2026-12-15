@@ -9,6 +9,7 @@
   "scripts": {
     "fulltext": "node src/cli.ts fulltext",
     "ingest": "node src/cli.ts ingest",
+    "occupations": "node src/cli.ts occupations",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
   },

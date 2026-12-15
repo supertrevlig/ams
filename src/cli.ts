@@ -2,11 +2,13 @@ import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
+import { run as runOccupations } from './stages/occupations/index.ts';
 
 // One line per stage. Adding a stage means adding its folder and this entry.
 const stages: Record<string, Stage> = {
   fulltext: runFulltext,
   ingest: runIngest,
+  occupations: runOccupations,
 };
 
 const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
@@ -39,8 +41,9 @@ ${list}
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
   --dry-run           report only, write nothing
-  --limit N           stop after N documents (fulltext)
-  --refresh           refetch unchanged documents (fulltext)
+  --limit N           stop after N documents or ads (fulltext, occupations)
+  --refresh           refetch documents or reassign ads (fulltext, occupations)
+  --refresh-taxonomy  refetch the JobTech Taxonomy (occupations)
   -h, --help          show this help`);
 }
 
@@ -55,6 +58,7 @@ async function main(): Promise<number> {
         'dry-run': { type: 'boolean', default: false },
         limit: { type: 'string' },
         refresh: { type: 'boolean', default: false },
+        'refresh-taxonomy': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -107,6 +111,7 @@ async function main(): Promise<number> {
     dryRun: values['dry-run'],
     limit,
     refresh: values.refresh,
+    refreshTaxonomy: values['refresh-taxonomy'],
   });
   printReport(report);
   return 0;
