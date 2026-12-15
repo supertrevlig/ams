@@ -38,7 +38,7 @@ ${list}
 
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
-  --dry-run           run the stage, then roll back
+  --dry-run           report only, write nothing
   --limit N           stop after N documents (fulltext)
   --refresh           refetch unchanged documents (fulltext)
   -h, --help          show this help`);

@@ -1,7 +1,7 @@
 # Stage 2: full text
 
 Implementation plan for resolving every ad in `ads` to its full text.
-Status: approved design, not implemented.
+Status: implemented and backfilled; see Results.
 
 Stage 2 answers one question per ad: where is the complete ad text, and how do
 we fetch it once? It publishes `ad_documents` for later stages. It does not
@@ -304,6 +304,24 @@ takes injectable bases while `run` uses the real ones.
   saljpoolen ads with no crawlable alternate (23 at the current snapshot).
 - Backfill of 41,532 ads finishes in about an hour at 4 concurrent.
 - Re-running immediately does zero network calls.
+
+## Results
+
+Backfill on 2026-12-15, after the migration and the two smoke runs.
+
+- 41,532 ads; 41,509 have a document target; 23 `saljpoolen` ads have no
+  crawlable link.
+- 39,633 ads have `ok` text (38,059 Platsbanken documents plus 1,226 external
+  documents; the difference is mirrored ads sharing a document).
+- 1,866 ads are `removed`: expired before the fetch or during the backfill.
+- 9 documents failed: 4 genuinely 404 on ingenjorsjobb, 5 extracted under 200
+  characters (short or placeholder ads). They retry on every run.
+- 29 of 30 sampled external pages exceeded 1,000 characters; the exception was
+  a genuine 421-character ad. 36,952 of the 39,633 `ok` ads are over 1,000.
+- Median text: 3,115 characters Platsbanken, 3,835 external.
+- Backfill took about 32 minutes; the database is 281 MB.
+- Re-running the stage now processes only the 10 failing ads and 23
+  unsupported; no API requests, 9 page retries.
 
 ## Docs to update
 

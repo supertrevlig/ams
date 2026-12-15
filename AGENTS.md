@@ -14,18 +14,22 @@ changing a table or view.
 - TypeScript on Node 26 (type stripping, no build). DuckDB via
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
-  Dates are Europe/Stockholm. No scheduler, retry loop, lockfile, or backfill.
+  `fulltext` also takes `--limit N` and `--refresh`. Dates are Europe/Stockholm.
+  No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
   published ~17:15 UTC. A 404 means "not published yet". Tarballs in `data/raw/`
-  are kept. The search API is not a bulk feed; do not ingest through it.
+  are kept. No bulk dataset ingestion through the search APIs. Full text uses
+  the per-ad endpoint `https://jobsearch.api.jobtechdev.se/ad/<id>`, one ad per
+  request.
 
 ## Architecture rules
 
 - A stage is a folder with `index.ts` exporting `run(opts): Promise<StageReport>`.
   Adding a stage is one folder plus one line in `cli.ts`.
-- Stages communicate only through published views (`ads`, `ad_events`).
-  Downstream stages never read `ingest_*` tables.
+- Stages communicate only through published views (`ads`, `ad_events`,
+  `ad_documents`). Downstream stages never read `ingest_*` or `fulltext_*`
+  tables.
 - Each stage owns a table-name prefix and never writes outside it.
 - No imports between stage folders. Shared code only through `db.ts` / `log.ts`;
   a helper used by one stage stays in that stage.
@@ -71,5 +75,33 @@ changing a table or view.
 - `ssyk_lvl4` is text (leading zeros are significant). `occupation` and
   `text_enrichments_results` are JSON.
 - `jobs_deduped` is lossless at rest, deduped on
-  `lower(trim(headline)), lower(trim(employer_name))`; the key is crude until
-  stage 2.
+  `lower(trim(headline)), lower(trim(employer_name))`; the key is crude until a
+  dedicated dedupe stage exists.
+
+## Stage 2 semantics
+
+- `fulltext` resolves one document per ad. `fulltext_targets`,
+  `fulltext_documents`, `fulltext_fetches`, and `fulltext_robots` are
+  stage-owned; downstream reads `ad_documents`.
+- Resolution order: Platsbanken id in `url`, then a Platsbanken id in
+  `source_links` (mirror), then the ad's own page. `employer_url` is never a
+  target; it is a company landing page.
+- Doc keys are `pb:<platsbankenId>` or `url:<sha1(canonical url)>`. Mirrored ads
+  share one document and one request.
+- Platsbanken text comes from the per-ad JobSearch endpoint. Never ingest a
+  dataset through the search API; one ad per request is the sanctioned use.
+- Mirrors are trusted only when the fetched headline or employer overlaps the
+  archive ad (4+ normalized characters). A dead or mismatched mirror falls back
+  to the ad's own url.
+- The crawler honors robots.txt (24 h cache in `fulltext_robots`), serializes
+  per host with at least one second between requests, retries 429/5xx, and caps
+  bodies at 5 MB. `saljpoolen.se` and `intenso.se` are client-rendered and are
+  recorded as `unsupported`; no headless browser.
+- Statuses: `ok | removed | blocked | http_error | empty | parse_error |
+  unsupported`. `removed` is terminal until the ad's `canonical_hash` changes.
+  `empty` means under 200 extracted characters.
+- Refetch when a document is missing, not `ok`/`removed`, or the ad's
+  `canonical_hash` changed after the target was written. `--refresh` overrides.
+  `--limit` caps API documents and crawled pages separately.
+- Stage 2 is idempotent and resumable; it writes a `stage_runs` row per run and
+  has no skip-by-date logic. Failures are per document, not per run.
