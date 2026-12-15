@@ -90,9 +90,20 @@ changing a table or view.
   share one document and one request.
 - Platsbanken text comes from the per-ad JobSearch endpoint. Never ingest a
   dataset through the search API; one ad per request is the sanctioned use.
+  Lookups run 4 concurrent and retry 429/5xx with backoff; a 404 is permanent.
+- External doc keys hash a canonical url: lowercase scheme and host, no fragment
+  or default port, `utm_*`/`ps`/`ref`/`source` removed, remaining parameters
+  sorted, trailing slash removed except on the root. `canonicalUrl` is the single
+  implementation.
 - Mirrors are trusted only when the fetched headline or employer overlaps the
   archive ad (4+ normalized characters). A dead or mismatched mirror falls back
   to the ad's own url.
+- Extraction prefers the schema.org `JobPosting` JSON-LD description, then a tag
+  strip with `script`, `style`, `header`, `footer`, `nav` and `aside` removed.
+  `text` is plain text; `text_html` keeps the description HTML. Extraction is
+  dependency-free; do not add a DOM or readability library without a decision.
+- The raw API response is kept in `fulltext_documents.document_json`; later
+  stages can expose fields without refetching.
 - The crawler honors robots.txt (24 h cache in `fulltext_robots`), serializes
   per host with at least one second between requests, retries 429/5xx, and caps
   bodies at 5 MB. `saljpoolen.se` and `intenso.se` are client-rendered and are

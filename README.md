@@ -69,6 +69,35 @@ Properties that shape downstream work:
 - The API and the archive use different shapes for the same fields; a normalizer
   is needed if both paths are ever used.
 
+`employer_url` is not the ad. 25,848 ads have one, but they cover only 5,169
+distinct values and 74% are bare site roots. Across two 100-ad audits, only 7
+matched the API's application url exactly. Resolution uses `url` and
+`source_links` instead.
+
+Full text sources:
+
+- Platsbanken ad pages are JS shells; the HTML carries no ad text. The per-ad
+  JobSearch endpoint returns the full structured ad, a median 13.9× the
+  archive's `brief_description`.
+- `studentjob.se`, `ledigajobb.se`, `thehub.io`, and `ingenjorsjobb.se` expose a
+  schema.org `JobPosting` JSON-LD block. `offentligajobb.se` has none;
+  extraction falls back to a tag strip.
+- `saljpoolen.se` redirects to `intenso.se`, which renders client-side. Ads with
+  another board link are crawled there instead.
+
+### Full text coverage (2026-12-15)
+
+- 39,633 of 41,532 ads have `ok` text; 1,866 are `removed` (expired); 23 have
+  no crawlable link.
+- 39,285 documents: 38,059 Platsbanken and 1,226 external. The ad count is
+  higher because mirrored ads share a document.
+- Median 3,115 characters (Platsbanken) and 3,835 (external). 36,952 ads are
+  over 1,000 characters.
+- 9 documents failed: dead links and pages under 200 characters. They retry on
+  every run.
+- In a 30-page external sample, 30/30 were `ok`; 29 exceeded 1,000 characters
+  and the exception was a genuine 421-character ad.
+
 ## Stages
 
 | Stage | Command | Writes | Publishes |
@@ -173,6 +202,15 @@ Resolution order: Platsbanken id in `url`, then a Platsbanken id in
 a company landing page. Mirrored ads are verified by headline or employer
 overlap and fall back to the ad's own page when the mirror is dead or
 mismatched.
+
+External `doc_key`s hash a canonical url: lowercase scheme and host, no fragment
+or default port, `utm_*`/`ps`/`ref`/`source` removed, remaining parameters
+sorted, trailing slash removed except on the root.
+
+Extraction prefers the `JobPosting` JSON-LD description and falls back to a tag
+strip of the page with `script`, `style`, `header`, `footer`, `nav` and `aside`
+removed. `text` is normalized plain text; `text_html` keeps the description HTML
+when the API or JSON-LD supplied it.
 
 A document is fetched when it is missing, when its status is not `ok` or
 `removed`, or when the ad's `canonical_hash` changed after the target was
