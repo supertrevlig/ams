@@ -4,6 +4,7 @@ export interface StageOptions {
   limit?: number;
   refresh?: boolean;
   refreshTaxonomy?: boolean;
+  refreshEmbeddings?: boolean;
 }
 
 export interface StageReport {

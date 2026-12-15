@@ -152,8 +152,37 @@ async function seed(env: Env): Promise<void> {
   }
 }
 
-function deps(env: Env, fetchTaxonomy: () => Promise<TaxonomySnapshot>): OccupationsDeps {
-  return { dbPath: env.dbPath, tmpDir: env.tmpDir, fetchTaxonomy };
+interface FakeEmbedder {
+  embedTexts: (texts: readonly string[]) => Promise<number[][]>;
+  calls: () => number;
+}
+
+function fakeEmbedder(): FakeEmbedder {
+  let calls = 0;
+  async function embedTexts(texts: readonly string[]): Promise<number[][]> {
+    calls += texts.length;
+    return texts.map((text, index) => {
+      const vector = new Array<number>(384).fill(0);
+      vector[index % 384] = 1;
+      vector[text.length % 384] = 0.5;
+      return vector;
+    });
+  }
+  return { embedTexts, calls: () => calls };
+}
+
+function deps(
+  env: Env,
+  fetchTaxonomy: () => Promise<TaxonomySnapshot>,
+  embedder: FakeEmbedder,
+): OccupationsDeps {
+  return {
+    dbPath: env.dbPath,
+    tmpDir: env.tmpDir,
+    fetchTaxonomy,
+    embedTexts: embedder.embedTexts,
+    model: 'test-model',
+  };
 }
 
 function metric(report: StageReport, label: string): string | undefined {
@@ -165,14 +194,16 @@ test('assigns source, remapped, label and unresolved ads', async () => {
   try {
     await seed(env);
     let fetches = 0;
+    const embedder = fakeEmbedder();
     const report = await execute(
       { date: '2026-12-15', dryRun: false },
       deps(env, async () => {
         fetches += 1;
         return snapshot();
-      }),
+      }, embedder),
     );
     assert.equal(fetches, 0);
+    assert.equal(embedder.calls(), 9);
     assert.equal(report.records, 6);
     assert.equal(report.inserted, 6);
     assert.equal(report.updated, 0);
@@ -181,6 +212,9 @@ test('assigns source, remapped, label and unresolved ads', async () => {
     assert.equal(metric(report, 'label'), '3');
     assert.equal(metric(report, 'unresolved'), '1');
     assert.equal(metric(report, 'review'), '4');
+    assert.equal(metric(report, 'embedded'), '6');
+    assert.equal(metric(report, 'vectors'), '6');
+    assert.equal(metric(report, 'concepts'), '3');
 
     const db = await openDb({ path: env.dbPath });
     try {
@@ -218,6 +252,21 @@ test('assigns source, remapped, label and unresolved ads', async () => {
         "SELECT count(*) FROM stage_runs WHERE stage = 'occupations' AND status = 'success'",
       );
       assert.equal(Number(runs.getRows()[0][0]), 1);
+
+      const vectors = await db.connection.runAndReadAll(`
+        SELECT (SELECT count(*) FROM occupations_embeddings),
+               (SELECT count(*) FROM occupations_concept_embeddings),
+               (SELECT len(vector) FROM occupations_embeddings LIMIT 1),
+               (SELECT list_cosine_similarity(vector, vector)
+                FROM occupations_embeddings LIMIT 1)
+      `);
+      const [adVectors, conceptVectors, dimensions, cosine] = vectors
+        .getRows()[0]
+        .map((value) => Number(value));
+      assert.equal(adVectors, 6);
+      assert.equal(conceptVectors, 3);
+      assert.equal(dimensions, 384);
+      assert.ok(cosine > 0.999);
     } finally {
       db.close();
     }
@@ -231,9 +280,12 @@ test('reuses assignments and reprocesses changed ads', async () => {
   try {
     await seed(env);
     const options = { date: '2026-12-15', dryRun: false };
-    await execute(options, deps(env, async () => snapshot()));
+    const embedder = fakeEmbedder();
+    await execute(options, deps(env, async () => snapshot(), embedder));
+    assert.equal(embedder.calls(), 9);
 
-    const cached = await execute(options, deps(env, async () => snapshot()));
+    const cached = await execute(options, deps(env, async () => snapshot(), embedder));
+    assert.equal(embedder.calls(), 9);
     assert.equal(cached.records, 0);
     assert.equal(cached.inserted, 0);
     assert.equal(cached.updated, 0);
@@ -247,7 +299,8 @@ test('reuses assignments and reprocesses changed ads', async () => {
       db.close();
     }
 
-    const changed = await execute(options, deps(env, async () => snapshot()));
+    const changed = await execute(options, deps(env, async () => snapshot(), embedder));
+    assert.equal(embedder.calls(), 10);
     assert.equal(changed.records, 1);
     assert.equal(changed.inserted, 0);
     assert.equal(changed.updated, 1);
@@ -260,10 +313,12 @@ test('respects limit and writes nothing on a dry run', async () => {
   const env = await makeEnv();
   try {
     await seed(env);
+    const embedder = fakeEmbedder();
     const dry = await execute(
       { date: '2026-12-15', dryRun: true },
-      deps(env, async () => snapshot()),
+      deps(env, async () => snapshot(), embedder),
     );
+    assert.equal(embedder.calls(), 0);
     assert.equal(dry.records, 6);
     assert.equal(dry.inserted, 0);
     assert.equal(metric(dry, 'unresolved'), '1');
@@ -280,10 +335,12 @@ test('respects limit and writes nothing on a dry run', async () => {
 
     const limited = await execute(
       { date: '2026-12-15', dryRun: false, limit: 2 },
-      deps(env, async () => snapshot()),
+      deps(env, async () => snapshot(), embedder),
     );
     assert.equal(limited.records, 2);
     assert.equal(limited.inserted, 2);
+    assert.equal(embedder.calls(), 5);
+    assert.equal(metric(limited, 'vectors'), '2');
 
     const db2 = await openDb({ path: env.dbPath });
     try {
@@ -307,10 +364,12 @@ test('refreshes the taxonomy and rewrites every assignment', async () => {
   const env = await makeEnv();
   try {
     await seed(env);
+    const embedder = fakeEmbedder();
     await execute(
       { date: '2026-12-15', dryRun: false },
-      deps(env, async () => snapshot()),
+      deps(env, async () => snapshot(), embedder),
     );
+    assert.equal(embedder.calls(), 9);
 
     const db = await openDb({ path: env.dbPath });
     try {
@@ -327,9 +386,10 @@ test('refreshes the taxonomy and rewrites every assignment', async () => {
       deps(env, async () => {
         fetches += 1;
         return { ...snapshot(), fetchedAt: '2026-12-16T00:00:00.000Z' };
-      }),
+      }, embedder),
     );
     assert.equal(fetches, 1);
+    assert.equal(embedder.calls(), 12);
     assert.equal(refreshed.records, 6);
     assert.equal(refreshed.inserted, 0);
     assert.equal(refreshed.updated, 6);

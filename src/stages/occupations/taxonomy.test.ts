@@ -211,7 +211,7 @@ test('stores the taxonomy and joins ad assignments', async () => {
     const vectorType = await db.connection.runAndReadAll(
       "SELECT data_type FROM information_schema.columns WHERE table_name = 'occupations_embeddings' AND column_name = 'vector'",
     );
-    assert.deepEqual(vectorType.getRows(), [['FLOAT[1024]']]);
+    assert.deepEqual(vectorType.getRows(), [['FLOAT[]']]);
 
     await db.connection.run(`
       INSERT INTO ingest_ads (id, url, canonical_hash, first_seen_snapshot, last_seen_snapshot)

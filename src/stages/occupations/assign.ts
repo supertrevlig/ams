@@ -7,6 +7,7 @@ export type AssignmentMethod = 'source' | 'source_remapped' | 'label' | 'embeddi
 export interface ConceptInfo {
   conceptId: string;
   preferredLabel: string;
+  definition: string | null;
   deprecated: boolean;
   replacedBy: string | null;
   ssykLvl4: string | null;

@@ -1,6 +1,6 @@
 # Stage 3: occupation normalization and classification
 
-Status: milestones 1-2 implemented; embeddings and residual classification remain.
+Status: milestones 1-3 complete; residual classification and the gold set remain.
 
 Stage 3 gives every ad a canonical occupation from the JobTech Taxonomy, a
 derived SSYK-4/ISCO-4/occupation field, a confidence, and review flags. It also
@@ -15,8 +15,11 @@ Requirements extraction and search are out of scope.
 2. Trust the source concept: normalize and flag, do not reclassify everything.
    Reclassify only ads with no concept and ads whose concept clearly conflicts
    with the text.
-3. Local ONNX embeddings. `Xenova/bge-m3` through `@huggingface/transformers`,
-   CLS pooling, 1024 dimensions.
+3. Local ONNX embeddings through `@huggingface/transformers`. The initial
+   choice was `Xenova/bge-m3` (CLS, 1024 dims), but measured CPU throughput was
+   1.66 s/ad, about 19 h for the corpus. Switched to
+   `Xenova/multilingual-e5-small` (mean pooling, 384 dims), measured at
+   0.195 s/ad, about 2.3 h. BGE-M3 remains the challenger for the gold set.
 4. Requirements extraction is skipped for now.
 5. No search CLI or UI in this stage.
 
@@ -47,6 +50,15 @@ Measured on the 2026-12-14 snapshot.
 ## Progress
 
 - Taxonomy loaded: 4,150 concepts, 20,621 terms, 30,003 relations.
+- Migration 004 replaced the fixed `FLOAT[1024]` vectors with `FLOAT[]` so the
+  model can change without another schema change.
+- Concept embeddings: 2,027 active concepts, e5-small, 384 dimensions.
+- 200-ad smoke: 2m56s including the concept rebuild; 200 vectors.
+- Full ad embedding backfill: 41,532 ads in 118 minutes, plus 2,027 concept
+  vectors. Every ad has one 384-dimensional vector.
+- SQL text hashing was abandoned: DuckDB counts a leading UTF-8 BOM and the
+  Node client strips it, so identical text hashed differently. Migration 005
+  adds `source_hash = ads.canonical_hash` and the incremental check uses that.
 - All 41,532 ads assigned in the first run: 28,666 source, 11,259 remapped,
   1,447 label, 160 unresolved. 41,372 ads (99.6%) have an active concept and
   a taxonomy-derived SSYK; 0 deprecated concepts remain assigned.
@@ -122,15 +134,16 @@ CREATE TABLE occupations_assignments (
 CREATE TABLE occupations_embeddings (
   ad_id VARCHAR PRIMARY KEY,
   model VARCHAR NOT NULL,
+  source_hash VARCHAR,
   text_hash VARCHAR NOT NULL,
-  vector FLOAT[1024] NOT NULL,
+  vector FLOAT[] NOT NULL,
   created_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE occupations_concept_embeddings (
   concept_id VARCHAR PRIMARY KEY,
   model VARCHAR NOT NULL,
-  vector FLOAT[1024] NOT NULL,
+  vector FLOAT[] NOT NULL,
   created_at TIMESTAMP NOT NULL
 );
 ```
@@ -268,26 +281,30 @@ taxonomy is refreshed.
 
 ## Embeddings
 
-Model: `Xenova/bge-m3` through `@huggingface/transformers`.
+Model: `Xenova/multilingual-e5-small` through `@huggingface/transformers`.
 
 ```ts
-const extractor = await pipeline('feature-extraction', 'Xenova/bge-m3');
-const output = await extractor(texts, { pooling: 'cls', normalize: true });
+const extractor = await pipeline('feature-extraction', 'Xenova/multilingual-e5-small');
+const output = await extractor(texts, { pooling: 'mean', normalize: true });
 ```
 
-- 1024 dimensions, L2-normalized. Cache the model in `data/models` with
+- 384 dimensions, L2-normalized. Cache the model in `data/models` with
   `env.cacheDir`; both the model and the cache are gitignored.
-- Batch size 8, `max_length: 2048`, truncation on. `text` is the
-  headline + full document text capped at 8,000 characters.
-- `text_hash = md5(text)`. Re-embed when the hash, model, or dimension changes.
+- Batch size 16, q8 weights, ONNX intra-op threads set to the CPU count. `text`
+  is the headline + document text capped at 1,500 characters.
+- `text_hash = md5(text)` is stored for provenance. The incremental check uses
+  `source_hash = ads.canonical_hash`, because SQL text hashing cannot reproduce
+  the client's string (leading UTF-8 BOM). Re-embed when `canonical_hash` or the
+  model changes.
 - Store vectors in 500-row batches via NDJSON and `read_json` with an explicit
-  `FLOAT[1024]` column, then delete + insert. No row-wise updates.
+  `FLOAT[]` column, then delete + insert. No row-wise updates.
 - Concept embeddings: all active concepts, same model, built after a taxonomy
   refresh.
 - `--limit N` caps the ads processed in the embedding phase; source and label
   assignments always run for all ads because they are cheap.
-- Checkpoint every batch so a crash resumes. The first backfill is roughly
-  40-120 minutes on CPU depending on the machine.
+- Checkpoint every batch so a crash resumes. Measured on this machine:
+  0.195 s/ad for e5-small, 1.66 s/ad for BGE-M3. The first e5-small backfill is
+  about 2.3 hours.
 
 ## Run loop
 
@@ -362,7 +379,7 @@ Metrics:
   deterministic 1024-dimensional vectors.
 - kNN assignment with a tiny synthetic concept set.
 - Dry run, limit, rerun, canonical hash change, taxonomy refresh.
-- `FLOAT[1024]` round-trip through `read_json`.
+- `FLOAT[]` round-trip through `read_json`.
 
 Inject dependencies (`fetchTaxonomy`, `embedTexts`, db path, tmp dir) through an
 `execute(options, deps)` function, like `fulltext`.

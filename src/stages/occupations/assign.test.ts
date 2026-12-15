@@ -18,6 +18,7 @@ function concept(
   return {
     conceptId,
     preferredLabel,
+    definition: null,
     deprecated: false,
     replacedBy: null,
     ssykLvl4: '0000',

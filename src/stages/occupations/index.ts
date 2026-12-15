@@ -13,11 +13,20 @@ import {
   type TaxonomyIndex,
   type TermRow,
 } from './assign.ts';
+import {
+  adEmbeddingText,
+  conceptEmbeddingText,
+  createEmbedder,
+  textHash,
+  AD_TEXT_CHARS,
+  EMBEDDING_DIMENSIONS,
+} from './embed.ts';
 import { createTaxonomyClient, storeTaxonomy, type TaxonomySnapshot } from './taxonomy.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
 const TMP_DIR = path.join(DATA_DIR, 'tmp');
+const MODEL_DIR = path.join(DATA_DIR, 'models');
 const STAGE = 'occupations';
 const BATCH_SIZE = 500;
 const TEXT_CHARS = 2_000;
@@ -39,6 +48,8 @@ export interface OccupationsDeps {
   dbPath: string;
   tmpDir: string;
   fetchTaxonomy: () => Promise<TaxonomySnapshot>;
+  embedTexts: (texts: readonly string[]) => Promise<number[][]>;
+  model: string;
 }
 
 interface CandidateRow {
@@ -51,12 +62,42 @@ interface CandidateRow {
   hasAssignment: boolean;
 }
 
+interface EmbeddingCandidateRow {
+  id: string;
+  cursorKey: string;
+  headline: string | null;
+  briefDescription: string | null;
+  documentText: string | null;
+  canonicalHash: string;
+}
+
+interface AdVectorRow {
+  ad_id: string;
+  model: string;
+  source_hash: string;
+  text_hash: string;
+  vector: number[];
+  created_at: string;
+}
+
+interface ConceptVectorRow {
+  concept_id: string;
+  model: string;
+  vector: number[];
+  created_at: string;
+}
+
 function nullable(value: unknown): string | null {
   return value === null || value === undefined ? null : String(value);
 }
 
 function timestamp(date: Date): string {
   return date.toISOString().replace('T', ' ').replace('Z', '');
+}
+
+async function readMeta(connection: DuckDBConnection): Promise<Map<string, string>> {
+  const reader = await connection.runAndReadAll('SELECT key, value FROM occupations_meta');
+  return new Map(reader.getRows().map(([key, value]) => [String(key), String(value)]));
 }
 
 async function recordFailure(
@@ -104,11 +145,8 @@ async function ensureTaxonomy(
   options: StageOptions,
   deps: OccupationsDeps,
 ): Promise<{ refreshed: boolean; fetchedAt: string | null }> {
-  const reader = await connection.runAndReadAll(
-    "SELECT value FROM occupations_meta WHERE key = 'taxonomy_fetched_at'",
-  );
-  const row = reader.getRows()[0];
-  const fetchedAt = row === undefined ? null : nullable(row[0]);
+  const meta = await readMeta(connection);
+  const fetchedAt = meta.get('taxonomy_fetched_at') ?? null;
   const age = fetchedAt === null ? Infinity : Date.now() - Date.parse(fetchedAt);
   const stale = fetchedAt === null || !Number.isFinite(age) || age > TAXONOMY_MAX_AGE_MS;
 
@@ -133,25 +171,29 @@ async function ensureTaxonomy(
   return { refreshed: true, fetchedAt: snapshot.fetchedAt };
 }
 
-async function loadIndex(
-  connection: DuckDBConnection,
-): Promise<{ index: TaxonomyIndex; terms: number }> {
+async function loadIndex(connection: DuckDBConnection): Promise<{
+  index: TaxonomyIndex;
+  concepts: ConceptInfo[];
+  terms: TermRow[];
+}> {
   const conceptReader = await connection.runAndReadAll(`
-    SELECT concept_id, preferred_label, deprecated, replaced_by, ssyk_lvl4, ssyk_label,
-           isco_lvl4, isco_label, occupation_field, occupation_field_id
+    SELECT concept_id, preferred_label, definition, deprecated, replaced_by,
+           ssyk_lvl4, ssyk_label, isco_lvl4, isco_label, occupation_field,
+           occupation_field_id
     FROM occupations_concepts
   `);
   const concepts: ConceptInfo[] = conceptReader.getRows().map((row) => ({
     conceptId: String(row[0]),
     preferredLabel: String(row[1]),
-    deprecated: row[2] === true,
-    replacedBy: nullable(row[3]),
-    ssykLvl4: nullable(row[4]),
-    ssykLabel: nullable(row[5]),
-    iscoLvl4: nullable(row[6]),
-    iscoLabel: nullable(row[7]),
-    occupationField: nullable(row[8]),
-    occupationFieldId: nullable(row[9]),
+    definition: nullable(row[2]),
+    deprecated: row[3] === true,
+    replacedBy: nullable(row[4]),
+    ssykLvl4: nullable(row[5]),
+    ssykLabel: nullable(row[6]),
+    iscoLvl4: nullable(row[7]),
+    iscoLabel: nullable(row[8]),
+    occupationField: nullable(row[9]),
+    occupationFieldId: nullable(row[10]),
   }));
 
   const termReader = await connection.runAndReadAll(
@@ -172,12 +214,11 @@ async function loadIndex(
     toId: String(row[2]),
   }));
 
-  return { index: buildTaxonomyIndex(concepts, terms, relations), terms: terms.length };
+  return { index: buildTaxonomyIndex(concepts, terms, relations), concepts, terms };
 }
 
 function candidateSql(limit: number | undefined): string {
-  const limitClause =
-    limit === undefined ? '' : `LIMIT ${Math.max(1, Math.floor(limit))}`;
+  const limitClause = limit === undefined ? '' : `LIMIT ${Math.max(1, Math.floor(limit))}`;
   return `
     SELECT
       a.id,
@@ -195,6 +236,63 @@ function candidateSql(limit: number | undefined): string {
     ORDER BY a.valid_through ASC NULLS LAST, md5(a.id)
     ${limitClause}
   `;
+}
+
+const EMBEDDING_WHERE = `($refresh_embeddings::BOOLEAN
+  OR e.ad_id IS NULL
+  OR e.model <> $model
+  OR e.source_hash IS DISTINCT FROM a.canonical_hash)`;
+
+function embeddingCandidateSql(batch: number): string {
+  return `
+    SELECT a.id, md5(a.id) AS cursor_key, a.headline, a.brief_description,
+           left(d.text, ${AD_TEXT_CHARS}) AS document_text, a.canonical_hash
+    FROM ads a
+    LEFT JOIN ad_documents d ON d.ad_id = a.id
+    LEFT JOIN occupations_embeddings e ON e.ad_id = a.id
+    WHERE ${EMBEDDING_WHERE}
+      AND md5(a.id) > $cursor
+    ORDER BY md5(a.id)
+    LIMIT ${Math.max(1, Math.floor(batch))}
+  `;
+}
+
+async function readEmbeddingCandidates(
+  connection: DuckDBConnection,
+  batch: number,
+  cursor: string,
+  refresh: boolean,
+  model: string,
+): Promise<EmbeddingCandidateRow[]> {
+  const reader = await connection.runAndReadAll(embeddingCandidateSql(batch), {
+    refresh_embeddings: refresh,
+    model,
+    cursor,
+  });
+  return reader.getRows().map((row) => ({
+    id: String(row[0]),
+    cursorKey: String(row[1]),
+    headline: nullable(row[2]),
+    briefDescription: nullable(row[3]),
+    documentText: nullable(row[4]),
+    canonicalHash: String(row[5] ?? ''),
+  }));
+}
+
+async function countPendingAdEmbeddings(
+  connection: DuckDBConnection,
+  refresh: boolean,
+  model: string,
+): Promise<number> {
+  const reader = await connection.runAndReadAll(
+    `SELECT count(*)
+     FROM ads a
+     LEFT JOIN ad_documents d ON d.ad_id = a.id
+     LEFT JOIN occupations_embeddings e ON e.ad_id = a.id
+     WHERE ${EMBEDDING_WHERE}`,
+    { refresh_embeddings: refresh, model },
+  );
+  return Number(reader.getRows()[0][0]);
 }
 
 async function loadTexts(
@@ -298,6 +396,262 @@ async function flushAssignments(
   }
 }
 
+const AD_VECTOR_COLUMNS = `{
+  ad_id: 'VARCHAR',
+  model: 'VARCHAR',
+  source_hash: 'VARCHAR',
+  text_hash: 'VARCHAR',
+  vector: 'FLOAT[]',
+  created_at: 'TIMESTAMP'
+}`;
+
+async function flushAdVectors(
+  connection: DuckDBConnection,
+  rows: readonly AdVectorRow[],
+  tmpDir: string,
+): Promise<void> {
+  if (rows.length === 0) {
+    return;
+  }
+  const file = path.join(tmpDir, `occupations-vectors-${randomUUID()}.ndjson`);
+  await writeFile(file, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+  try {
+    await connection.run('BEGIN');
+    await connection.run(
+      `CREATE OR REPLACE TEMP TABLE occupations_vector_batch AS
+       SELECT * FROM read_json($path, format = 'newline_delimited',
+                               columns = ${AD_VECTOR_COLUMNS})`,
+      { path: file },
+    );
+    await connection.run(
+      `DELETE FROM occupations_embeddings
+       WHERE ad_id IN (SELECT ad_id FROM occupations_vector_batch)`,
+    );
+    await connection.run(`
+      INSERT INTO occupations_embeddings
+        (ad_id, model, source_hash, text_hash, vector, created_at)
+      SELECT ad_id, model, source_hash, text_hash, vector, created_at
+      FROM occupations_vector_batch
+    `);
+    await connection.run('COMMIT');
+  } catch (error) {
+    try {
+      await connection.run('ROLLBACK');
+    } catch {
+      // The original error matters more.
+    }
+    throw error;
+  } finally {
+    await rm(file, { force: true });
+  }
+}
+
+const CONCEPT_VECTOR_COLUMNS = `{
+  concept_id: 'VARCHAR',
+  model: 'VARCHAR',
+  vector: 'FLOAT[]',
+  created_at: 'TIMESTAMP'
+}`;
+
+async function flushConceptVectors(
+  connection: DuckDBConnection,
+  rows: readonly ConceptVectorRow[],
+  tmpDir: string,
+): Promise<void> {
+  if (rows.length === 0) {
+    return;
+  }
+  const file = path.join(tmpDir, `occupations-concept-vectors-${randomUUID()}.ndjson`);
+  await writeFile(file, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+  try {
+    await connection.run('BEGIN');
+    await connection.run(
+      `CREATE OR REPLACE TEMP TABLE occupations_concept_batch AS
+       SELECT * FROM read_json($path, format = 'newline_delimited',
+                               columns = ${CONCEPT_VECTOR_COLUMNS})`,
+      { path: file },
+    );
+    await connection.run(
+      `DELETE FROM occupations_concept_embeddings
+       WHERE concept_id IN (SELECT concept_id FROM occupations_concept_batch)`,
+    );
+    await connection.run(`
+      INSERT INTO occupations_concept_embeddings (concept_id, model, vector, created_at)
+      SELECT concept_id, model, vector, created_at FROM occupations_concept_batch
+    `);
+    await connection.run('COMMIT');
+  } catch (error) {
+    try {
+      await connection.run('ROLLBACK');
+    } catch {
+      // The original error matters more.
+    }
+    throw error;
+  } finally {
+    await rm(file, { force: true });
+  }
+}
+
+function conceptEmbeddingsNeeded(
+  meta: ReadonlyMap<string, string>,
+  activeCount: number,
+  existingCount: number,
+  model: string,
+  refresh: boolean,
+): boolean {
+  if (refresh) {
+    return true;
+  }
+  if (meta.get('embedding_model') !== model) {
+    return true;
+  }
+  if (meta.get('concept_embeddings_taxonomy') !== (meta.get('taxonomy_fetched_at') ?? '')) {
+    return true;
+  }
+  return existingCount !== activeCount;
+}
+
+async function ensureConceptEmbeddings(
+  connection: DuckDBConnection,
+  concepts: readonly ConceptInfo[],
+  terms: readonly TermRow[],
+  meta: Map<string, string>,
+  deps: OccupationsDeps,
+  tmpDir: string,
+  refresh: boolean,
+): Promise<{ created: number; total: number }> {
+  const active = concepts.filter((concept) => !concept.deprecated);
+  const existingReader = await connection.runAndReadAll(
+    'SELECT count(*) FROM occupations_concept_embeddings',
+  );
+  const existing = Number(existingReader.getRows()[0][0]);
+  const needed = conceptEmbeddingsNeeded(meta, active.length, existing, deps.model, refresh);
+  if (!needed) {
+    return { created: 0, total: existing };
+  }
+
+  const byConcept = new Map<string, TermRow[]>();
+  for (const term of terms) {
+    const list = byConcept.get(term.conceptId) ?? [];
+    list.push(term);
+    byConcept.set(term.conceptId, list);
+  }
+
+  const texts = active.map((concept) => {
+    const conceptTerms = byConcept.get(concept.conceptId) ?? [];
+    return conceptEmbeddingText({
+      preferredLabel: concept.preferredLabel,
+      definition: concept.definition,
+      alternatives: conceptTerms
+        .filter((term) => term.kind === 'alternative')
+        .map((term) => term.term),
+      jobTitles: conceptTerms
+        .filter((term) => term.kind === 'job_title')
+        .map((term) => term.term),
+    });
+  });
+
+  log.info('embedding concepts', { concepts: texts.length, model: deps.model });
+  const vectors = await deps.embedTexts(texts);
+  if (vectors.length !== texts.length) {
+    throw new Error(`concept embedding count mismatch: ${vectors.length} of ${texts.length}`);
+  }
+  for (const vector of vectors) {
+    if (vector.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error(`concept vector has ${vector.length} dimensions`);
+    }
+  }
+
+  const at = timestamp(new Date());
+  await connection.run('BEGIN');
+  try {
+    await connection.run('DELETE FROM occupations_concept_embeddings');
+    await connection.run('COMMIT');
+  } catch (error) {
+    await connection.run('ROLLBACK');
+    throw error;
+  }
+
+  for (let offset = 0; offset < active.length; offset += BATCH_SIZE) {
+    const rows: ConceptVectorRow[] = [];
+    for (let position = offset; position < Math.min(active.length, offset + BATCH_SIZE); position++) {
+      rows.push({
+        concept_id: active[position].conceptId,
+        model: deps.model,
+        vector: vectors[position],
+        created_at: at,
+      });
+    }
+    await flushConceptVectors(connection, rows, tmpDir);
+  }
+
+  await connection.run(
+    `INSERT OR REPLACE INTO occupations_meta (key, value) VALUES
+       ('embedding_model', $model),
+       ('embedding_dimensions', $dimensions),
+       ('concept_embeddings_taxonomy', $taxonomy)`,
+    {
+      model: deps.model,
+      dimensions: String(EMBEDDING_DIMENSIONS),
+      taxonomy: meta.get('taxonomy_fetched_at') ?? '',
+    },
+  );
+
+  return { created: active.length, total: active.length };
+}
+
+async function embedAds(
+  connection: DuckDBConnection,
+  options: StageOptions,
+  deps: OccupationsDeps,
+): Promise<number> {
+  const refresh = options.refreshEmbeddings === true;
+  const cap = options.limit ?? Number.POSITIVE_INFINITY;
+  let embedded = 0;
+  let cursor = '';
+
+  while (embedded < cap) {
+    const batch = Math.min(BATCH_SIZE, cap - embedded);
+    const rows = await readEmbeddingCandidates(connection, batch, cursor, refresh, deps.model);
+    if (rows.length === 0) {
+      break;
+    }
+
+    const texts = rows.map((row) =>
+      adEmbeddingText(row.headline, row.briefDescription, row.documentText),
+    );
+    const vectors = await deps.embedTexts(texts);
+    if (vectors.length !== rows.length) {
+      throw new Error(`embedding count mismatch: ${vectors.length} of ${rows.length}`);
+    }
+    for (const vector of vectors) {
+      if (vector.length !== EMBEDDING_DIMENSIONS) {
+        throw new Error(`ad vector has ${vector.length} dimensions`);
+      }
+    }
+
+    const at = timestamp(new Date());
+    await flushAdVectors(
+      connection,
+      rows.map((row, position) => ({
+        ad_id: row.id,
+        model: deps.model,
+        source_hash: row.canonicalHash,
+        text_hash: textHash(texts[position]),
+        vector: vectors[position],
+        created_at: at,
+      })),
+      deps.tmpDir,
+    );
+
+    embedded += rows.length;
+    cursor = rows[rows.length - 1].cursorKey;
+    log.info('embedded ads', { batch: rows.length, total: embedded });
+  }
+
+  return embedded;
+}
+
 export async function execute(
   options: StageOptions,
   deps: OccupationsDeps,
@@ -306,7 +660,7 @@ export async function execute(
   const db = await openDb({ path: deps.dbPath });
   try {
     const taxonomy = await ensureTaxonomy(db.connection, options, deps);
-    const { index, terms } = await loadIndex(db.connection);
+    const { index, concepts, terms } = await loadIndex(db.connection);
 
     const refreshAll =
       taxonomy.refreshed || options.refreshTaxonomy === true || options.refresh === true;
@@ -388,45 +742,112 @@ export async function execute(
       }
     }
 
-    let inserted = 0;
-    let updated = 0;
-    if (!options.dryRun) {
-      const hashes = new Map(candidates.map((candidate) => [candidate.id, candidate.canonicalHash]));
-      await flushAssignments(db.connection, results, hashes, deps.tmpDir);
-      inserted = candidates.filter((candidate) => !candidate.hasAssignment).length;
-      updated = candidates.length - inserted;
+    const activeConcepts = concepts.filter((concept) => !concept.deprecated).length;
+    const meta = await readMeta(db.connection);
+    const conceptExistingReader = await db.connection.runAndReadAll(
+      'SELECT count(*) FROM occupations_concept_embeddings',
+    );
+    const conceptExisting = Number(conceptExistingReader.getRows()[0][0]);
+    const conceptNeeded = conceptEmbeddingsNeeded(
+      meta,
+      activeConcepts,
+      conceptExisting,
+      deps.model,
+      options.refreshEmbeddings === true,
+    );
 
-      const durationMs = Date.now() - startedAt.getTime();
-      await db.connection.run(
-        `INSERT INTO stage_runs (
-           stage, run_date, status, records_raw, inserted, updated, deleted,
-           duration_ms, error, started_at, finished_at
-         ) VALUES (
-           $stage, $date::DATE, 'success', $records, $inserted, $updated, 0,
-           $duration, NULL, $started::TIMESTAMP, $finished::TIMESTAMP
-         )`,
-        {
-          stage: STAGE,
-          date: options.date,
-          records: candidates.length,
-          inserted,
-          updated,
-          duration: durationMs,
-          started: startedAt.toISOString(),
-          finished: new Date().toISOString(),
-        },
+    if (options.dryRun) {
+      const pending = await countPendingAdEmbeddings(
+        db.connection,
+        options.refreshEmbeddings === true,
+        deps.model,
       );
+      const toEmbed =
+        options.limit === undefined ? pending : Math.min(options.limit, pending);
+      log.info('dry run: resolved candidates', {
+        candidates: candidates.length,
+        documents: results.length,
+        toEmbed,
+        conceptNeeded,
+      });
+      return {
+        snapshot: options.date,
+        records: candidates.length,
+        inserted: 0,
+        updated: 0,
+        deleted: 0,
+        rejected: 0,
+        adsTotal: Number(
+          (await db.connection.runAndReadAll('SELECT count(*) FROM ads')).getRows()[0][0],
+        ),
+        durationMs: Date.now() - startedAt.getTime(),
+        metrics: [
+          ['taxonomy', `${numbers.format(index.concepts.size)} concepts   ${numbers.format(terms.length)} terms`],
+          ['source', numbers.format(counts.source)],
+          ['remapped', numbers.format(counts.remapped)],
+          ['label', numbers.format(counts.label)],
+          ['unresolved', numbers.format(counts.unresolved)],
+          ['review', numbers.format(counts.review)],
+          ['to embed', `${numbers.format(toEmbed)} ads   ${conceptNeeded ? numbers.format(activeConcepts) : '0'} concepts`],
+        ],
+      };
     }
 
-    const total = await db.connection.runAndReadAll('SELECT count(*) FROM ads');
-    const adsTotal = Number(total.getRows()[0][0]);
+    let inserted = 0;
+    let updated = 0;
+    const hashes = new Map(candidates.map((candidate) => [candidate.id, candidate.canonicalHash]));
+    await flushAssignments(db.connection, results, hashes, deps.tmpDir);
+    inserted = candidates.filter((candidate) => !candidate.hasAssignment).length;
+    updated = candidates.length - inserted;
+
+    const conceptResult = await ensureConceptEmbeddings(
+      db.connection,
+      concepts,
+      terms,
+      meta,
+      deps,
+      deps.tmpDir,
+      options.refreshEmbeddings === true,
+    );
+    const embedded = await embedAds(db.connection, options, deps);
+
+    const vectorReader = await db.connection.runAndReadAll(
+      'SELECT count(*) FROM occupations_embeddings',
+    );
+    const vectorTotal = Number(vectorReader.getRows()[0][0]);
+
     const durationMs = Date.now() - startedAt.getTime();
-    const activeConcepts = [...index.concepts.values()].filter((concept) => !concept.deprecated).length;
+    await db.connection.run(
+      `INSERT INTO stage_runs (
+         stage, run_date, status, records_raw, inserted, updated, deleted,
+         duration_ms, error, started_at, finished_at
+       ) VALUES (
+         $stage, $date::DATE, 'success', $records, $inserted, $updated, 0,
+         $duration, NULL, $started::TIMESTAMP, $finished::TIMESTAMP
+       )`,
+      {
+        stage: STAGE,
+        date: options.date,
+        records: candidates.length,
+        inserted,
+        updated,
+        duration: durationMs,
+        started: startedAt.toISOString(),
+        finished: new Date().toISOString(),
+      },
+    );
+
+    const adsTotal = Number(
+      (await db.connection.runAndReadAll('SELECT count(*) FROM ads')).getRows()[0][0],
+    );
 
     log.info('assigned occupations', {
       candidates: candidates.length,
       ...counts,
       assignedWithoutSsyk,
+      embedded,
+      vectors: vectorTotal,
+      conceptsEmbedded: conceptResult.total,
     });
 
     return {
@@ -439,10 +860,7 @@ export async function execute(
       adsTotal,
       durationMs,
       metrics: [
-        [
-          'taxonomy',
-          `${numbers.format(index.concepts.size)} concepts   ${numbers.format(terms)} terms`,
-        ],
+        ['taxonomy', `${numbers.format(index.concepts.size)} concepts   ${numbers.format(terms.length)} terms`],
         ['active', numbers.format(activeConcepts)],
         ['source', numbers.format(counts.source)],
         ['remapped', numbers.format(counts.remapped)],
@@ -450,6 +868,9 @@ export async function execute(
         ['unresolved', numbers.format(counts.unresolved)],
         ['review', numbers.format(counts.review)],
         ['no ssyk', numbers.format(assignedWithoutSsyk)],
+        ['embedded', numbers.format(embedded)],
+        ['vectors', numbers.format(vectorTotal)],
+        ['concepts', numbers.format(conceptResult.total)],
       ],
     };
   } catch (error) {
@@ -462,9 +883,12 @@ export async function execute(
 
 export const run: Stage = async (options: StageOptions): Promise<StageReport> => {
   const client = createTaxonomyClient();
+  const embedder = createEmbedder({ cacheDir: MODEL_DIR });
   return execute(options, {
     dbPath: DB_PATH,
     tmpDir: TMP_DIR,
     fetchTaxonomy: () => client.fetchAll(),
+    embedTexts: (texts) => embedder.embed(texts),
+    model: embedder.model,
   });
 };

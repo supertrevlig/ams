@@ -44,6 +44,7 @@ Options:
   --limit N           stop after N documents or ads (fulltext, occupations)
   --refresh           refetch documents or reassign ads (fulltext, occupations)
   --refresh-taxonomy  refetch the JobTech Taxonomy (occupations)
+  --refresh-embeddings  re-embed every ad and concept (occupations)
   -h, --help          show this help`);
 }
 
@@ -59,6 +60,7 @@ async function main(): Promise<number> {
         limit: { type: 'string' },
         refresh: { type: 'boolean', default: false },
         'refresh-taxonomy': { type: 'boolean', default: false },
+        'refresh-embeddings': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -112,6 +114,7 @@ async function main(): Promise<number> {
     limit,
     refresh: values.refresh,
     refreshTaxonomy: values['refresh-taxonomy'],
+    refreshEmbeddings: values['refresh-embeddings'],
   });
   printReport(report);
   return 0;
