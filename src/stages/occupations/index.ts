@@ -7,6 +7,7 @@ import { log, type Stage, type StageOptions, type StageReport } from '../../log.
 import {
   assignAd,
   buildTaxonomyIndex,
+  type AssignmentMethod,
   type AssignmentResult,
   type ConceptInfo,
   type RelationRow,
@@ -22,6 +23,11 @@ import {
   EMBEDDING_DIMENSIONS,
 } from './embed.ts';
 import { createTaxonomyClient, storeTaxonomy, type TaxonomySnapshot } from './taxonomy.ts';
+import {
+  hasEnrichmentConflict,
+  validateAssignment,
+  type KnnScores,
+} from './validate.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
@@ -50,6 +56,7 @@ export interface OccupationsDeps {
   fetchTaxonomy: () => Promise<TaxonomySnapshot>;
   embedTexts: (texts: readonly string[]) => Promise<number[][]>;
   model: string;
+  validate?: boolean;
 }
 
 interface CandidateRow {
@@ -85,6 +92,26 @@ interface ConceptVectorRow {
   model: string;
   vector: number[];
   created_at: string;
+}
+
+interface StoredAssignment {
+  adId: string;
+  sourceConceptId: string | null;
+  conceptId: string | null;
+  method: AssignmentMethod;
+  confidence: number | null;
+  flags: string[];
+  sourceHash: string;
+}
+
+interface ValidationSummary {
+  changed: number;
+  validated: number;
+  overridden: number;
+  assigned: number;
+  review: number;
+  lowSimilarity: number;
+  conflicts: number;
 }
 
 function nullable(value: unknown): string | null {
@@ -652,6 +679,215 @@ async function embedAds(
   return embedded;
 }
 
+function listItems(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map(String);
+  }
+  const items = (value as { items?: unknown }).items;
+  return Array.isArray(items) ? items.map(String) : [];
+}
+
+async function loadStoredAssignments(
+  connection: DuckDBConnection,
+): Promise<Map<string, StoredAssignment>> {
+  const reader = await connection.runAndReadAll(`
+    SELECT ad_id, source_concept_id, concept_id, method, confidence, flags, source_hash
+    FROM occupations_assignments
+  `);
+  const assignments = new Map<string, StoredAssignment>();
+  for (const [adId, sourceConceptId, conceptId, method, confidence, flags, sourceHash] of reader.getRows()) {
+    const id = String(adId);
+    assignments.set(id, {
+      adId: id,
+      sourceConceptId: nullable(sourceConceptId),
+      conceptId: nullable(conceptId),
+      method: String(method) as AssignmentMethod,
+      confidence: confidence === null ? null : Number(confidence),
+      flags: listItems(flags),
+      sourceHash: String(sourceHash ?? ''),
+    });
+  }
+  return assignments;
+}
+
+async function loadSimilarities(
+  connection: DuckDBConnection,
+): Promise<Map<string, number>> {
+  const reader = await connection.runAndReadAll(`
+    SELECT a.ad_id, list_cosine_similarity(e.vector, c.vector) AS sim
+    FROM occupations_assignments a
+    JOIN occupations_embeddings e ON e.ad_id = a.ad_id
+    JOIN occupations_concept_embeddings c ON c.concept_id = a.concept_id
+    WHERE a.concept_id IS NOT NULL
+  `);
+  const similarities = new Map<string, number>();
+  for (const [adId, sim] of reader.getRows()) {
+    similarities.set(String(adId), Number(sim));
+  }
+  return similarities;
+}
+
+async function loadKnn(connection: DuckDBConnection): Promise<Map<string, KnnScores>> {
+  await connection.run(`
+    CREATE OR REPLACE TEMP TABLE occupations_knn AS
+    WITH targets AS (
+      SELECT a.ad_id, e.vector
+      FROM occupations_assignments a
+      JOIN occupations_embeddings e ON e.ad_id = a.ad_id
+      WHERE a.method IN ('label', 'unresolved')
+         OR list_contains(a.flags, 'ambiguous_replacement')
+    ), ranked AS (
+      SELECT t.ad_id, c.concept_id,
+             list_cosine_similarity(t.vector, c.vector) AS score,
+             row_number() OVER (
+               PARTITION BY t.ad_id
+               ORDER BY list_cosine_similarity(t.vector, c.vector) DESC
+             ) AS rk
+      FROM targets t CROSS JOIN occupations_concept_embeddings c
+    )
+    SELECT ad_id,
+           max(concept_id) FILTER (WHERE rk = 1) AS top1,
+           max(score) FILTER (WHERE rk = 1) AS score1,
+           max(concept_id) FILTER (WHERE rk = 2) AS top2,
+           max(score) FILTER (WHERE rk = 2) AS score2
+    FROM ranked WHERE rk <= 2 GROUP BY 1
+  `);
+  const reader = await connection.runAndReadAll(
+    'SELECT ad_id, top1, score1, top2, score2 FROM occupations_knn',
+  );
+  const knn = new Map<string, KnnScores>();
+  for (const [adId, top1, score1, top2, score2] of reader.getRows()) {
+    knn.set(String(adId), {
+      top1: String(top1),
+      top2: nullable(top2),
+      score1: Number(score1),
+      score2: score2 === null ? null : Number(score2),
+    });
+  }
+  return knn;
+}
+
+interface EnrichmentLabel {
+  label: string;
+  prediction: number;
+}
+
+async function loadEnrichmentLabels(
+  connection: DuckDBConnection,
+): Promise<Map<string, EnrichmentLabel>> {
+  const reader = await connection.runAndReadAll(`
+    SELECT a.id,
+           json_extract_string(a.text_enrichments_results,
+             '$.enriched_result.enriched_candidates.occupations[0].concept_label'),
+           json_extract_string(a.text_enrichments_results,
+             '$.enriched_result.enriched_candidates.occupations[0].prediction')::DOUBLE
+    FROM ads a
+  `);
+  const labels = new Map<string, EnrichmentLabel>();
+  for (const [adId, label, prediction] of reader.getRows()) {
+    if (typeof label === 'string' && label.length > 0) {
+      labels.set(String(adId), {
+        label,
+        prediction: prediction === null ? 0 : Number(prediction),
+      });
+    }
+  }
+  return labels;
+}
+
+function sameFlags(left: readonly string[], right: readonly string[]): boolean {
+  if (left.length !== right.length) {
+    return false;
+  }
+  const a = [...left].sort();
+  const b = [...right].sort();
+  return a.every((flag, index) => flag === b[index]);
+}
+
+function differs(left: AssignmentResult, right: StoredAssignment): boolean {
+  return (
+    left.conceptId !== right.conceptId ||
+    left.method !== right.method ||
+    left.confidence !== right.confidence ||
+    !sameFlags(left.flags, right.flags)
+  );
+}
+
+async function validateAssignments(
+  connection: DuckDBConnection,
+  index: TaxonomyIndex,
+  tmpDir: string,
+): Promise<ValidationSummary> {
+  const stored = await loadStoredAssignments(connection);
+  const summary: ValidationSummary = {
+    changed: 0,
+    validated: 0,
+    overridden: 0,
+    assigned: 0,
+    review: 0,
+    lowSimilarity: 0,
+    conflicts: 0,
+  };
+  if (stored.size === 0) {
+    return summary;
+  }
+
+  const similarities = await loadSimilarities(connection);
+  const knn = await loadKnn(connection);
+  const enrichment = await loadEnrichmentLabels(connection);
+  const changed: AssignmentResult[] = [];
+  const hashes = new Map<string, string>();
+
+  for (const current of stored.values()) {
+    const enrichmentInfo = enrichment.get(current.adId);
+    const provisional =
+      current.method === 'label' || current.flags.includes('ambiguous_replacement');
+    const conflict =
+      provisional &&
+      enrichmentInfo !== undefined &&
+      enrichmentInfo.prediction >= 0.5 &&
+      hasEnrichmentConflict(index, current.conceptId, enrichmentInfo.label);
+    const validated = validateAssignment(
+      {
+        adId: current.adId,
+        sourceConceptId: current.sourceConceptId,
+        conceptId: current.conceptId,
+        method: current.method,
+        confidence: current.confidence,
+        flags: current.flags,
+      },
+      similarities.get(current.adId) ?? null,
+      conflict,
+      knn.get(current.adId) ?? null,
+    );
+
+    if (validated.outcome === 'validated') {
+      summary.validated += 1;
+    } else if (validated.outcome === 'overridden') {
+      summary.overridden += 1;
+    } else if (validated.outcome === 'assigned') {
+      summary.assigned += 1;
+    }
+    if (validated.assignment.flags.includes('low_similarity')) {
+      summary.lowSimilarity += 1;
+    }
+    if (validated.assignment.flags.includes('enrichment_conflict')) {
+      summary.conflicts += 1;
+    }
+    if (validated.assignment.flags.some((flag) => REVIEW_FLAGS.has(flag))) {
+      summary.review += 1;
+    }
+    if (differs(validated.assignment, current)) {
+      changed.push(validated.assignment);
+      hashes.set(current.adId, current.sourceHash);
+    }
+  }
+
+  summary.changed = changed.length;
+  await flushAssignments(connection, changed, hashes, tmpDir);
+  return summary;
+}
+
 export async function execute(
   options: StageOptions,
   deps: OccupationsDeps,
@@ -810,6 +1046,18 @@ export async function execute(
       options.refreshEmbeddings === true,
     );
     const embedded = await embedAds(db.connection, options, deps);
+    const validation =
+      deps.validate === false
+        ? {
+            changed: 0,
+            validated: 0,
+            overridden: 0,
+            assigned: 0,
+            review: counts.review,
+            lowSimilarity: 0,
+            conflicts: 0,
+          }
+        : await validateAssignments(db.connection, index, deps.tmpDir);
 
     const vectorReader = await db.connection.runAndReadAll(
       'SELECT count(*) FROM occupations_embeddings',
@@ -848,6 +1096,7 @@ export async function execute(
       embedded,
       vectors: vectorTotal,
       conceptsEmbedded: conceptResult.total,
+      ...validation,
     });
 
     return {
@@ -866,11 +1115,17 @@ export async function execute(
         ['remapped', numbers.format(counts.remapped)],
         ['label', numbers.format(counts.label)],
         ['unresolved', numbers.format(counts.unresolved)],
-        ['review', numbers.format(counts.review)],
+        ['review', numbers.format(validation.review)],
         ['no ssyk', numbers.format(assignedWithoutSsyk)],
         ['embedded', numbers.format(embedded)],
         ['vectors', numbers.format(vectorTotal)],
         ['concepts', numbers.format(conceptResult.total)],
+        ['validated', numbers.format(validation.validated)],
+        ['overridden', numbers.format(validation.overridden)],
+        ['assigned', numbers.format(validation.assigned)],
+        ['low sim', numbers.format(validation.lowSimilarity)],
+        ['conflicts', numbers.format(validation.conflicts)],
+        ['changed', numbers.format(validation.changed)],
       ],
     };
   } catch (error) {

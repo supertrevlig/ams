@@ -175,6 +175,7 @@ function deps(
   env: Env,
   fetchTaxonomy: () => Promise<TaxonomySnapshot>,
   embedder: FakeEmbedder,
+  validate = false,
 ): OccupationsDeps {
   return {
     dbPath: env.dbPath,
@@ -182,7 +183,34 @@ function deps(
     fetchTaxonomy,
     embedTexts: embedder.embedTexts,
     model: 'test-model',
+    validate,
   };
+}
+
+function alignedEmbedder(): FakeEmbedder {
+  let calls = 0;
+  async function embedTexts(texts: readonly string[]): Promise<number[][]> {
+    calls += texts.length;
+    return texts.map((text) => {
+      const vector = new Array<number>(1024).fill(0);
+      if (text.includes('Systemutvecklare')) {
+        vector[0] = 1;
+      } else if (text.includes('Butiksmedarbetare')) {
+        vector[1] = 1;
+      } else if (text.includes('Kock')) {
+        vector[2] = 1;
+      } else {
+        vector[3] = 1;
+      }
+      return vector;
+    });
+  }
+  return { embedTexts, calls: () => calls };
+}
+
+function plainFlags(value: unknown): string[] {
+  const items = (value as { items?: unknown[] }).items;
+  return Array.isArray(items) ? items.map(String) : [];
 }
 
 function metric(report: StageReport, label: string): string | undefined {
@@ -402,6 +430,61 @@ test('refreshes the taxonomy and rewrites every assignment', async () => {
       assert.deepEqual(meta.getRows(), [['2026-12-16T00:00:00.000Z']]);
     } finally {
       db2.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('validates labels, flags provisional conflicts and keeps unresolved ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const seedDb = await openDb({ path: env.dbPath });
+    try {
+      await seedDb.connection.run(`
+        UPDATE ingest_ads
+        SET text_enrichments_results =
+          '{"enriched_result":{"enriched_candidates":{"occupations":[
+             {"concept_label":"Systemutvecklare","prediction":0.9}]}}}'::JSON
+        WHERE id = 'ad-name'
+      `);
+    } finally {
+      seedDb.close();
+    }
+
+    const report = await execute(
+      { date: '2026-12-15', dryRun: false },
+      deps(env, async () => snapshot(), alignedEmbedder(), true),
+    );
+    assert.equal(metric(report, 'validated'), '3');
+    assert.equal(metric(report, 'conflicts'), '1');
+    assert.equal(metric(report, 'review'), '2');
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const rows = await db.connection.runAndReadAll(`
+        SELECT ad_id, concept_id, method, flags
+        FROM occupations_assignments ORDER BY ad_id
+      `);
+      assert.deepEqual(
+        rows.getRows().map(([adId, conceptId, method, flags]) => [
+          adId,
+          conceptId,
+          method,
+          plainFlags(flags),
+        ]),
+        [
+          ['ad-deprecated', 'A', 'source_remapped', ['deprecated_remapped']],
+          ['ad-headline', 'A', 'label', []],
+          ['ad-name', 'B', 'label', ['enrichment_conflict']],
+          ['ad-source', 'A', 'source', []],
+          ['ad-text', 'H', 'label', []],
+          ['ad-unresolved', null, 'unresolved', ['unresolved', 'no_source_concept']],
+        ],
+      );
+    } finally {
+      db.close();
     }
   } finally {
     await rm(env.dir, { recursive: true, force: true });

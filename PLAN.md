@@ -1,6 +1,6 @@
 # Stage 3: occupation normalization and classification
 
-Status: milestones 1-3 complete; residual classification and the gold set remain.
+Status: milestones 1-4 implemented and run; formal gold-set calibration remains.
 
 Stage 3 gives every ad a canonical occupation from the JobTech Taxonomy, a
 derived SSYK-4/ISCO-4/occupation field, a confidence, and review flags. It also
@@ -59,6 +59,19 @@ Measured on the 2026-12-14 snapshot.
 - SQL text hashing was abandoned: DuckDB counts a leading UTF-8 BOM and the
   Node client strips it, so identical text hashed differently. Migration 005
   adds `source_hash = ads.canonical_hash` and the incremental check uses that.
+- Validation pass: 135 labels validated, 18 overridden and 7 unresolved ads
+  assigned; 25 ads now use method `embedding`. 41,379 ads (99.6%) are assigned,
+  all with a taxonomy SSYK.
+- Review set 2,433 (5.9%): 1,352 `low_similarity`, 1,294 `label_unverified`,
+  186 `enrichment_conflict`, 153 unresolved (overlapping).
+- Spot review: 10/10 validated labels correct, 22/25 embedding assignments
+  correct. `low_similarity` is roughly 50-60% precise, so it is a review queue,
+  not an error list.
+- Enrichment conflicts are restricted to provisional assignments and compare
+  occupation fields, with a prediction floor of 0.5; source ads are not flagged
+  for enrichment disagreement.
+- Thresholds are initial: low 0.45, high 0.65, validate 0.62, margin 0.04. The
+  300-ad gold set and formal calibration remain.
 - All 41,532 ads assigned in the first run: 28,666 source, 11,259 remapped,
   1,447 label, 160 unresolved. 41,372 ads (99.6%) have an active concept and
   a taxonomy-derived SSYK; 0 deprecated concepts remain assigned.
@@ -272,9 +285,11 @@ occupation field from the taxonomy, never from `ads.ssyk_lvl4`.
 `embedding_ambiguous`, `low_similarity`, `enrichment_conflict`, `unresolved`.
 
 - `low_similarity`: cosine between the ad embedding and the assigned concept
-  embedding is below the gold-calibrated low threshold.
-- `enrichment_conflict`: the enrichment top-1 label maps to a different SSYK-4
-  than the assigned concept. Label-only differences are not flagged.
+  embedding is below the low threshold (0.45).
+- `enrichment_conflict`: only on provisional assignments, only when the
+  enrichment prediction is at least 0.5, and only when the mapped concept is in
+  a different occupation field (SSYK major group as fallback). This replaced a
+  raw SSYK-4 comparison, which flagged 11,125 mostly synonymous ads.
 
 All assignment rows are rewritten when `ads.canonical_hash` changes or the
 taxonomy is refreshed.
