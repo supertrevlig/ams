@@ -3,6 +3,9 @@
 Local, multi-stage pipeline over the daily JobAd Links snapshot from
 Arbetsförmedlingen. Stage 1 downloads the daily tarball, loads it into DuckDB,
 and records day-over-day changes. Stage 2 resolves the full text of every ad.
+Stage 3 assigns a canonical occupation from the JobTech Taxonomy and stores ad
+embeddings for later search. Requirements extraction and the search interface
+are later stages.
 
 Data is CC0. Everything runs locally; there is no scheduler and no retry loop.
 
@@ -11,6 +14,8 @@ Data is CC0. Everything runs locally; there is no scheduler and no retry loop.
 - Node 26 (runs TypeScript directly via type stripping, no build step)
 - `tar`
 - `npm install`
+- Optional NVIDIA GPU with cuDNN 9 and CUDA/cuBLAS 13 for BGE-M3 embeddings.
+  Without it, `AMS_EMBED_DEVICE=cpu` works at about 1.66 s/ad.
 
 ## Usage
 
@@ -24,6 +29,12 @@ node src/cli.ts fulltext --limit 500       # bounded batch
 node src/cli.ts fulltext --dry-run         # report only, no network
 node src/cli.ts fulltext --refresh         # refetch unchanged documents
 
+node src/cli.ts occupations                # taxonomy, assignments, embeddings
+node src/cli.ts occupations --limit 500    # bounded assignment + embedding batch
+node src/cli.ts occupations --dry-run      # report only, no model
+node src/cli.ts occupations --refresh-taxonomy
+node src/cli.ts occupations --refresh-embeddings
+
 npx tsc --noEmit
 node --test
 ```
@@ -32,6 +43,11 @@ Stage 2 is incremental and resumable. It processes ads that are new, changed,
 or missing a document; rerunning it only retries documents that failed.
 `--limit` caps API documents and crawled pages separately. Stage 1 must run
 first.
+
+Stage 3 is incremental too: assignments are rewritten when an ad's
+`canonical_hash` or the taxonomy changes; embeddings when `canonical_hash` or
+the model changes. Run it after `fulltext`. The first embedding backfill is the
+slow step.
 
 A snapshot is published around 17:15 UTC. Before then the run exits 1 with
 "not published yet". A date that already succeeded is skipped before the
@@ -98,15 +114,29 @@ Full text sources:
 - In a 30-page external sample, 30/30 were `ok`; 29 exceeded 1,000 characters
   and the exception was a genuine 421-character ad.
 
+## Taxonomy
+
+- Source: `https://taxonomy.api.jobtechdev.se/v1/taxonomy/graphql`, GET with a
+  query parameter, no key.
+- 4,150 occupation-name concepts: 2,027 active and 2,123 deprecated. 20,621
+  terms (15,514 job titles, 705 alternative labels, 252 keywords), SSYK-4,
+  ISCO-4, occupation field, `replaced_by` and `substituted_by`.
+- Cached in DuckDB and refreshed after 30 days or with `--refresh-taxonomy`.
+- 39,925 ads carry a taxonomy concept; 1,607 do not. `ads.ssyk_lvl4` is not a
+  function of the concept (93% of concepts appear with multiple SSYK codes);
+  SSYK is derived from the concept.
+
 ## Stages
 
 | Stage | Command | Writes | Publishes |
 | --- | --- | --- | --- |
 | `ingest` | `node src/cli.ts ingest` | `ingest_ads`, `ingest_ad_events`, `stage_runs` | `ads`, `ad_events`, `jobs_deduped` |
-| `fulltext` | `node src/cli.ts fulltext` | `fulltext_targets`, `fulltext_documents`, `fulltext_fetches`, `fulltext_robots` | `ad_documents` |
+| `fulltext` | `node src/cli.ts fulltext` | `fulltext_*`, `stage_runs` | `ad_documents` |
+| `occupations` | `node src/cli.ts occupations` | `occupations_*`, `stage_runs` | `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings` |
 
-Later stages read the published views (`ads`, `ad_events`, `ad_documents`),
-never the `ingest_*` or `fulltext_*` tables.
+Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
+`ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings`),
+never the `ingest_*`, `fulltext_*` or `occupations_*` tables.
 
 ## Data contracts
 
@@ -218,6 +248,86 @@ recorded. `removed` is terminal until the ad changes. `--refresh` refetches
 everything. `fulltext_fetches` is an append-only attempt log; `fulltext_robots`
 caches robots.txt for 24 hours.
 
+### `ad_occupations` (view over `occupations_*`)
+
+One row per live ad. `concept_id IS NULL` means unresolved.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `ad_id` | VARCHAR | `ads.id` |
+| `source_concept_id` | VARCHAR | Raw `occupation.occupationalCategory.codeValue` |
+| `concept_id` | VARCHAR | Active taxonomy occupation-name |
+| `occupation_name` | VARCHAR | Preferred label |
+| `ssyk_lvl4` | VARCHAR | Derived from the concept |
+| `ssyk_label` | VARCHAR | |
+| `isco_lvl4` | VARCHAR | Derived from the concept |
+| `isco_label` | VARCHAR | |
+| `occupation_field` | VARCHAR | |
+| `method` | VARCHAR | See below |
+| `confidence` | DOUBLE | 0–1 |
+| `flags` | VARCHAR[] | See below |
+| `assigned_at` | TIMESTAMP | UTC |
+
+Methods:
+
+- `source` — active source concept, confidence 1.
+- `source_remapped` — deprecated source mapped forward, confidence 0.8–0.9.
+- `label` — lexicon match, provisional (`label_unverified`).
+- `embedding` — kNN assignment, confidence is the cosine score.
+- `unresolved` — no concept.
+
+Flags: `deprecated_remapped`, `ambiguous_replacement`, `unknown_source`,
+`no_source_concept`, `label_unverified`, `label_ambiguous`,
+`embedding_ambiguous`, `low_similarity`, `enrichment_conflict`, `unresolved`.
+
+Rules:
+
+- Source concepts are trusted and never overridden; deprecated concepts follow
+  `replaced_by`, then a single `substituted_by`. Several substitutions keep the
+  deprecated concept and flag it. SSYK, ISCO and field come from the taxonomy,
+  never from `ads.ssyk_lvl4`.
+- Ads without a source concept use the source name, headline, then the first
+  2,000 characters of `ad_documents.text`. Single-word job titles and comma
+  qualifiers are not used for containment.
+- Embedding thresholds: low similarity 0.45, high 0.65, validate 0.62, margin
+  0.04. A label is validated when the assigned concept is the embedding top-1
+  at 0.62 with a 0.04 margin. A different top-1 overrides a label only at 0.65,
+  a 0.04 margin, and source similarity below 0.45.
+- Ambiguous labels are not kept: the embedding top-1 is used when its score is
+  at least 0.5, otherwise unresolved. The gold set measured 13% for the kept
+  label and 56.5% for the embedding.
+- `enrichment_conflict` is checked only on provisional assignments, only at a
+  prediction of at least 0.5, and across occupation fields (SSYK major group as
+  fallback).
+
+### `occupation_concepts` and `occupation_terms`
+
+`occupation_concepts` has one row per taxonomy occupation-name: `concept_id`,
+`preferred_label`, `definition`, `deprecated`, `replaced_by`, `ssyk_lvl4`,
+`ssyk_label`, `isco_lvl4`, `isco_label`, `occupation_field`,
+`occupation_field_id`. Deprecated concepts are included.
+
+`occupation_terms` has `concept_id`, `term`, `kind` (`preferred`,
+`alternative`, `job_title`, `keyword`) and `normalized`.
+
+### `ad_embeddings` (view over `occupations_embeddings`)
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `ad_id` | VARCHAR | `ads.id` |
+| `model` | VARCHAR | `Xenova/bge-m3` |
+| `text_hash` | VARCHAR | MD5 of the text, provenance only |
+| `vector` | FLOAT[] | 1024 dimensions, unit length |
+| `created_at` | TIMESTAMP | UTC |
+
+Embeddings use `Xenova/bge-m3`, CLS pooling, 1024 dimensions, fp16 on CUDA,
+batch 8, 3,000 characters. `AMS_EMBED_DEVICE=cpu` falls back to q8 CPU. The
+model is stored per vector, so changing it re-embeds. Increments use the
+internal `source_hash = ads.canonical_hash`; text is never hashed in SQL
+because DuckDB counts a leading UTF-8 BOM and the Node client strips it. The
+2026-12-15 backfill took 66 minutes for 41,532 ads and 2,027 concepts on the
+RTX 2060.
+
 ### `stage_runs`
 
 | Column | Type |
@@ -239,3 +349,31 @@ caches robots.txt for 24 hours.
 `ads` deduplicated on `lower(trim(headline)), lower(trim(employer_name))`,
 keeping the earliest `first_seen`. Lossless at rest; changeable at query time.
 The key is crude until a dedicated dedupe stage exists.
+
+## Occupation coverage and evaluation (2026-12-15)
+
+- 41,371 ads assigned (99.6%): 28,666 source, 11,259 remapped, 853 label,
+  593 embedding; 161 unresolved. All assigned ads have a taxonomy SSYK.
+- Review set 1,865 (4.5%): 1,129 `low_similarity`, 725 `label_unverified`,
+  719 `embedding_ambiguous`, 161 unresolved, 79 `enrichment_conflict`.
+- Gold set: 300 ads, five independent LLM annotation passes over candidate
+  lists, 282 scorable, 14 `none`, 4 `unresolved`. It is model-annotated, not
+  human-annotated; treat it as a strong error analysis, not ground truth.
+- Artifacts: `evaluation/occupations-gold.tsv` (ids and taxonomy labels only),
+  `evaluation/occupations-sample.json` (sanitized metadata, no ad text),
+  `evaluation/occupations-metrics.json`, and the sample/score scripts.
+
+| Stratum | n | Source | Enrichment | kNN | Before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| source random | 99 | 78.8% | 53.5% | 59.6% | 78.8% | 78.8% |
+| source low | 46 | 34.8% | 28.3% | 28.3% | 34.8% | 34.8% |
+| label random | 68 | — | 50.0% | 58.8% | 52.9% | 52.9% |
+| label ambiguous | 23 | — | 34.8% | 56.5% | 13.0% | 56.5% |
+| unresolved | 21 | — | 47.6% | 52.4% | 0% | 0% |
+| embedding | 25 | — | 36.0% | 88.0% | 88.0% | 88.0% |
+| overall | 282 | 33.3% | 45.0% | 56.0% | 55.0% | 58.5% |
+
+The sample is stratified, so the overall is not the corpus rate; source random
+78.8% is the best estimate for trusted source ads. The +5 point target over the
+best baseline was not met (58.5% vs 56.0% kNN). The remaining weakness is the
+unverified lexicon matcher, not the embeddings.

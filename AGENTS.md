@@ -14,7 +14,8 @@ changing a table or view.
 - TypeScript on Node 26 (type stripping, no build). DuckDB via
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
-  `fulltext` also takes `--limit N` and `--refresh`. Dates are Europe/Stockholm.
+  `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
+  `--refresh-taxonomy` and `--refresh-embeddings`. Dates are Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
@@ -28,8 +29,9 @@ changing a table or view.
 - A stage is a folder with `index.ts` exporting `run(opts): Promise<StageReport>`.
   Adding a stage is one folder plus one line in `cli.ts`.
 - Stages communicate only through published views (`ads`, `ad_events`,
-  `ad_documents`). Downstream stages never read `ingest_*` or `fulltext_*`
-  tables.
+  `ad_documents`, `ad_occupations`, `occupation_concepts`, `occupation_terms`,
+  `ad_embeddings`). Downstream stages never read `ingest_*`, `fulltext_*` or
+  `occupations_*` tables.
 - Each stage owns a table-name prefix and never writes outside it.
 - No imports between stage folders. Shared code only through `db.ts` / `log.ts`;
   a helper used by one stage stays in that stage.
@@ -52,6 +54,13 @@ changing a table or view.
   vectorized delete + insert rebuild.
 - Session timezone is UTC. `current_timestamp` is transaction-start time; bind
   JS timestamps for `finished_at`.
+- Never hash ad text in SQL for incremental checks: DuckDB counts a leading
+  UTF-8 BOM and the Node client strips it. Use `ads.canonical_hash` as the
+  source revision (`source_hash`).
+- Embeddings use BGE-M3 through `@huggingface/transformers`, 1024 dimensions,
+  fp16 on CUDA (`AMS_EMBED_DEVICE=cpu` fallback). Model cache lives in
+  `data/models` (gitignored); the model name is stored per vector, so changing
+  it re-embeds.
 - `data/` is gitignored. Never commit `.duckdb` files, tarballs, or extracted
   JSONL. Fixtures must be synthetic; commit no real ad text or personal data.
 - Tests: `node --test`, colocated `*.test.ts`, fixtures under the stage.
@@ -116,3 +125,39 @@ changing a table or view.
   `--limit` caps API documents and crawled pages separately.
 - Stage 2 is idempotent and resumable; it writes a `stage_runs` row per run and
   has no skip-by-date logic. Failures are per document, not per run.
+
+## Stage 3 semantics
+
+- `occupations` resolves one canonical occupation per ad. `occupations_*` are
+  stage-owned; downstream reads `ad_occupations`, `occupation_concepts`,
+  `occupation_terms` and `ad_embeddings`.
+- Source concept (`occupation.occupationalCategory.codeValue`) is normalized:
+  active as-is; deprecated via `replaced_by`, then a single `substituted_by`;
+  several substitutions keep the deprecated concept and flag
+  `ambiguous_replacement`. Never use `ads.ssyk_lvl4`; SSYK, ISCO and occupation
+  field come from the taxonomy concept.
+- Ads without a source concept use the source name, then the headline, then the
+  first 2,000 characters of `ad_documents.text`. Labels are normalized; slash
+  variants are split; single-word job titles and comma qualifiers are not used
+  for containment. Every label assignment starts `label_unverified`.
+- Embedding kNN is the second opinion. Similarity is ad-to-assigned-concept.
+  Low 0.45, high 0.65, validate 0.62, margin 0.04. Source concepts are never
+  overridden, only flagged. Labels validate when the assigned concept is top-1
+  at 0.62 with a 0.04 margin; a different top-1 overrides only at 0.65, a 0.04
+  margin, and source similarity below 0.45.
+- Ambiguous labels are not kept: use the embedding top-1 at a score of at least
+  0.5, otherwise unresolved. The gold set measured 13% for the kept label and
+  56.5% for the embedding; do not revert.
+- `enrichment_conflict` applies only to provisional assignments, at a prediction
+  of at least 0.5, and across occupation fields (SSYK major group fallback).
+  A raw SSYK-4 comparison flagged 11,125 mostly synonymous ads.
+- Embeddings: `Xenova/bge-m3`, CLS, 1024 dimensions, fp16 on CUDA, batch 8,
+  3,000 characters. `FLOAT[]` columns. Increments use
+  `source_hash = ads.canonical_hash`; `text_hash` is provenance only.
+- The stage is idempotent: assignments rewrite when `canonical_hash` or the
+  taxonomy changes; embeddings when `canonical_hash` or the model changes.
+  `--limit` caps the assignment candidate set and the embedding phase;
+  `--refresh-taxonomy` and `--refresh-embeddings` force work. Every run writes a
+  `stage_runs` row.
+- The 300-ad gold set in `evaluation/` is LLM-annotated, not human. Treat it as
+  an error analysis, not ground truth; metrics are in README.
