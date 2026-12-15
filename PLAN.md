@@ -1,6 +1,6 @@
 # Stage 3: occupation normalization and classification
 
-Status: milestones 1-4 implemented and run; formal gold-set calibration remains.
+Status: milestones 1-4 implemented, backfilled and evaluated on a 300-ad gold set; search remains.
 
 Stage 3 gives every ad a canonical occupation from the JobTech Taxonomy, a
 derived SSYK-4/ISCO-4/occupation field, a confidence, and review flags. It also
@@ -59,19 +59,30 @@ Measured on the 2026-12-14 snapshot.
 - SQL text hashing was abandoned: DuckDB counts a leading UTF-8 BOM and the
   Node client strips it, so identical text hashed differently. Migration 005
   adds `source_hash = ads.canonical_hash` and the incremental check uses that.
-- Validation pass: 135 labels validated, 18 overridden and 7 unresolved ads
-  assigned; 25 ads now use method `embedding`. 41,379 ads (99.6%) are assigned,
-  all with a taxonomy SSYK.
-- Review set 2,433 (5.9%): 1,352 `low_similarity`, 1,294 `label_unverified`,
-  186 `enrichment_conflict`, 153 unresolved (overlapping).
-- Spot review: 10/10 validated labels correct, 22/25 embedding assignments
-  correct. `low_similarity` is roughly 50-60% precise, so it is a review queue,
-  not an error list.
-- Enrichment conflicts are restricted to provisional assignments and compare
-  occupation fields, with a prediction floor of 0.5; source ads are not flagged
-  for enrichment disagreement.
-- Thresholds are initial: low 0.45, high 0.65, validate 0.62, margin 0.04. The
-  300-ad gold set and formal calibration remain.
+- Final assignment: 28,666 source, 11,259 remapped, 853 label, 593 embedding,
+  161 unresolved. 41,371 ads (99.6%) are assigned, all with a taxonomy SSYK.
+- The gold set showed ambiguous labels are wrong 87% of the time while the
+  embedding top-1 is right 57%. Ambiguous labels are now routed through the
+  embedding: 568 reclassified, 8 left unresolved. That took the ambiguous
+  stratum from 13% to 56.5% and the overall gold accuracy from 55.0% to 58.5%.
+- Review set 1,865 (4.5%): 1,129 `low_similarity`, 725 `label_unverified`,
+  719 `embedding_ambiguous`, 161 unresolved, 79 `enrichment_conflict`.
+- Enrichment conflicts are restricted to provisional assignments, compare
+  occupation fields, and require a prediction of at least 0.5.
+- Thresholds retained after calibration: low 0.45, high 0.65, validate 0.62,
+  margin 0.04. Looser thresholds reach 61% on the sample but assign more
+  low-confidence guesses.
+- Gold set: 300 ads, five independent LLM annotation passes over candidate
+  lists, 282 scorable, 14 `none`, 4 `unresolved`. It is model-annotated, not
+  human-annotated; treat it as a strong error analysis, not ground truth.
+- Gold accuracy by stratum: source random 78.8%, source low 34.8%, label random
+  52.9%, label ambiguous 56.5%, embedding 88.0%, unresolved 0% under the
+  conservative high threshold. Overall sample 58.5% against 56.0% for kNN and
+  55.0% before the ambiguous fix. The +5 point target was not met on this
+  stratified sample.
+- Artifacts: `evaluation/occupations-gold.tsv` (ids and taxonomy labels only),
+  `evaluation/occupations-sample.json` (sanitized metadata, no ad text),
+  `evaluation/occupations-metrics.json`, and the sample/score scripts.
 - All 41,532 ads assigned in the first run: 28,666 source, 11,259 remapped,
   1,447 label, 160 unresolved. 41,372 ads (99.6%) have an active concept and
   a taxonomy-derived SSYK; 0 deprecated concepts remain assigned.

@@ -4,6 +4,7 @@ export const LOW_SIMILARITY = 0.45;
 export const HIGH_SIMILARITY = 0.65;
 export const VALIDATE_SIMILARITY = 0.62;
 export const MARGIN = 0.04;
+export const AMBIGUOUS_MIN = 0.5;
 
 export interface KnnScores {
   top1: string;
@@ -57,6 +58,34 @@ export function validateAssignment(
   const provisional =
     assignment.method === 'label' || assignment.flags.includes('ambiguous_replacement');
   const margin = knn === null ? 0 : marginOf(knn);
+
+  // The lexicon matcher's ambiguous labels are wrong far more often than the
+  // embedding's top-1. Route them through the embedding instead of keeping the
+  // label.
+  if (assignment.method === 'label' && assignment.flags.includes('label_ambiguous')) {
+    if (knn !== null && knn.score1 >= AMBIGUOUS_MIN) {
+      return {
+        assignment: {
+          ...assignment,
+          conceptId: knn.top1,
+          method: 'embedding',
+          confidence: Number(knn.score1.toFixed(4)),
+          flags: ['embedding_ambiguous'],
+        },
+        outcome: 'overridden',
+      };
+    }
+    return {
+      assignment: {
+        ...assignment,
+        conceptId: null,
+        method: 'unresolved',
+        confidence: null,
+        flags: ['unresolved', 'label_ambiguous'],
+      },
+      outcome: 'unresolved',
+    };
+  }
 
   if (provisional) {
     if (

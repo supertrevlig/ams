@@ -1,0 +1,301 @@
+ad_id	stratum	gold_concept_id	confidence	note
+0e3d7ecd4c7abf94a467aff14dacb58f	embedding	J63w_XYr_isZ	0.9	Service och reparation av lantbruksmaskiner
+1b93840b2308538e70bc3ad079d27dbd	embedding	p96L_aTJ_kkG	0.85	Handlägger ansökningar till yrkeshögskoleutbildningar
+2cce6cc07d31fc190bb806490b35a017	embedding	b3hK_sJG_AaB	0.9	Koordinerar patientflöde och vårdplatser på sjukhus
+3da50cbb9215bb54f85f4620f26212aa	embedding	TTDZ_Neo_9GJ	0.95	Titel och ansvar för OEM-kunder; Key Account Manager
+3e7d971006353ffea18d95cac30f4818	embedding	38iE_Jad_mu6	0.95	Customer Success Manager Buy Side, engelsk annons
+4ac02069f491bd86ff6c09eb0a2b29fc	embedding	oSg4_2uU_wpN	0.9	Automatiserar flöden i Linux och Kubernetes; DevOps
+64b344ddd8d710d2a18251eba51b474e	embedding	1aZz_LY7_QYN	0.9	Junior HR-strateg med HR-ansvar för ett bolag
+653058ca9cfd52badc1a64ae401a3cd5	embedding	oSg4_2uU_wpN	0.55	DevOps-titel men främst drift/utveckling av övervakning
+687cdb46a9f5904eb7b8b2109656fe98	embedding	b9tx_9z5_3K8	0.55	Senior molnsäkerhet; strategi och säkerhetsarkitektur
+696e2c378f0c9fe558a74f64f368affe	embedding	eU1q_zvL_9Rf	0.95	Personlig assistent till kvinna i Lerum
+6d7803390b758cb193c17108b57217aa	embedding	YqiW_QLd_qHo	0.85	Field Applications Engineer internship; applikationsingenjör
+6e99fcfe1fc83cb1dd1b7f57358647f1	embedding	XZaM_BRb_3mM	0.9	Domänarkitekt för IT-infrastruktur on-prem och moln
+731d55841f14aaea6f510690de911937	embedding	cfJA_uhP_dD3	0.55	Mätstrateg på VA-bolag; strategiroll inom vatten
+782d7c94d3f2a59ecbd3496114fc7edd	embedding	8gfD_Snx_yXo	0.95	HR-specialist inom kompetens- och ledarskapsutveckling
+809e35f4c4adffb41fdd0865ce3d5277	embedding	EBur_MWp_Xkz	0.45	Generisk Quality & Compliance; maskin bäst av domänerna
+9779022accfffb79c1ce142c336d8632	embedding	eU1q_zvL_9Rf	0.97	Personliga assistenter till man i Ringarum
+99efd19a7f36e1d5425784e027f1cfd4	embedding	GuRB_LaM_Adb	0.4	Analytisk ingenjör; elektro/data/mekatronik/fysik
+b88798199247b827f312d542b1cb6898	embedding	vugJ_jNY_XLH	0.9	Försäljning av entreprenadmaskiner och begagnat
+c5bbe4e868b5131ba8ba8b546f40684b	embedding	hCMr_L4F_8hq	0.95	Inköpskvalitetsingenjör SQE mot leverantörer
+cd16f2fb9925e660b1b373e3c55a7ea8	embedding	y2J4_Kxs_TVQ	0.75	Mekanikkonstruktör; maskinkonstruktion av produkter
+d84aedaea6d2993e4f0c540f872af351	embedding	XDgH_ApE_nBH	0.4	Teknisk programledare för säkerhetsteam; närmast TOM
+dece70d1c5a554c5983350cefbef9ca9	embedding	TTDZ_Neo_9GJ	0.95	Key Account Manager OEM, samma annons som tidigare
+f18d0aa85fd0a306412e3c5771123715	embedding	oH9v_baf_a3d	0.8	Sporthallsvaktmästare inom fritidsenheten
+f1e1029f85e1fb7eb3c08ab382638ead	embedding	q5VW_kNA_D4Q	0.45	CTIO för teknik och IT i koncernen; CTO närmast
+fed1e29eef44b9c266c841ae8a98382b	embedding	hSQx_wVQ_2gU	0.9	Asfaltstillverkning via styrsystem; asfaltverksmaskinist
+1f06aac93eb1196a212a048d93b48bda	label_ambiguous	mq6p_cdg_f1i	0.7	Maskinsäkerhet, CE-märkning och riskbedömning
+39c726884d3b039cd5bd4dc2426799a4	label_ambiguous	bVd9_PdQ_nxv	0.45	Ericsson R&D-sommarpraktik; utvecklingsingenjör elektronik
+3ac83b3b77e0f28cd12490bb7ae479e0	label_ambiguous	tKCe_Qpx_Thx	0.75	Praktik inom Health, Safety & Environment; arbetsmiljö
+3fe1e43ce108ff6cd7eec4362c7b8ef3	label_ambiguous	ZKKT_4bd_Sxs	0.95	Enhetschef hälso- och sjukvård, korttidsvård
+40bd6eca32e2af4a2e7e6bbebab301e9	label_ambiguous	none	0.8	Graduateprogram utan yrkesinriktning; ingen passar
+4ae60fcd179d95461504efca51b92cd7	label_ambiguous	DEDi_wap_ntF	0.97	Barnmorska på förlossningen, sommarvikariat
+4b6aedc8b8d6e3ac2155f8003c339a21	label_ambiguous	z2ti_meu_Pzf	0.9	Teknisk säljare inom filtreringsteknik
+4eb9e169dbbd2399e3d842fe2ef507fa	label_ambiguous	Xoz2_dQe_9KC	0.8	Statist/skådespelare i filminspelning
+50bf62d99bea34ae85caf5727b9762bb	label_ambiguous	1jm3_XFQ_TdJ	0.5	Delprojektledare tillstånd i elkraftprojekt
+532f6187637f22a0701b7d42ebbe59af	label_ambiguous	7Vc4_uU5_7gb	0.85	Embedded C/C++-utveckling av inbyggda system
+5fa1b434c4270df3ed9c1f8301bca25c	label_ambiguous	8N18_sGB_X4M	0.45	Distriktsekonom med budget och ekonomisk uppföljning
+72999af58cb5931aa76015984a2bf1cd	label_ambiguous	z5AM_ayf_WcL	0.95	Junior IT-projektledare hos Accenture
+73ce100c06b105c0920e5c4abcf6c281	label_ambiguous	bVd9_PdQ_nxv	0.45	Ericsson R&D-sommarpraktik Borås
+7c79433f0a8b7cccaae7352e5778475a	label_ambiguous	bSEB_VKd_Ub3	0.9	Undersköterska äldreboende/gruppboende
+8224ee6ea336130b28cde6c1d00d5cc5	label_ambiguous	DXkj_DPC_Cix	0.8	Säkerhetsspecialist verksamhetsskydd på Domstolsverket
+87c1842634f9aa4b6827a1105640a829	label_ambiguous	PQkQ_Dmk_ZF8	0.9	Undersköterska på sjukhusavdelningar
+8b7f67075b19d80a1b9c4b4b60c1672b	label_ambiguous	parM_AuH_8Uf	0.45	Projekt- och underhållsansvarig i industribolag
+968f611df4c7abb159dcd8890695231f	label_ambiguous	none	0.5	Studentadministratör inom ansvarsfulla investeringar
+99345cc165280b7b16ca73c9451b0614	label_ambiguous	8jrL_5RZ_9Kt	0.9	Junior Account Manager Nordics
+b0b50af34ebba721a81bf9f8a3df47db	label_ambiguous	9rvw_tBz_kFG	0.9	Enhetschef hemtjänst/ordinärt boende
+c2a29fc3c36f77faa87e4dc9a1ebdf57	label_ambiguous	KF64_AvU_S4N	0.95	Lokalvårdare på sjukhus
+c367ea0de8b0dfc15ba637124b75ac8c	label_ambiguous	em7T_Cwz_MWd	0.7	Leder EIT-installationsarbete; arbetsledare elkraft
+e1d04ac524498044a808af8e6d17c444	label_ambiguous	8jrL_5RZ_9Kt	0.9	Account Manager mot raffinaderi och kemi
+eac21a653986770e46672d4c116be12f	label_ambiguous	6wcp_7D7_GU7	0.85	Produktionsarbete i flexpool på Volvo Cars
+f7beb0b89fa7a88cb21b1a2514d3a5f5	label_ambiguous	bXNH_MNX_dUR	0.65	Rådgivningssjuksköterska 1177; grundutbildad
+0ac3fc15174d6c1d95d89466d5cd1f30	label_random	7Yn2_NLJ_oa2	0.5	Co-op-student inom elkraft hos nätbolag
+0af8fa5cb147239b09bca3f1bd493002	label_random	WZ2C_vH9_8ek	0.55	SDR: telefonsäljning och mötesbokning mot UK
+0fcc60152d7a48c2bc42eb82a9ddea90	label_random	none	0.5	Head of Engineering/R&D-chef; ingen ledarkandidat
+1020d0ed82267a238d249e5578d2f97f	label_random	Xoz2_dQe_9KC	0.95	Skådespelare till rekryteringsfilm
+1145f68ddafe84a69c828a2192c218e4	label_random	none	0.6	Intern företagsservice: post, bud, arkiv; ingen träff
+132389e8a21ff14d1734005d3ce45bc4	label_random	2NdT_qer_nQk	0.65	Fältservice av kompressorer; serviceingenjör maskin
+25b3f9d22182e8994091546cf1922395	label_random	KF64_AvU_S4N	0.9	Lokalvårdare till storstäd
+27b72b722917fd6863d49456e6b76686	label_random	5bYa_vBF_REN	0.8	Datahanterare/statistiker på SCB
+2919eafdb3190d05eff9888d59006ecd	label_random	p96L_aTJ_kkG	0.85	Koordinator kommunala aktivitetsansvaret, utbildning
+2a41350eb06cd34124e82d10ccd01fa4	label_random	7FqZ_2r8_CEN	0.98	Taxiförare till Taxi Stockholm
+2be98b8d604536fdc787bb9e17d5a10c	label_random	mcAc_Xvo_Jp8	0.65	projekteringsledning bygg; projekteringsingenjör närmast
+2fbe313e9347c56b6408eaa776089414	label_random	Zwhm_5tT_Zms	0.8	affärsutveckling mot befintliga kunder
+30a80257dd8b4001cf7d282d0ecc5918	label_random	y114_8sx_SXk	0.7	poolenhetschef äldreomsorg; annonsens yrkeskategori
+3121ab572ef2cd71c979917564088e45	label_random	none	0.75	doktorand i träkonstruktion; ingen doktorandkandidat
+36fe00c80e442b8390ed0573c462c111	label_random	Pgpp_B8P_wot	0.95	PhD i statsvetenskap; doktorandtjänst
+3cf87050aabd8aaba2e5503bf0da1079	label_random	none	0.7	doktorand i nationalekonomi; ingen doktorandkandidat
+3e0863e09c72533862e8beebf487a224	label_random	eU1q_zvL_9Rf	0.95	personlig assistent till flicka med autism
+3e1c0babd442ce326a4df7ad15474ba5	label_random	333u_QiV_URJ	0.55	förrådsarbete; förrådsansvarig närmast i listan
+3f67adb14b3921afb0abc2260cfbb507	label_random	bXNH_MNX_dUR	0.95	sjuksköterska på bemanningsuppdrag
+40212d5f838f3aadd0c3a5bdf570d18a	label_random	2NdT_qer_nQk	0.5	grönytemaskinservice; maskinservice närmast
+40a9b38cc76650093c87be0fbdce9cc2	label_random	Pgpp_B8P_wot	0.95	doktorand inom kemisk sensorteknik
+4a2b9f4cd1c52f6c6825eba5c9005f57	label_random	bSEB_VKd_Ub3	0.55	sommarvikariat äldreomsorg; usk nämns först
+4aa8f1664f971b9d94fa64168fb717dc	label_random	efeN_hRi_hHL	0.5	generisk säljannons; event-/direktförsäljning
+524d9232527a5d83ed3de6f281605c26	label_random	rncq_GAq_KMx	0.9	automationsingenjör industriell automation
+56d7ec956c20676640b8ec99c8f79ba0	label_random	efeN_hRi_hHL	0.5	generisk säljannons; event-/direktförsäljning
+5927fc31570493e572c531c34f036b5a	label_random	GgmE_SvH_mtm	0.95	legitimerad veterinär, distriktsveterinär
+5aac5d7d597c9ff76f4e618ec98e4a7e	label_random	SgGz_7JC_dtw	0.95	financial controller = finansiell controller
+6074d457306c99a9be1705ad2bb5635e	label_random	bXNH_MNX_dUR	0.9	sjuksköterska, timvikarie hemsjukvård
+6084995664769b40021dc492ad95496d	label_random	8tSq_t1z_MRT	0.6	operations controller; business controller närmast
+64344aad4ce81576164f891b6c0b1f8a	label_random	none	0.5	generisk säljannons; ingen passande säljkandidat
+66999b4f37c0767e57be9977d6cbbd56	label_random	g5fd_Eyr_bjS	0.75	B2B-försäljning av kommunikations- och IT-lösningar
+6aaabef49316460229833761f6e7a375	label_random	kJZE_gsT_YQK	0.95	kommunikationschef; exakt kandidat
+6c4c789982261d67500ee802dc4171ec	label_random	pBhS_6fg_727	0.85	ICA-butik, kassa och golv; dagligvaruhandel
+6d6794be66e28e8817067a54164416ce	label_random	bXNH_MNX_dUR	0.85	sjuksköterska/specialistsjuksköterska, bemanning
+72e9cdcf57b8ec78e04ba043e1616f1c	label_random	EAao_VsW_pQb	0.95	medicinsk sekreterare, primärvården
+76908cda3a4113df1d3f8f557265aa9a	label_random	bXNH_MNX_dUR	0.85	sjuksköterska/specialistsjuksköterska, bemanning
+7c811e29e73edade40f8a2beb2abdb20	label_random	LxhG_of8_eMi	0.5	äldreomsorg/funktionsstöd/boendestöd; stödassistent
+80c5ef6a350492f4b9d8c12164346453	label_random	p17k_znk_osi	0.6	resande säljare = utesäljare
+80d41df7a3b1fef8174c6d1aed673dcd	label_random	f5ea_EuN_EfJ	0.6	musiklärare på kulturskolan (fiol)
+8285e1c4d813fa4d2e33053785f0221e	label_random	EAao_VsW_pQb	0.95	medicinsk sekreterare på sjukhus
+8d1a16c9fa9e6c40068cf33bd66fd343	label_random	bXNH_MNX_dUR	0.9	sommarjobb sjuksköterska, kommunal HSL
+8d9595cb33e4f8982b0349c1d39a3ec4	label_random	none	0.7	doktorand i maskininlärning; ingen doktorandkandidat
+90aef3507c97895c0ddbfa105053f012	label_random	bXNH_MNX_dUR	0.85	sjuksköterska/specialistsjuksköterska, bemanning
+93e59398e50a55bae90c92b95056dfd8	label_random	YG1s_tUg_jWJ	0.55	verksamhetssamordnare; utredar/handläggare närmast
+95eaa5a3b0456ffcaa6e2110c38362eb	label_random	z2ti_meu_Pzf	0.65	teknisk försäljning VA till kommuner/entreprenörer
+a016122620e2d45f424c6ccba995e96c	label_random	ofiS_5F2_YmV	0.55	praktik HR och sälj; HR-assistent närmast
+af1c5e22087518101794a516bc7b5089	label_random	none	0.65	doktorand i humaniora; ingen doktorandkandidat
+b2245a0afa60462d5165c4f73267f1a6	label_random	EAao_VsW_pQb	0.95	medicinsk sekreterare, vuxenpsykiatri
+b77481ba20996530f95bfc7940266041	label_random	bVd9_PdQ_nxv	0.75	elektronik- och inbyggda system-utveckling
+b86a7b7ad8a376842e997f7e34d04589	label_random	Pfxa_8V3_8kV	0.95	grundlärare i fritidshem; exakt kandidat
+bd4d111fedf47b3c5269e1f98adda3fc	label_random	J63w_XYr_isZ	0.85	verkstadsmekaniker på pappersbruk
+bd9a0cb6b62f2e154a876e76f71d2e92	label_random	4zLr_jP5_peZ	0.9	biträde inom äldreomsorgen; vårdbiträde
+be2fb799f7e155606b1106ef60037198	label_random	f4mp_tWX_wa9	0.9	ljuddesigner, spelstudio (praktik)
+bec7f5680c43f04f28e78a71279c6217	label_random	J63w_XYr_isZ	0.6	svets- och maskinmekaniker; mekanik dominerar
+bfb21ff07f6ebcf65e8228d4beb87487	label_random	J5Hz_isE_mb1	0.95	kranbilsförare; exakt kandidat
+c16548f47067a527ebca2d6a75e357ad	label_random	z2ti_meu_Pzf	0.95	teknisk säljare, verktyg och industriförnödenheter
+c1f99f43961670aa9dafb5a71a2196af	label_random	eU1q_zvL_9Rf	0.95	personlig assistent, sommarjobb
+c25107e6e8f207b7c8c5901bc0934e3d	label_random	enMi_XgH_GQc	0.75	hemtjänst; hemvårdare närmast
+c336a96775112e8f477f8092370e7e3c	label_random	eUw9_e75_NBz	0.95	utbildningsadministratör; exakt kandidat
+c35d921927ff1948d985fdb427820500	label_random	bXNH_MNX_dUR	0.9	legitimerad sjuksköterska, bemanningsuppdrag
+c6126888998b0a3926e2e61d2876f71f	label_random	2NdT_qer_nQk	0.7	kompressorservice; serviceingenjör maskin
+c642ec007cfbddefb2efa56f9c3b7688	label_random	LxhG_of8_eMi	0.9	stödassistent inom funktionsnedsättning
+ca1da66002065b6bed2501decffc3614	label_random	uwYE_D2Z_45B	0.8	säljande försäljningschef
+cbf5c5123e27f0128b739a2165e5762a	label_random	Pgpp_B8P_wot	0.95	doktorand i strömningsmekanik
+cd92c47cfc7f7e6ca5a02eec03e6aa4f	label_random	efeN_hRi_hHL	0.5	generisk säljannons; event-/direktförsäljning
+cf772e3424364c075c695439fe5d2c31	label_random	o7SJ_LKE_wrS	0.95	statist/modell vid fotografering
+d21ca0e1f83e92f3222c9bf6ee495ad2	label_random	ojEj_nt6_PCa	0.95	lönekonsult; löneadministratör
+d2a056c92b3dbf859b6740449fcf2fb1	label_random	bXNH_MNX_dUR	0.95	sjuksköterska på bemanningsuppdrag
+d353a804e8c94619af9c06bf81157522	label_random	2MWk_Cnz_tTJ	0.55	social media- och influencer-praktik
+d3d4c1ed86711b4a1798dbe202257e26	label_random	p17k_znk_osi	0.6	resande säljare = utesäljare
+d5789a9cbc4b3659d2c62857040174d6	label_random	g5fd_Eyr_bjS	0.7	B2B-forsaljning av bildelar till verkstader
+de647fbe346a6a0b292683feda42c68a	label_random	bVd9_PdQ_nxv	0.5	Systemingenjor elektronik/inbyggda system, ingen exakt traff
+e1ae26f3d3436070cd2d8df7d9d4c8cc	label_random	ds7X_mdp_bPc	0.9	Junior HR-generalist, bred HR-roll
+f62b5dc9ad1c0c1d4bb454c41c5e1fce	label_random	fMd8_Y9C_1cF	0.45	Mjukvara for robotautonomi; robottekniker narmast
+f6e941b7e51551a59208e4b85e60ecb3	label_random	heGV_uHh_o8W	0.9	Legitimerad arbetsterapeut, sommarjobb
+09733a34c5c440d7a5972f85ca9f0ebc	source_low	U7JN_o3K_cB1	0.55	Barnmorska som enhetschef pa mottagning
+0c07049e2721c40fafe586ea660eeadf	source_low	7oRE_Ejt_YWQ	0.75	Logistikspecialist, analys och marknadsansvar
+0d26710c549943f26cc1d8cf506c643c	source_low	2MWk_Cnz_tTJ	0.6	Content creator: film, foto och sociala medier
+1013d41d26c4d7d2bca2240d4b4fe8c3	source_low	sGNc_sUZ_7NR	0.4	Skoglig projektledare hos Ellevio; texten tunn
+13132569abf48ecc386a66e419da06c0	source_low	bSEB_VKd_Ub3	0.35	Medarbetare pa omsorgsboende; roll ej angiven
+1a328ecfa3104c0ad84452cb231ef62a	source_low	4Z7F_oBG_vMG	0.5	Fonsterrenovering i verkstad; snickeri narmast
+28840990a4a35943fd1695d1dc86e543	source_low	Noad_FWq_mY2	0.5	Gruppchef for polisens utredningsgrupp
+2d14852556571356b0a5c77bf359a2c6	source_low	9KY5_egr_EUA	0.55	Ledare for barnidrott, Knatteskutt
+2d6b0e0f9da2e358ff2a64e8d6192fd3	source_low	wtxi_ss9_8Cj	0.45	Kundupplevelsechef i butik med teamansvar
+2e99602f5a182be248a14907770dca11	source_low	X7oZ_fbn_TgG	0.5	Handlaggare avrop inhyrd bemanning enligt LOU
+3905ccb11c5db6ca3fd897233fb39788	source_low	r47H_2uB_RDF	0.6	Leder forstudie om cirkular textil
+3fd28a8f8c26186e8eb846795ad2c132	source_low	1DSQ_YqU_AMs	0.65	Radgivare EU-regionalpolitik
+42fea0ac481962aa2906f6b5ec0e905b	source_low	8jrL_5RZ_9Kt	0.5	Business manager: salj, rekrytering, kundansvar
+4cf21b25799c94262d9eb223b2e8ee02	source_low	w8eg_Ufq_B5X	0.65	Motesbokare per telefon inom finans
+4d8fa0152b35c7777cc051a264f6cfb9	source_low	parM_AuH_8Uf	0.55	Projektchef inom stalindustri
+54ddc3f69674e52843723cc1ff141c6a	source_low	9K3i_XD4_Kyy	0.8	Underlakare, nyexaminerad lakare
+589b26e3d2e8cc2e58cfa95ad9a21112	source_low	none	0.5	Grants officer; ingen passande kandidat
+68d3fe73d50528e2564a41f37a7deefa	source_low	teRQ_AeD_uwx	0.85	Studentvisningsguide pa MAX IV
+6ba2141097ab60497e05640aaf7e69fc	source_low	mXmV_TJr_eQ3	0.9	Prefekt vid universitet
+6ef1e481fcb547b280167d19934f46d9	source_low	none	0.45	Lararvikarie gymnasium; ingen passande kandidat
+6f62312b098d798fd5d75a9f2f82453a	source_low	KvsU_QLE_dXW	0.4	Samordnare sociala krav i infrastrukturprojekt
+714c205f9c171d1a88f908921dc2fff6	source_low	8r8B_8bP_usp	0.55	Junior produktchef, MEMS-tillverkning
+74b31fe0250f6f3ffa5bc2490b36b934	source_low	fsDP_fPf_xfC	0.55	Underrattelsebefal, militart befalsroll
+8bdb188553072e6171cc8ccabfe3a56b	source_low	paDm_hYD_LFG	0.8	Motorcykel- och snoskotermekaniker
+933ae2168ab0bf37fd1dc1dd4a2e4921	source_low	none	0.4	Teknisk projektledare observability; ingen traff
+9d3ea7ba92c4cdc270762f172cf75fa7	source_low	Noiq_KAF_ukM	0.85	Massor pa massagemottagning
+a367d8b23defbcbd8acb937487cee9b1	source_low	nTwt_VnS_Z2x	0.85	IT servicedesk och supporttekniker
+a4954be301e2f828d24a578d7da8d5d8	source_low	HuVd_H4w_ZtF	0.9	Forvaltningschef i kommun
+a4c2359a6aed04d688fa66438fbd2060	source_low	JbJw_as4_S93	0.5	Kokspersonal pa restaurang Pinchos
+acc0c4464eaf16451bec15ed7efd90c4	source_low	Sbzf_iBA_MAS	0.45	Resurspedagog som stod for elev i skolan
+af9399949b9ccbca2404925dc8b36735	source_low	unresolved	0.3	Konsult inom Defense; annonsen saknar rollinfo
+b3a89ad8b0ab4125c29f99ee405f4010	source_low	eUw9_e75_NBz	0.5	Amanuens, undervisningsstod; utbildningsadmin narmast
+b3eed79fa60a926df21b8f7a70bad108	source_low	8L4Z_dVu_PaL	0.55	Global L&D-agare; utbildningschef narmast
+b5a5f4845f4a2de80de5b03913127071	source_low	eUw9_e75_NBz	0.5	Amanuens, administration och undervisningsstod
+bf4e6c2b48f5130827c644ede7fc8e18	source_low	UVfo_KqV_7sw	0.45	Skiftledare snabbmatsrestaurang
+c1abe88f207627f27434ebd978f2812a	source_low	MMTE_fiP_1Ng	0.7	Behandlingspersonal pa HVB for barn
+c26527efe09f3df0cd6b381d9369acb3	source_low	y5B5_fpL_bCD	0.4	Avdelningschef projektgenomforande, elnat
+c281f68f9947b872d96bc0df266fffc8	source_low	tMzq_AEP_Rxp	0.4	SAP cutover lead; verksamhetsutvecklare IT narmast
+c6f2305a39e489cb4a4c063bea79591c	source_low	DXkj_DPC_Cix	0.5	Koordinering av produktsakerhet/sarbarheter
+c9b36896208e3ac9249a7685424936b6	source_low	DV4C_eEN_VDg	0.55	Konsultchef for ingenjorskonsulter
+cd606d64fca9afd8eb0c5a99bfef76a9	source_low	9K3i_XD4_Kyy	0.7	Underlakare pa vardcentral
+d5748b2c7b81d90f4631afba22ff51ed	source_low	q4Ca_jmG_de7	0.35	Inspektor industri/bygg; besiktningsman narmast
+d6a286b4ac5a53f392e61b2ae4a09956	source_low	BmKk_pGE_2iJ	0.45	Halsorad, EU-forhandlingar; departementsrad narmast
+dac90276c1d129a33bdae189b098d6dc	source_low	1jm3_XFQ_TdJ	0.4	Projektkoordinator pa karnkraftverk
+e987c664c7446f91fe9419ec47ec491e	source_low	xdLw_h9E_dNV	0.5	Slutbesiktning av prefabricerade badrum
+f02a04ba577b3269026a8e5fdfb685e9	source_low	chjQ_sAN_hJC	0.45	AC-service pa bilar; stationsansvar
+f146b54f58f4dd51a8d68f112c4d2f7e	source_low	w8eg_Ufq_B5X	0.7	Motesbokare, bokar moten med krogare
+f73f48fa589172ddb82438558c6dbdb1	source_low	fLps_qRU_1CC	0.9	Bartender pa Pinchos
+fd22d1340f11bf325424c27fa961d375	source_low	iwLT_P7W_9RZ	0.8	Gruppledare for vaktare, Storkund Securitas
+fd8eea63643c04beb10fb156e6ad6381	source_low	pKTY_Kwu_sUw	0.9	Diskare pa Grona Lund
+01367c7adf19f5c542a9764d5f6707b0	source_random	jsUx_ngg_Kz2	0.55	B2B-salj per telefon mot byggbranschen
+0491a55ecfaa1ae1c8e827633c2ad68b	source_random	n2Tp_B8E_gED	0.85	Distriktsskoterska inom ASIH
+0604f458efe3c1ecba486e12f317ffa7	source_random	ponJ_a1z_dkd	0.55	Reservdelsforsaljning i butik och utkorning
+067363f82ea4d228636491eeb6bfad73	source_random	NU3d_HjX_pSd	0.45	Sprutisolering av byggnader; isolerare narmast
+067760c03954f8538c66e78fe8845428	source_random	soBq_ia8_xcx	0.8	Administrator pa utsadesanlaggning
+0b85a86e516ebfa97256835cd0d48691	source_random	8Vew_BX8_97h	0.6	Ad accepts djurvårdare niv3; licensed title first
+0c60d368d050598626cb6d1fdf8bbb13	source_random	ek9W_CmD_y2M	0.85	HORNBACH byggmarknad; fackhandel sales
+0f2334643bbd35cd0d749e262e185bb8	source_random	hr5f_dci_NcD	0.95	Explicit rektor for two schools
+163458e7eace71ea0d6b20ed7b1dcf45	source_random	jtGy_ZBL_NEP	0.65	Marcom manager, individual contributor
+1746f263794838b3930d252f60cdb504	source_random	ci6b_Nc2_FmS	0.65	Hydraulic maintenance; underhållsmekaniker closest
+19b7c00f7c883936c0c3b7e43ad8e267	source_random	3XPa_uKH_Dwp	0.5	Wheel loader/excavator; generic maskinförare
+1cd7133db1ff7fae11d96500173649bd	source_random	Vg3d_Azf_p5Y	0.95	School kitchen cook, storhushåll
+23c72740b9ebee8d2549ec6cb9522f8f	source_random	UEsj_tfo_nGD	0.5	Crane/elevator mechanic; kranmontör closest
+270d7715b9ddecb1c70afc076da2eb45	source_random	g5fd_Eyr_bjS	0.75	B2B inside sales; företagssäljare chosen
+299b2997328de87066ab804a8993b1a2	source_random	7FqZ_2r8_CEN	0.98	Explicit taxi driver
+3331b94223eda10db86e0c3bec9237ec	source_random	8NWY_SC6_LVA	0.55	Resource/order planning of service engineers
+3698b57375cd34daff1b93f34194fe19	source_random	qLua_Ure_N8S	0.5	Customs valuation expert; tullhandläggare closest
+39bae06ae75e3f23aed1f7c7ebad72b1	source_random	eU1q_zvL_9Rf	0.95	Explicit personal assistant
+3ca34e4183553a726210ea4076c748cc	source_random	eU1q_zvL_9Rf	0.97	Explicit personal assistant
+4555b17a1920482b1343132394655858	source_random	R2un_HhG_7oY	0.55	Ferry deckhand; lättmatros closest
+47419ddb5929caa738dbda8f31804f9e	source_random	bXNH_MNX_dUR	0.8	Municipal elderly care RN, no specialist req
+4927ea22b936e806859529d7c8a131ed	source_random	KF64_AvU_S4N	0.95	Store cleaning, early morning
+4bd0042efcf7761f28493e2f917d8b75	source_random	bgTi_SxA_pLX	0.7	Reserve power/UPS service; elkraft tekniker
+4cf161dcf8dca855d91730c4f473a0b3	source_random	Pj8T_bST_f7D	0.97	Explicit BMA, PET/CT
+518dfd4420d6b2676f36ee88dfb6ebea	source_random	pBhS_6fg_727	0.45	Store type unstated; grocery medarbetare closest
+51e092b2a038074d062ed91eb7ccbcbd	source_random	9uVb_cNz_M1q	0.6	Final assembly with hydraulics/pumps; maskinmontör
+53be197761eb24086743e6cb74f7918b	source_random	none	0.8	Allergology absent from candidates
+53c8288e57998f29fc730cb44509cf70	source_random	zxMH_Zgf_tsS	0.85	Försvarsmakten special transports
+5416dbe027dde65a3baf94a46f1ad773	source_random	WZ2C_vH9_8ek	0.9	Outbound phone sales to private customers
+58b077e53a49397615ceaa3434c69a22	source_random	GTFy_iPM_msj	0.5	Brand merchandising in stores; visual merchandiser
+5ea23573c9a9299139f82223868aa687	source_random	PQkQ_Dmk_ZF8	0.9	Dialysis outpatient unit undersköterska
+5f4b97641e06aee893ba93fc5009f472	source_random	8N18_sGB_X4M	0.9	Accounting consultant at small firm
+64e4e5a7d29cea25acf67e4f2f5a824e	source_random	rM7G_ge7_XhP	0.97	Explicit barnskötare, förskola
+66184606bf71c8157b104ad70412cbf0	source_random	Qq5v_QZ3_EE9	0.95	Bus depot mechanic, electric buses
+6c8d5de84653880efe95fb40cd7e1142	source_random	8jrL_5RZ_9Kt	0.5	B2B timber sales; no företagssäljare option
+6e7372275614323ca48a2a5e1c6c41f5	source_random	VZoJ_4oe_xyR	0.55	F-6 school textile slöjd; grade range unclear
+79896221c16117098512fca43c9b02ec	source_random	bSEB_VKd_Ub3	0.95	Explicit hemtjänst undersköterska
+7bfa00d92de60413eac4f5a63a3e3f92	source_random	bXNH_MNX_dUR	0.85	Säbo/HSV nurse; grundutbildad
+7e24ec499ab9d891159dd89cd28d3c60	source_random	tuoE_9Nj_fAS	0.5	Salon; hairdresser listed first, dual role
+7f7453b7e64fb9a61fad83c284c9cc0e	source_random	CQBS_ZSZ_ViP	0.55	BVC nurse; pediatric nurse closest
+7fe8260518e6e6db12e58e1037feac39	source_random	ES2Z_D87_uLq	0.98	Explicit fysioterapeut
+803398fca3f71be2c2917339cdf85e2c	source_random	Nkbd_wa9_TZF	0.55	Network role; seniority unclear, tekniker
+80980155ad023c0be1b50695e1b10a4d	source_random	3uEE_35U_U6j	0.5	Headline grovarbetare; staffing pool, vague
+82f68527f98f8a91aef0dbcbd9f71033	source_random	KF64_AvU_S4N	0.9	Cleaning assignments for private/company clients
+833cf55a8f64c2fc511f9a2bce3bcc2d	source_random	8wPx_j4J_ZTh	0.8	VVS projektering; VVS-ingenjör
+84ca93351ffde7cb1e2d9e92266fa5a1	source_random	duza_1Cq_zqj	0.95	Pharma production operator
+857d602ff488b43e940d25685512bfa2	source_random	ZZTi_v6g_4cZ	0.97	Explicit VVS-montör
+85c140f8da534ec59207cf29ebb16a12	source_random	ZZTi_v6g_4cZ	0.85	Rörmokare doing simple VVS jobs; VVS-montör
+873ee655a4179d4fd956eeaa3fd4c00c	source_random	g5fd_Eyr_bjS	0.55	B2B course sales by phone; företagssäljare
+88cc443308c7d572ce358cccd6132ba6	source_random	kntm_Uen_7Bn	0.9	Exact title match kökschef
+8d604651d461f9ee056c67faeec7de75	source_random	pCtL_mkz_HVe	0.55	One-off inventory counting; kontrollant closest
+8e551dbf5e0385386600b7a7646ae9b6	source_random	4Z7F_oBG_vMG	0.85	Allround carpenter; träarbetare/snickare
+8f0a7740b89c9680255fd31ed0f24958	source_random	9haD_NB6_ULH	0.97	Explicit CNC-operatör
+8f6f53a6deb94ab00e71302d9fa07180	source_random	rUcW_z9R_Qsv	0.98	Explicit förskollärare
+91532caa5acc845227c61fe04921c1ed	source_random	TTDZ_Neo_9GJ	0.6	Title KAM; commission external sales
+91576d403f6dbf2f9a6f834de5cdd9c9	source_random	4Y6u_JPp_jas	0.7	Garden maintenance; park/trädgårdsarbetare
+9200d974eece5332fa360e391ff7726d	source_random	KF64_AvU_S4N	0.55	Lokalvård core; also förråd/konferens/café
+9293001aa91743b6e5b7c66365b01951	source_random	rxrQ_Nyy_k6y	0.85	Welder/fitter, steel structures
+92bd828d84d223a7c9a3d83a726b87c4	source_random	g5fd_Eyr_bjS	0.7	B2B full-cycle sales; företagssäljare
+93d7876cf776b9072b64c7d9f61690bd	source_random	Ttw6_MFW_i6j	0.7	Kantpress operator; mekanisk verkstad
+9592e44715cd1ad71e9d9d6b4b21160f	source_random	UJuc_Hqm_GQg	0.75	Process lawyer at Försäkringskassan
+9661f65f1357970cea6023166ec43ccf	source_random	K3iK_iEb_41Y	0.55	Service/troubleshooting focus; serviceelektriker
+9fb4cbf7f28423b1f019ecdf017737e3	source_random	7Vc4_uU5_7gb	0.5	Embedded C/C++; software developer closest
+a1f9292144c2fa12ed7b6afacf9fec60	source_random	rM7G_ge7_XhP	0.95	Explicit barnskötare
+a3528344ef21fb0535e278a30e142cd1	source_random	DLEi_bTh_oLA	0.95	Explicit lagerarbetare at Mio
+a994dfc50dbf3d9698782030008bd3c3	source_random	LxhG_of8_eMi	0.9	Stödassistent, exact title match
+ab116e1befa918adb02075769b334cb2	source_random	ES2Z_D87_uLq	0.95	Physiotherapist, exact title
+aeb04021938aeb1fd95d4523f78789eb	source_random	ES2Z_D87_uLq	0.9	Licensed physiotherapist for staffing assignments
+af0035564be77de50145f776ff413505	source_random	7Vc4_uU5_7gb	0.7	Embedded C/C++ software development
+afaa63d016f99f51d26012009d1bcb7f	source_random	TG6L_znT_mbR	0.75	Child/adolescent psychiatry; closest is psychiatry specialist
+afd191fb17e01d2dbc430333024245f6	source_random	FwM7_WYB_qgc	0.55	Socionom treatment secretary; closest socialsekreterare
+b0d40f4b7850dae4393991075534facf	source_random	ZZTi_v6g_4cZ	0.95	VVS-montör, exact title
+b3c1484b2f63dc97ca4dd8e4957a695f	source_random	DLEi_bTh_oLA	0.85	Warehouse worker with truck licence
+b69291bd9e7b8f6e73522aab3ec03d5f	source_random	YqiW_QLd_qHo	0.85	Application Engineer, exact title
+bcf19b8d0acf480a9807a99ee09c70fc	source_random	ckkD_JhH_Sc6	0.95	Dental nurse, exact title
+c69cf9788d67a62fb9aca678133abc96	source_random	n2Tp_B8E_gED	0.6	Primary care; distriktssköterska named first
+c8cfad9a672eecbd37013fab9ef7e11a	source_random	bXNH_MNX_dUR	0.8	Registered nurse, no specialty required
+cac02cd91dc47a7d4567003d55b94be4	source_random	d9nv_iUm_Jyg	0.9	Nanny/babysitter, exact title
+cb8323a65b28081120efd4cb5f5f6deb	source_random	bXNH_MNX_dUR	0.85	Registered nurse, general staffing assignments
+cd86008aacafc97c0557561c568728a8	source_random	SgGz_7JC_dtw	0.85	Financial controller, exact English/Swedish match
+ce93bf7a32a715a374e3aa8ba0a8b15d	source_random	23nR_PXa_9br	0.9	HR Business Partner, exact title
+d399d85a1c60bbba2eeb4bb79246ee23	source_random	7Vc4_uU5_7gb	0.5	Power Platform low-code development
+d82b670f45b20314c8e9b5dc94f93d95	source_random	bSEB_VKd_Ub3	0.9	Assistant nurse in home care
+d93f52c945d91a720c501eb2ee987d76	source_random	Y3oJ_CKn_aGS	0.85	Dog groomer, exact concept
+dceff521e5aa3bd6370f8a76c0c11b0f	source_random	eU1q_zvL_9Rf	0.9	Personal assistance company, night shifts
+dd5a1d36036ffd60c90615a9b14d09cc	source_random	bXfh_r3N_Wue	0.85	Service advisor at car workshop
+de102ef235b393411416f9583a5cc5a2	source_random	f1zq_tpA_QtN	0.55	Specialpedagog named first; elevhälsa focus
+e860a4c0c1a2a1ac9b784331cb343981	source_random	YpRs_ybt_47a	0.8	Kurator, exact title; family treatment
+e8650fdf9401809cea863a1a436d83d7	source_random	LxhG_of8_eMi	0.9	Support assistant, short-term care for children
+ea0002355ed70af91ab6796725bcb970	source_random	Gbx4_8HD_tme	0.4	VA drift technician; subtype unclear, network assumed
+eb00bb67f9405a7ef3544116d9b34f2a	source_random	LxhG_of8_eMi	0.55	LSS group housing temp staff
+ebe5510ff2c701b32953fadc2e749e39	source_random	64i5_ex4_BP9	0.9	Communications strategist, exact title
+f6d44a04cbc51fae02614076217436c1	source_random	SRpJ_Wci_3qU	0.65	Dog walker; closest dog handler concept
+f716602457ca836db248c44bba9ce737	source_random	wypk_7S7_snv	0.7	Swedish/SVA subject teacher; 7-9 assumed
+f73d0e32c7db9a98ca616cc30c20895b	source_random	HWPy_9jT_TX2	0.95	Licensed optician, exact title
+f97a8d62f3eef367fe58b2134ba69174	source_random	6wcp_7D7_GU7	0.5	New-car prep/assembly; no vehicle mechanic option
+fac49c8d778d6bfb460f68315c3c14ca	source_random	ek9W_CmD_y2M	0.85	Retail sales, speciality electronics store
+fd0453cc9f51b1759310c03397a130c9	source_random	YDvo_JCY_pDR	0.7	Main tasks inspection, quality control and packing
+fd51b8d679e8766eb801275e1f2858e7	source_random	p17k_znk_osi	0.4	Generic sales ad; field sales assumed
+fedc9e66951006dd348f7247ee6af436	source_random	GgmE_SvH_mtm	0.9	District veterinarian, broad veterinary role
+078e1b602f65017d0fdfb1517ab47fd5	unresolved	8N18_sGB_X4M	0.8	Accounting consultant; closest accounting economist
+0e88f87d67c61cb6afc61c07f5926e4e	unresolved	7Vc4_uU5_7gb	0.8	Full stack engineer building AI features
+0e8fb301caadd08976b6e2428884d322	unresolved	Xoz2_dQe_9KC	0.7	Film extras; actor concept covers statister
+0ec41237dd9e0715011c32954a13c87e	unresolved	KF64_AvU_S4N	0.9	Hotel cleaner, exact concept
+2948f8f7c6ac027ca7b758b61febe1b0	unresolved	7Vc4_uU5_7gb	0.8	Embedded software developer
+477ebb95eb415bd4148c52add7291e60	unresolved	o7SJ_LKE_wrS	0.9	Model for still photography
+5a86505768f5913a834c2c20612f7728	unresolved	unresolved	0.7	Open application; no occupation stated
+5b6cee9df43e833652ca6abc0a91538e	unresolved	BK8D_hZe_dtk	0.7	Finance student intern on accounting department
+6b250788d98042d5e42daef5b5dccd41	unresolved	Xoz2_dQe_9KC	0.55	On-camera profile in commercial films
+89c9b97d897c6745ba1abe298cd12602	unresolved	KvsU_QLE_dXW	0.75	HSE specialist; closest HSEQ/KMA coordinator
+8f634d01c80278c19878c8b6c0a5b5d4	unresolved	unresolved	0.65	Open LIA/praktik call; no occupation stated
+94284255ce01a2edd9d882a9a53c11a3	unresolved	bVd9_PdQ_nxv	0.7	GPU hardware design and verification intern
+980098cc9415231a3bb405e50be33bb5	unresolved	LxhG_of8_eMi	0.55	Disability care, group/service housing
+a1f52dd5ce4757e8e3f507d4f2a30251	unresolved	Xoz2_dQe_9KC	0.55	Non-speaking commercial extra
+a365fbbd804e550cadf5938867a9ff19	unresolved	7Vc4_uU5_7gb	0.8	Developer trainee programme
+b9e7a8e74ac28ec3d08cabccdc27f5ea	unresolved	unresolved	0.7	Open application; no occupation stated
+bd5f3eb3cee702ffcc2a0f35eb4b54b5	unresolved	Xoz2_dQe_9KC	0.65	Acting role in English-language commercial
+bfc8b9758edb903fbb4f98980aebf021	unresolved	tMzq_AEP_Rxp	0.45	ERP implementation consultant; closest IT business dev
+c7bb77d1cc14c8e883533154ff25d583	unresolved	none	0.5	Technical support product specialist; no fitting candidate
+c8045b72b3771041cbbfbac9fe20b344	unresolved	o7SJ_LKE_wrS	0.9	Model for still photography
+c93448c70f5202c3d8ad77643f590846	unresolved	7Vc4_uU5_7gb	0.65	Engineer building anti-abuse/fraud systems
+cc1e7397c69244f74b12dc96e50b5007	unresolved	7Vc4_uU5_7gb	0.8	Developer trainee programme
+d7f9e89ba4f626d0c0b3a592c8c4ae2f	unresolved	MMTE_fiP_1Ng	0.8	Treatment pedagogue at SiS youth home
+dd93633191891a0135d8b88dd6db6746	unresolved	7Vc4_uU5_7gb	0.85	Full stack developer trainee
+ee6fade19d16460934e4c265c1127b57	unresolved	Xoz2_dQe_9KC	0.7	Film extras; actor concept covers statister

@@ -117,6 +117,29 @@ test('overrides a weak label only with a strong, distant embedding winner', () =
   assert.deepEqual(kept.assignment.flags, ['label_unverified']);
 });
 
+test('routes ambiguous labels through the embedding', () => {
+  const overridden = validateAssignment(
+    assignment({ method: 'label', flags: ['label_unverified', 'label_ambiguous'] }),
+    0.5,
+    false,
+    knn('B', 0.55, 'C', 0.5),
+  );
+  assert.equal(overridden.outcome, 'overridden');
+  assert.equal(overridden.assignment.conceptId, 'B');
+  assert.equal(overridden.assignment.method, 'embedding');
+  assert.deepEqual(overridden.assignment.flags, ['embedding_ambiguous']);
+
+  const unresolved = validateAssignment(
+    assignment({ method: 'label', flags: ['label_unverified', 'label_ambiguous'] }),
+    0.4,
+    false,
+    knn('B', 0.4, 'C', 0.35),
+  );
+  assert.equal(unresolved.outcome, 'unresolved');
+  assert.equal(unresolved.assignment.conceptId, null);
+  assert.deepEqual(unresolved.assignment.flags, ['unresolved', 'label_ambiguous']);
+});
+
 test('does not override source assignments even with a strong winner elsewhere', () => {
   const result = validateAssignment(
     assignment({ method: 'source' }),

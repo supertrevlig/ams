@@ -1,0 +1,233 @@
+{
+  "sample": {
+    "ads": 300,
+    "scorable": 282,
+    "noneOrUnresolved": 18
+  },
+  "calibrated": {
+    "low": 0.45,
+    "high": 0.65,
+    "validate": 0.62,
+    "margin": 0.04
+  },
+  "overall": {
+    "n": 282,
+    "source": 0.333,
+    "enrichment": 0.45,
+    "knn": 0.56,
+    "before": 0.55,
+    "policy": 0.585
+  },
+  "byStratum": {
+    "embedding": {
+      "n": 25,
+      "source": 0,
+      "enrichment": 0.36,
+      "knn": 0.88,
+      "before": 0.88,
+      "policy": 0.88
+    },
+    "label_ambiguous": {
+      "n": 23,
+      "source": 0,
+      "enrichment": 0.348,
+      "knn": 0.565,
+      "before": 0.13,
+      "policy": 0.565
+    },
+    "label_random": {
+      "n": 68,
+      "source": 0,
+      "enrichment": 0.5,
+      "knn": 0.588,
+      "before": 0.529,
+      "policy": 0.529
+    },
+    "source_low": {
+      "n": 46,
+      "source": 0.348,
+      "enrichment": 0.283,
+      "knn": 0.283,
+      "before": 0.348,
+      "policy": 0.348
+    },
+    "source_random": {
+      "n": 99,
+      "source": 0.788,
+      "enrichment": 0.535,
+      "knn": 0.596,
+      "before": 0.788,
+      "policy": 0.788
+    },
+    "unresolved": {
+      "n": 21,
+      "source": 0,
+      "enrichment": 0.476,
+      "knn": 0.524,
+      "before": 0,
+      "policy": 0
+    }
+  },
+  "topConfigs": [
+    {
+      "low": 0.45,
+      "high": 0.55,
+      "validate": 0.55,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.48
+    },
+    {
+      "low": 0.45,
+      "high": 0.55,
+      "validate": 0.6,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.4833
+    },
+    {
+      "low": 0.45,
+      "high": 0.55,
+      "validate": 0.62,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.49
+    },
+    {
+      "low": 0.5,
+      "high": 0.55,
+      "validate": 0.55,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.49
+    },
+    {
+      "low": 0.5,
+      "high": 0.55,
+      "validate": 0.6,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.4933
+    },
+    {
+      "low": 0.5,
+      "high": 0.55,
+      "validate": 0.62,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.5
+    },
+    {
+      "low": 0.45,
+      "high": 0.55,
+      "validate": 0.65,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.5067
+    },
+    {
+      "low": 0.5,
+      "high": 0.55,
+      "validate": 0.65,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.5167
+    },
+    {
+      "low": 0.45,
+      "high": 0.55,
+      "validate": 0.7,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.5333
+    },
+    {
+      "low": 0.5,
+      "high": 0.55,
+      "validate": 0.7,
+      "margin": 0.02,
+      "accuracy": 0.6099,
+      "review": 0.5433
+    },
+    {
+      "low": 0.35,
+      "high": 0.55,
+      "validate": 0.55,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.33
+    },
+    {
+      "low": 0.35,
+      "high": 0.55,
+      "validate": 0.6,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3333
+    },
+    {
+      "low": 0.35,
+      "high": 0.55,
+      "validate": 0.62,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.34
+    },
+    {
+      "low": 0.4,
+      "high": 0.55,
+      "validate": 0.55,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3533
+    },
+    {
+      "low": 0.35,
+      "high": 0.55,
+      "validate": 0.65,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3567
+    },
+    {
+      "low": 0.4,
+      "high": 0.55,
+      "validate": 0.6,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3567
+    },
+    {
+      "low": 0.4,
+      "high": 0.55,
+      "validate": 0.62,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3633
+    },
+    {
+      "low": 0.4,
+      "high": 0.55,
+      "validate": 0.65,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.38
+    },
+    {
+      "low": 0.35,
+      "high": 0.55,
+      "validate": 0.7,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.3833
+    },
+    {
+      "low": 0.4,
+      "high": 0.55,
+      "validate": 0.7,
+      "margin": 0.02,
+      "accuracy": 0.6064,
+      "review": 0.4067
+    }
+  ]
+}
