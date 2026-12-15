@@ -1,9 +1,11 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
+import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
 
 // One line per stage. Adding a stage means adding its folder and this entry.
 const stages: Record<string, Stage> = {
+  fulltext: runFulltext,
   ingest: runIngest,
 };
 
@@ -37,6 +39,8 @@ ${list}
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
   --dry-run           run the stage, then roll back
+  --limit N           stop after N documents (fulltext)
+  --refresh           refetch unchanged documents (fulltext)
   -h, --help          show this help`);
 }
 
@@ -49,6 +53,8 @@ async function main(): Promise<number> {
       options: {
         date: { type: 'string' },
         'dry-run': { type: 'boolean', default: false },
+        limit: { type: 'string' },
+        refresh: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -87,7 +93,21 @@ async function main(): Promise<number> {
     return 2;
   }
 
-  const report = await stage({ date, dryRun: values['dry-run'] });
+  let limit: number | undefined;
+  if (values.limit !== undefined) {
+    limit = Number(values.limit);
+    if (!Number.isInteger(limit) || limit <= 0) {
+      log.error(`invalid --limit: ${values.limit} (expected a positive integer)`);
+      return 2;
+    }
+  }
+
+  const report = await stage({
+    date,
+    dryRun: values['dry-run'],
+    limit,
+    refresh: values.refresh,
+  });
   printReport(report);
   return 0;
 }

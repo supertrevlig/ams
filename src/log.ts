@@ -1,6 +1,8 @@
 export interface StageOptions {
   date: string;
   dryRun: boolean;
+  limit?: number;
+  refresh?: boolean;
 }
 
 export interface StageReport {
@@ -14,6 +16,7 @@ export interface StageReport {
   durationMs: number;
   rawPath?: string;
   rawBytes?: number;
+  metrics?: Array<[label: string, value: string]>;
 }
 
 export type Stage = (options: StageOptions) => Promise<StageReport>;
@@ -64,6 +67,9 @@ export function printReport(report: StageReport): void {
     const size =
       report.rawBytes === undefined ? '' : ` (${Math.floor(report.rawBytes / 1_000_000)} MB)`;
     lines.push(row('raw kept', `${report.rawPath}${size}`));
+  }
+  for (const [label, value] of report.metrics ?? []) {
+    lines.push(row(label, value));
   }
   console.log(lines.join('\n'));
 }

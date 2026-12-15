@@ -7,6 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "fulltext": "node src/cli.ts fulltext",
     "ingest": "node src/cli.ts ingest",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
