@@ -162,9 +162,9 @@ function fakeEmbedder(): FakeEmbedder {
   async function embedTexts(texts: readonly string[]): Promise<number[][]> {
     calls += texts.length;
     return texts.map((text, index) => {
-      const vector = new Array<number>(384).fill(0);
-      vector[index % 384] = 1;
-      vector[text.length % 384] = 0.5;
+      const vector = new Array<number>(1024).fill(0);
+      vector[index % 1024] = 1;
+      vector[text.length % 1024] = 0.5;
       return vector;
     });
   }
@@ -265,7 +265,7 @@ test('assigns source, remapped, label and unresolved ads', async () => {
         .map((value) => Number(value));
       assert.equal(adVectors, 6);
       assert.equal(conceptVectors, 3);
-      assert.equal(dimensions, 384);
+      assert.equal(dimensions, 1024);
       assert.ok(cosine > 0.999);
     } finally {
       db.close();

@@ -15,11 +15,11 @@ Requirements extraction and search are out of scope.
 2. Trust the source concept: normalize and flag, do not reclassify everything.
    Reclassify only ads with no concept and ads whose concept clearly conflicts
    with the text.
-3. Local ONNX embeddings through `@huggingface/transformers`. The initial
-   choice was `Xenova/bge-m3` (CLS, 1024 dims), but measured CPU throughput was
-   1.66 s/ad, about 19 h for the corpus. Switched to
-   `Xenova/multilingual-e5-small` (mean pooling, 384 dims), measured at
-   0.195 s/ad, about 2.3 h. BGE-M3 remains the challenger for the gold set.
+3. Local ONNX embeddings through `@huggingface/transformers`:
+   `Xenova/bge-m3`, CLS pooling, 1024 dims, fp16 on CUDA, batch 8, 3,000
+   characters. Measured 51-62 ms/ad on the RTX 2060 (66 minutes for the
+   corpus). e5-small was an interim CPU choice while CUDA was unavailable;
+   `AMS_EMBED_DEVICE=cpu` keeps a BGE-M3 CPU escape hatch.
 4. Requirements extraction is skipped for now.
 5. No search CLI or UI in this stage.
 
@@ -52,10 +52,10 @@ Measured on the 2026-12-14 snapshot.
 - Taxonomy loaded: 4,150 concepts, 20,621 terms, 30,003 relations.
 - Migration 004 replaced the fixed `FLOAT[1024]` vectors with `FLOAT[]` so the
   model can change without another schema change.
-- Concept embeddings: 2,027 active concepts, e5-small, 384 dimensions.
-- 200-ad smoke: 2m56s including the concept rebuild; 200 vectors.
-- Full ad embedding backfill: 41,532 ads in 118 minutes, plus 2,027 concept
-  vectors. Every ad has one 384-dimensional vector.
+- Concept embeddings: 2,027 active concepts, BGE-M3, 1024 dimensions.
+- Final ad embedding backfill: 41,532 ads in 66 minutes, plus 2,027 concept
+  vectors. Every ad has one 1024-dimensional unit vector. The e5-small
+  backfill (118 minutes) was superseded once CUDA was available.
 - SQL text hashing was abandoned: DuckDB counts a leading UTF-8 BOM and the
   Node client strips it, so identical text hashed differently. Migration 005
   adds `source_hash = ads.canonical_hash` and the incremental check uses that.
@@ -281,17 +281,20 @@ taxonomy is refreshed.
 
 ## Embeddings
 
-Model: `Xenova/multilingual-e5-small` through `@huggingface/transformers`.
+Model: `Xenova/bge-m3` through `@huggingface/transformers`.
 
 ```ts
-const extractor = await pipeline('feature-extraction', 'Xenova/multilingual-e5-small');
-const output = await extractor(texts, { pooling: 'mean', normalize: true });
+const extractor = await pipeline('feature-extraction', 'Xenova/bge-m3', {
+  dtype: 'fp16',
+  device: 'cuda',
+});
+const output = await extractor(texts, { pooling: 'cls', normalize: true });
 ```
 
-- 384 dimensions, L2-normalized. Cache the model in `data/models` with
-  `env.cacheDir`; both the model and the cache are gitignored.
-- Batch size 16, q8 weights, ONNX intra-op threads set to the CPU count. `text`
-  is the headline + document text capped at 1,500 characters.
+- 1024 dimensions, L2-normalized, fp16 on the CUDA provider. Cache the model in
+  `data/models` with `env.cacheDir`; both the model and the cache are gitignored.
+- Batch size 8, 3,000 characters. The 6 GB card fits one model; set
+  `AMS_EMBED_DEVICE=cpu` to fall back to q8 CPU (1.66 s/ad).
 - `text_hash = md5(text)` is stored for provenance. The incremental check uses
   `source_hash = ads.canonical_hash`, because SQL text hashing cannot reproduce
   the client's string (leading UTF-8 BOM). Re-embed when `canonical_hash` or the
@@ -303,8 +306,8 @@ const output = await extractor(texts, { pooling: 'mean', normalize: true });
 - `--limit N` caps the ads processed in the embedding phase; source and label
   assignments always run for all ads because they are cheap.
 - Checkpoint every batch so a crash resumes. Measured on this machine:
-  0.195 s/ad for e5-small, 1.66 s/ad for BGE-M3. The first e5-small backfill is
-  about 2.3 hours.
+  51-62 ms/ad for BGE-M3 on CUDA, 1.66 s/ad on CPU. The final backfill took
+  66 minutes for 41,532 ads and 2,027 concepts.
 
 ## Run loop
 

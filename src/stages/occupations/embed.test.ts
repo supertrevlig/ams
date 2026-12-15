@@ -9,11 +9,11 @@ test('builds ad embedding text with the same null rules as the SQL hash', () => 
   assert.equal(adEmbeddingText('H', 'brief', ''), 'H\n');
 
   const long = 'x'.repeat(9_000);
-  assert.equal(adEmbeddingText('H', null, long).length, 1 + 1 + 1_500);
+  assert.equal(adEmbeddingText('H', null, long).length, 1 + 1 + 3_000);
 
-  const emoji = '😀'.repeat(2_000);
+  const emoji = '😀'.repeat(4_000);
   const withEmoji = adEmbeddingText('H', null, emoji);
-  assert.equal(Array.from(withEmoji).length, 1 + 1 + 1_500);
+  assert.equal(Array.from(withEmoji).length, 1 + 1 + 3_000);
 
   assert.equal(textHash('abc'), '900150983cd24fb0d6963f7d28e17f72');
 });
