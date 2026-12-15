@@ -219,9 +219,10 @@ WHERE t.ad_id IS NULL
    OR t.source_canonical_hash <> a.canonical_hash
 ```
 
-`--refresh` drops the hash condition. `--limit N` caps distinct documents
-after dedupe, ordered by `valid_through ASC NULLS LAST, md5(id)` so ads that
-expire first are fetched first.
+`--refresh` drops the hash condition. `--limit N` caps each phase separately:
+API documents after dedupe, and crawled pages. Candidates are ordered with
+already-expired ads last, then `valid_through ASC NULLS LAST, md5(id)`, so
+live ads that expire soonest are fetched first.
 
 2. Resolve candidates, delete and reinsert their `fulltext_targets` rows.
 3. Group by `doc_key`; a mirrored document is fetched once for all ads.

@@ -11,7 +11,14 @@ import {
   type FetchAdResult,
 } from './api.ts';
 import { flushBatch, toTimestamp, type BatchRow } from './batch.ts';
-import { resolveAd, toSourceLinks } from './resolve.ts';
+import { createCrawler as buildCrawler, type FetchPageResult } from './crawl.ts';
+import { createRobotsStore } from './robots.ts';
+import {
+  externalCandidates,
+  resolveAd,
+  toSourceLinks,
+  urlDocKey,
+} from './resolve.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
@@ -19,6 +26,7 @@ const TMP_DIR = path.join(DATA_DIR, 'tmp');
 const STAGE = 'fulltext';
 const BATCH_DOCUMENTS = 500;
 const API_CONCURRENCY = 4;
+const CRAWL_CONCURRENCY = 4;
 
 const numbers = new Intl.NumberFormat('en-US');
 
@@ -27,6 +35,7 @@ export interface FulltextDeps {
   tmpDir: string;
   apiBaseUrl: string;
   fetchAd: (platsbankenId: string) => Promise<FetchAdResult>;
+  createCrawler: (connection: DuckDBConnection) => (url: string) => Promise<FetchPageResult>;
 }
 
 interface CandidateRow {
@@ -34,6 +43,8 @@ interface CandidateRow {
   url: string;
   sourceLinks: unknown;
   canonicalHash: string;
+  headline: string | null;
+  employerName: string | null;
   targetHash: string | null;
 }
 
@@ -41,6 +52,16 @@ interface SelectedAd {
   adId: string;
   canonicalHash: string;
   targetHash: string | null;
+  origin: 'url' | 'source_link';
+  headline: string | null;
+  employerName: string | null;
+  crawlCandidates: string[];
+}
+
+interface CrawlAd {
+  adId: string;
+  canonicalHash: string;
+  candidates: string[];
 }
 
 interface DocumentGroup {
@@ -50,14 +71,20 @@ interface DocumentGroup {
   ads: SelectedAd[];
 }
 
-// Ads that already have an ok document and unchanged content are not selected.
-// `removed` is terminal unless the ad's tracked content changes.
+interface DocMeta {
+  status: string;
+  headline: string | null;
+  employerName: string | null;
+}
+
 const CANDIDATES = `
   SELECT
     a.id,
     a.url,
     to_json(a.source_links) AS source_links_json,
     a.canonical_hash,
+    a.headline,
+    a.employer_name,
     t.source_canonical_hash AS target_hash
   FROM ads a
   LEFT JOIN fulltext_targets t ON t.ad_id = a.id
@@ -74,10 +101,37 @@ const CANDIDATES = `
 `;
 
 function timestamp(value: unknown): string | null {
-  if (value === null || value === undefined) {
-    return null;
+  return value === null || value === undefined ? null : String(value);
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function normalize(value: string | null): string {
+  return (value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function overlaps(left: string, right: string): boolean {
+  return left.length >= 4 && right.length >= 4 && (left.includes(right) || right.includes(left));
+}
+
+function mirrorMatches(meta: DocMeta, ad: SelectedAd): boolean {
+  const docHeadline = normalize(meta.headline);
+  const adHeadline = normalize(ad.headline);
+  const docEmployer = normalize(meta.employerName);
+  const adEmployer = normalize(ad.employerName);
+  if (docHeadline === '' && docEmployer === '') {
+    return true;
   }
-  return String(value);
+  if (adHeadline === '' && adEmployer === '') {
+    return true;
+  }
+  return overlaps(docHeadline, adHeadline) || overlaps(docEmployer, adEmployer);
+}
+
+function md5(value: string): string {
+  return createHash('md5').update(value).digest('hex');
 }
 
 async function recordFailure(
@@ -136,26 +190,35 @@ export async function execute(
       url: String(row[1] ?? ''),
       sourceLinks: row[2],
       canonicalHash: String(row[3] ?? ''),
-      targetHash: timestamp(row[4]),
+      headline: text(row[4]),
+      employerName: text(row[5]),
+      targetHash: timestamp(row[6]),
     }));
 
     const groups: DocumentGroup[] = [];
     const byKey = new Map<string, DocumentGroup>();
+    const crawlQueue: CrawlAd[] = [];
     let external = 0;
     let unsupported = 0;
 
     for (const row of candidates) {
-      const resolution = resolveAd({
+      const ad = {
         id: row.id,
         url: row.url,
         sourceLinks: toSourceLinks(row.sourceLinks),
-      });
-      if (resolution.kind === 'external') {
-        external += 1;
-        continue;
-      }
+      };
+      const resolution = resolveAd(ad);
       if (resolution.kind === 'unsupported') {
         unsupported += 1;
+        continue;
+      }
+      if (resolution.kind === 'external') {
+        external += 1;
+        crawlQueue.push({
+          adId: row.id,
+          canonicalHash: row.canonicalHash,
+          candidates: resolution.candidates,
+        });
         continue;
       }
       let group = byKey.get(resolution.docKey);
@@ -176,22 +239,34 @@ export async function execute(
         adId: row.id,
         canonicalHash: row.canonicalHash,
         targetHash: row.targetHash,
+        origin: resolution.origin,
+        headline: row.headline,
+        employerName: row.employerName,
+        crawlCandidates: externalCandidates(ad),
       });
     }
 
-    const existing = new Map<string, string>();
-    const stored = await db.connection.runAndReadAll('SELECT doc_key, status FROM fulltext_documents');
-    for (const [docKey, status] of stored.getRows()) {
-      existing.set(String(docKey), String(status));
+    const existing = new Map<string, DocMeta>();
+    const stored = await db.connection.runAndReadAll(
+      'SELECT doc_key, status, headline, employer_name FROM fulltext_documents',
+    );
+    for (const [docKey, status, headline, employerName] of stored.getRows()) {
+      existing.set(String(docKey), {
+        status: String(status),
+        headline: text(headline),
+        employerName: text(employerName),
+      });
     }
 
     const needsFetch = (group: DocumentGroup): boolean => {
       if (options.refresh === true) {
         return true;
       }
-      const status = existing.get(group.docKey);
-      const terminal = status === 'ok' || status === 'removed';
-      if (!terminal) {
+      const meta = existing.get(group.docKey);
+      if (meta === undefined) {
+        return true;
+      }
+      if (meta.status !== 'ok' && meta.status !== 'removed') {
         return true;
       }
       return group.ads.some(
@@ -204,11 +279,16 @@ export async function execute(
     const apiAds = groups.reduce((sum, group) => sum + group.ads.length, 0);
 
     if (options.dryRun) {
-      const wouldFetch = groups.filter(needsFetch).length;
+      const apiToFetch = groups.filter(needsFetch).length;
+      const crawlToFetch =
+        options.limit === undefined
+          ? crawlQueue.length
+          : Math.min(options.limit, crawlQueue.length);
       log.info('dry run: resolved candidates', {
         candidates: candidates.length,
         documents: groups.length,
-        wouldFetch,
+        apiToFetch,
+        crawlToFetch,
       });
       return {
         snapshot: options.date,
@@ -221,17 +301,19 @@ export async function execute(
         durationMs: Date.now() - startedAt.getTime(),
         metrics: [
           ['resolved', `${numbers.format(apiAds)} api   ${numbers.format(external)} crawl   ${numbers.format(unsupported)} unsupported`],
-          ['to fetch', numbers.format(wouldFetch)],
+          ['to fetch', `${numbers.format(apiToFetch)} api   ${numbers.format(crawlToFetch)} pages`],
         ],
       };
     }
 
+    const fetchPage = deps.createCrawler(db.connection);
     let inserted = 0;
     let updated = 0;
     let reused = 0;
-    let fetched = 0;
-    let failed = 0;
+    let apiFetched = 0;
     let removed = 0;
+    let apiFailed = 0;
+    let mirrorMisses = 0;
     let textBytes = 0;
 
     for (let offset = 0; offset < groups.length; offset += BATCH_DOCUMENTS) {
@@ -246,25 +328,50 @@ export async function execute(
       const batch: BatchRow[] = [];
       const now = new Date();
       const at = toTimestamp(now);
+      const fallbacks: CrawlAd[] = [];
 
       for (const { group, result } of results) {
+        const meta: DocMeta | undefined =
+          result === null
+            ? existing.get(group.docKey)
+            : {
+                status: result.status,
+                headline: result.headline,
+                employerName: result.employerName,
+              };
+
         for (const ad of group.ads) {
-          batch.push({
-            row_type: 'target',
-            ad_id: ad.adId,
-            doc_key: group.docKey,
-            kind: 'platsbanken',
-            target_url: group.targetUrl,
-            source_canonical_hash: ad.canonicalHash,
-            resolved_at: at,
+          const keep =
+            ad.origin === 'url' ||
+            meta === undefined ||
+            (meta.status === 'ok' &&
+              (mirrorMatches(meta, ad) || ad.crawlCandidates.length === 0));
+          if (keep) {
+            batch.push({
+              row_type: 'target',
+              ad_id: ad.adId,
+              doc_key: group.docKey,
+              kind: 'platsbanken',
+              target_url: group.targetUrl,
+              source_canonical_hash: ad.canonicalHash,
+              resolved_at: at,
+            });
+            continue;
+          }
+          mirrorMisses += 1;
+          fallbacks.push({
+            adId: ad.adId,
+            canonicalHash: ad.canonicalHash,
+            candidates: ad.crawlCandidates,
           });
         }
+
         if (result === null) {
           reused += 1;
           continue;
         }
 
-        fetched += 1;
+        apiFetched += 1;
         if (result.status === 'ok') {
           if (existing.has(group.docKey)) {
             updated += 1;
@@ -275,7 +382,7 @@ export async function execute(
         } else if (result.status === 'removed') {
           removed += 1;
         } else {
-          failed += 1;
+          apiFailed += 1;
         }
 
         batch.push({
@@ -286,8 +393,7 @@ export async function execute(
           status: result.status,
           http_status: result.httpStatus,
           fetched_at: at,
-          content_hash:
-            result.text === null ? null : createHash('md5').update(result.text).digest('hex'),
+          content_hash: result.text === null ? null : md5(result.text),
           text: result.text,
           text_html: result.textHtml,
           lang: result.lang,
@@ -308,15 +414,132 @@ export async function execute(
           duration_ms: result.durationMs,
           error: result.error,
         });
+        existing.set(group.docKey, {
+          status: result.status,
+          headline: result.headline,
+          employerName: result.employerName,
+        });
+      }
+
+      crawlQueue.push(...fallbacks);
+      await flushBatch(db.connection, batch, deps.tmpDir);
+      log.info('flushed documents', {
+        documents: Math.min(BATCH_DOCUMENTS, groups.length - offset),
+      });
+    }
+
+    const crawlLimit =
+      options.limit === undefined
+        ? crawlQueue.length
+        : Math.min(options.limit, crawlQueue.length);
+    const crawlAds = crawlQueue.slice(0, crawlLimit);
+    const pageCache = new Map<string, Promise<FetchPageResult>>();
+    const fetchOnce = (url: string): Promise<FetchPageResult> => {
+      const cached = pageCache.get(url);
+      if (cached !== undefined) {
+        return cached;
+      }
+      const pending = fetchPage(url);
+      pageCache.set(url, pending);
+      return pending;
+    };
+
+    let pagesFetched = 0;
+    let blocked = 0;
+    let pageFailed = 0;
+
+    for (let offset = 0; offset < crawlAds.length; offset += BATCH_DOCUMENTS) {
+      const chunk = crawlAds.slice(offset, offset + BATCH_DOCUMENTS);
+      const results = await mapWithConcurrency(chunk, CRAWL_CONCURRENCY, async (ad) => {
+        let last: { url: string; result: FetchPageResult } | null = null;
+        for (const url of ad.candidates) {
+          const result = await fetchOnce(url);
+          last = { url, result };
+          if (result.status === 'ok') {
+            break;
+          }
+        }
+        return { ad, last };
+      });
+
+      const batch: BatchRow[] = [];
+      const at = toTimestamp(new Date());
+      const documents = new Map<string, { url: string; result: FetchPageResult }>();
+
+      for (const { ad, last } of results) {
+        if (last === null) {
+          continue;
+        }
+        const docKey = urlDocKey(last.url);
+        batch.push({
+          row_type: 'target',
+          ad_id: ad.adId,
+          doc_key: docKey,
+          kind: 'external',
+          target_url: last.url,
+          source_canonical_hash: ad.canonicalHash,
+          resolved_at: at,
+        });
+        if (!documents.has(docKey)) {
+          documents.set(docKey, last);
+        }
+      }
+
+      for (const [docKey, { url, result }] of documents) {
+        pagesFetched += 1;
+        if (result.status === 'ok') {
+          if (existing.has(docKey)) {
+            updated += 1;
+          } else {
+            inserted += 1;
+          }
+          textBytes += result.bytes ?? 0;
+        } else if (result.status === 'blocked') {
+          blocked += 1;
+        } else {
+          pageFailed += 1;
+        }
+
+        batch.push({
+          row_type: 'document',
+          doc_key: docKey,
+          kind: 'external',
+          source_url: url,
+          status: result.status,
+          http_status: result.httpStatus,
+          fetched_at: at,
+          content_hash: result.text === null ? null : md5(result.text),
+          text: result.text,
+          text_html: result.textHtml,
+          lang: result.lang,
+          headline: result.headline,
+          employer_name: result.employerName,
+          application_url: result.applicationUrl,
+          document_json: null,
+          bytes: result.bytes,
+          duration_ms: result.durationMs,
+          error: result.error,
+        });
+        batch.push({
+          row_type: 'fetch',
+          doc_key: docKey,
+          attempted_at: at,
+          status: result.status,
+          http_status: result.httpStatus,
+          duration_ms: result.durationMs,
+          error: result.error,
+        });
+        existing.set(docKey, {
+          status: result.status,
+          headline: result.headline,
+          employerName: result.employerName,
+        });
       }
 
       await flushBatch(db.connection, batch, deps.tmpDir);
-      for (const { group, result } of results) {
-        if (result !== null) {
-          existing.set(group.docKey, result.status);
-        }
-      }
-      log.info('flushed documents', { documents: Math.min(BATCH_DOCUMENTS, groups.length - offset) });
+      log.info('flushed pages', {
+        documents: Math.min(BATCH_DOCUMENTS, crawlAds.length - offset),
+      });
     }
 
     const docs = await db.connection.runAndReadAll('SELECT count(*) FROM fulltext_documents');
@@ -343,12 +566,15 @@ export async function execute(
     );
 
     log.info('applied documents', {
-      fetched,
+      api: apiFetched,
+      pages: pagesFetched,
       inserted,
       updated,
       reused,
       removed,
-      failed,
+      mirrorMisses,
+      failed: apiFailed + pageFailed,
+      blocked,
     });
 
     return {
@@ -357,15 +583,14 @@ export async function execute(
       inserted,
       updated,
       deleted: 0,
-      rejected: failed,
+      rejected: apiFailed + pageFailed,
       adsTotal,
       durationMs,
       metrics: [
         ['resolved', `${numbers.format(apiAds)} api   ${numbers.format(external)} crawl   ${numbers.format(unsupported)} unsupported`],
-        ['fetched', numbers.format(fetched)],
-        ['reused', numbers.format(reused)],
-        ['removed', numbers.format(removed)],
-        ['failed', numbers.format(failed)],
+        ['api', `${numbers.format(apiFetched)} fetched   ${numbers.format(reused)} reused`],
+        ['pages', `${numbers.format(pagesFetched)} fetched   ${numbers.format(blocked)} blocked   ${numbers.format(pageFailed)} failed`],
+        ['mirrors', `${numbers.format(mirrorMisses)} fell back`],
         ['documents', numbers.format(Number(docs.getRows()[0][0]))],
         ['text', `${(textBytes / 1_000_000).toFixed(1)} MB`],
       ],
@@ -385,5 +610,7 @@ export const run: Stage = async (options: StageOptions): Promise<StageReport> =>
     tmpDir: TMP_DIR,
     apiBaseUrl: DEFAULT_API_BASE,
     fetchAd: (platsbankenId) => client.fetchAd(platsbankenId),
+    createCrawler: (connection) =>
+      buildCrawler({ robots: createRobotsStore(connection) }).fetchPage,
   });
 };

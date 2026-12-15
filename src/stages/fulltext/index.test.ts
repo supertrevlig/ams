@@ -6,6 +6,7 @@ import test from 'node:test';
 import { openDb } from '../../db.ts';
 import type { StageReport } from '../../log.ts';
 import type { FetchAdResult } from './api.ts';
+import type { FetchPageResult } from './crawl.ts';
 import { execute, type FulltextDeps } from './index.ts';
 
 interface Env {
@@ -19,29 +20,43 @@ async function makeEnv(): Promise<Env> {
   return { dir, dbPath: path.join(dir, 'test.duckdb'), tmpDir: path.join(dir, 'tmp') };
 }
 
-async function seed(dbPath: string): Promise<void> {
+async function seed(
+  dbPath: string,
+  mirrorHeadline = 'Headline',
+  mirrorEmployer = 'Employer',
+): Promise<void> {
   const db = await openDb({ path: dbPath });
   try {
-    await db.connection.run(`
+    await db.connection.run(
+      `
       INSERT INTO ingest_ads
-        (id, url, source_links, canonical_hash, first_seen_snapshot, last_seen_snapshot, valid_through)
+        (id, url, source_links, canonical_hash, headline, employer_name,
+         first_seen_snapshot, last_seen_snapshot, valid_through)
       VALUES
         ('ad-direct', 'https://arbetsformedlingen.se/platsbanken/annonser/111', NULL, 'h1',
-         DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+         'Direct', 'Direct AB', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
         ('ad-mirror', 'https://thehub.io/jobs/x',
          [{'displayName': 'thehub.io', 'link': 'https://thehub.io/jobs/x'},
           {'displayName': 'arbetsformedlingen.se',
            'link': 'https://arbetsformedlingen.se/platsbanken/annonser/111'}],
-         'h2', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
+         'h2', $mirrorHeadline, $mirrorEmployer, DATE '2026-12-14', DATE '2026-12-14',
+         DATE '2026-12-31'),
         ('ad-external', 'https://www.studentjob.se/lediga-jobb/abc', NULL, 'h3',
-         DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31')
-    `);
+         'External', 'External AB', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31')
+    `,
+      { mirrorHeadline, mirrorEmployer },
+    );
   } finally {
     db.close();
   }
 }
 
-function fakeFetch(): { fetchAd: FulltextDeps['fetchAd']; calls: () => number } {
+interface FakeApi {
+  fetchAd: FulltextDeps['fetchAd'];
+  calls: () => number;
+}
+
+function fakeApi(): FakeApi {
   let calls = 0;
   async function fetchAd(platsbankenId: string): Promise<FetchAdResult> {
     calls += 1;
@@ -65,8 +80,77 @@ function fakeFetch(): { fetchAd: FulltextDeps['fetchAd']; calls: () => number } 
   return { fetchAd, calls: () => calls };
 }
 
-function deps(env: Env, fetchAd: FulltextDeps['fetchAd']): FulltextDeps {
-  return { dbPath: env.dbPath, tmpDir: env.tmpDir, apiBaseUrl: 'http://api.test', fetchAd };
+interface FakeApiRemoved extends FakeApi {
+  setRemoved: (removed: boolean) => void;
+}
+
+function fakeApiRemoved(): FakeApiRemoved {
+  let calls = 0;
+  let removed = false;
+  async function fetchAd(platsbankenId: string): Promise<FetchAdResult> {
+    calls += 1;
+    return {
+      platsbankenId,
+      status: removed ? 'removed' : 'ok',
+      httpStatus: 200,
+      text: removed ? null : `Full text for ${platsbankenId}`,
+      textHtml: null,
+      lang: null,
+      headline: 'Headline',
+      employerName: 'Employer',
+      applicationUrl: null,
+      documentJson: null,
+      bytes: removed ? null : 100,
+      durationMs: 1,
+      error: null,
+    };
+  }
+  return {
+    fetchAd,
+    calls: () => calls,
+    setRemoved: (value) => {
+      removed = value;
+    },
+  };
+}
+
+interface FakePages {
+  fetchPage: (url: string) => Promise<FetchPageResult>;
+  calls: () => number;
+  urls: () => string[];
+}
+
+function fakePages(): FakePages {
+  let calls = 0;
+  const urls: string[] = [];
+  async function fetchPage(url: string): Promise<FetchPageResult> {
+    calls += 1;
+    urls.push(url);
+    return {
+      status: 'ok',
+      httpStatus: 200,
+      text: `Full page text for ${url}`,
+      textHtml: null,
+      lang: 'sv',
+      headline: 'Page headline',
+      employerName: 'Page employer',
+      applicationUrl: null,
+      bytes: 500,
+      durationMs: 1,
+      error: null,
+    };
+  }
+  return { fetchPage, calls: () => calls, urls: () => urls };
+}
+
+function deps(env: Env, api: FakeApi, pages: FakePages): FulltextDeps {
+  return {
+    dbPath: env.dbPath,
+    tmpDir: env.tmpDir,
+    apiBaseUrl: 'http://api.test',
+    fetchAd: api.fetchAd,
+    createCrawler: () => pages.fetchPage,
+  };
 }
 
 function metric(report: StageReport, label: string): string | undefined {
@@ -77,41 +161,36 @@ test('fetches documents and dedupes a mirrored ad', async () => {
   const env = await makeEnv();
   try {
     await seed(env.dbPath);
-    const fake = fakeFetch();
+    const api = fakeApi();
+    const pages = fakePages();
 
-    const report = await execute(
-      { date: '2026-12-15', dryRun: false },
-      deps(env, fake.fetchAd),
-    );
+    const report = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
     assert.equal(report.records, 3);
-    assert.equal(report.inserted, 1);
+    assert.equal(report.inserted, 2);
     assert.equal(report.updated, 0);
     assert.equal(report.rejected, 0);
-    assert.equal(fake.calls(), 1);
-    assert.equal(metric(report, 'documents'), '1');
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+    assert.equal(metric(report, 'documents'), '2');
 
     const db = await openDb({ path: env.dbPath });
     try {
       const targets = await db.connection.runAndReadAll(
-        'SELECT ad_id, doc_key, kind FROM fulltext_targets ORDER BY ad_id',
+        'SELECT ad_id, kind FROM fulltext_targets ORDER BY ad_id',
       );
       assert.deepEqual(targets.getRows(), [
-        ['ad-direct', 'pb:111', 'platsbanken'],
-        ['ad-mirror', 'pb:111', 'platsbanken'],
+        ['ad-direct', 'platsbanken'],
+        ['ad-external', 'external'],
+        ['ad-mirror', 'platsbanken'],
       ]);
 
-      const documents = await db.connection.runAndReadAll(
-        'SELECT doc_key, status, text FROM fulltext_documents',
-      );
-      assert.deepEqual(documents.getRows(), [['pb:111', 'ok', 'Full text for 111']]);
-
       const view = await db.connection.runAndReadAll(
-        'SELECT ad_id, status, text FROM ad_documents ORDER BY ad_id',
+        'SELECT ad_id, status, text IS NOT NULL FROM ad_documents ORDER BY ad_id',
       );
       assert.deepEqual(view.getRows(), [
-        ['ad-direct', 'ok', 'Full text for 111'],
-        ['ad-external', null, null],
-        ['ad-mirror', 'ok', 'Full text for 111'],
+        ['ad-direct', 'ok', true],
+        ['ad-external', 'ok', true],
+        ['ad-mirror', 'ok', true],
       ]);
 
       const runs = await db.connection.runAndReadAll(
@@ -130,17 +209,17 @@ test('reuses cached documents and refetches when the hash changes', async () => 
   const env = await makeEnv();
   try {
     await seed(env.dbPath);
-    const fake = fakeFetch();
+    const api = fakeApi();
+    const pages = fakePages();
 
-    await execute({ date: '2026-12-15', dryRun: false }, deps(env, fake.fetchAd));
-    assert.equal(fake.calls(), 1);
+    await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
 
-    const cached = await execute(
-      { date: '2026-12-15', dryRun: false },
-      deps(env, fake.fetchAd),
-    );
-    assert.equal(fake.calls(), 1);
-    assert.equal(cached.records, 1);
+    const cached = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+    assert.equal(cached.records, 0);
     assert.equal(cached.inserted, 0);
     assert.equal(cached.updated, 0);
 
@@ -153,13 +232,72 @@ test('reuses cached documents and refetches when the hash changes', async () => 
       db.close();
     }
 
-    const refreshed = await execute(
-      { date: '2026-12-15', dryRun: false },
-      deps(env, fake.fetchAd),
-    );
-    assert.equal(fake.calls(), 2);
+    const refreshed = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(api.calls(), 2);
+    assert.equal(pages.calls(), 1);
     assert.equal(refreshed.inserted, 0);
     assert.equal(refreshed.updated, 1);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('falls back to crawling when a mirror headline does not match', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env.dbPath, 'Completely different role', 'Another Company');
+    const api = fakeApi();
+    const pages = fakePages();
+
+    const report = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 2);
+    assert.equal(metric(report, 'mirrors'), '1 fell back');
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const targets = await db.connection.runAndReadAll(
+        'SELECT ad_id, kind FROM fulltext_targets ORDER BY ad_id',
+      );
+      assert.deepEqual(targets.getRows(), [
+        ['ad-direct', 'platsbanken'],
+        ['ad-external', 'external'],
+        ['ad-mirror', 'external'],
+      ]);
+    } finally {
+      db.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('falls back to crawling when the mirror is removed', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env.dbPath);
+    const api = fakeApiRemoved();
+    api.setRemoved(true);
+    const pages = fakePages();
+
+    const report = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(pages.calls(), 2);
+    assert.equal(report.rejected, 0);
+    assert.equal(metric(report, 'mirrors'), '1 fell back');
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const targets = await db.connection.runAndReadAll(
+        'SELECT ad_id, kind FROM fulltext_targets ORDER BY ad_id',
+      );
+      assert.deepEqual(targets.getRows(), [
+        ['ad-direct', 'platsbanken'],
+        ['ad-external', 'external'],
+        ['ad-mirror', 'external'],
+      ]);
+    } finally {
+      db.close();
+    }
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }
@@ -169,23 +307,26 @@ test('respects limit and writes nothing on a dry run', async () => {
   const env = await makeEnv();
   try {
     await seed(env.dbPath);
-    const fake = fakeFetch();
+    const api = fakeApi();
+    const pages = fakePages();
 
     const limited = await execute(
       { date: '2026-12-15', dryRun: false, refresh: true, limit: 1 },
-      deps(env, fake.fetchAd),
+      deps(env, api, pages),
     );
-    assert.equal(fake.calls(), 1);
-    assert.equal(limited.inserted, 1);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+    assert.equal(limited.inserted, 2);
 
     const dry = await execute(
       { date: '2026-12-15', dryRun: true, refresh: true },
-      deps(env, fake.fetchAd),
+      deps(env, api, pages),
     );
-    assert.equal(fake.calls(), 1);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
     assert.equal(dry.inserted, 0);
     assert.equal(dry.updated, 0);
-    assert.equal(metric(dry, 'to fetch'), '1');
+    assert.equal(metric(dry, 'to fetch'), '1 api   1 pages');
 
     const db = await openDb({ path: env.dbPath });
     try {

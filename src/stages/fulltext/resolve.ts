@@ -157,11 +157,19 @@ function isJsOnly(canonical: string): boolean {
   return JS_ONLY_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
 }
 
-function externalCandidates(ad: AdToResolve): string[] {
+/**
+ * Crawlable urls for an ad, in order: its own url first, then source links.
+ * Platsbanken pages and client-rendered hosts are excluded; those are handled
+ * by the API client or skipped.
+ */
+export function externalCandidates(ad: AdToResolve): string[] {
   const seen = new Set<string>();
   const candidates: string[] = [];
   const links = [ad.url, ...(ad.sourceLinks ?? []).map((link) => link.link)];
   for (const link of links) {
+    if (platsbankenId(link) !== null) {
+      continue;
+    }
     const canonical = canonicalUrl(link);
     if (canonical === null || isJsOnly(canonical) || seen.has(canonical)) {
       continue;
