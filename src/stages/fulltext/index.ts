@@ -43,6 +43,7 @@ interface CandidateRow {
   url: string;
   sourceLinks: unknown;
   canonicalHash: string;
+  resolutionHash: string;
   headline: string | null;
   employerName: string | null;
   targetHash: string | null;
@@ -51,6 +52,7 @@ interface CandidateRow {
 interface SelectedAd {
   adId: string;
   canonicalHash: string;
+  resolutionHash: string;
   targetHash: string | null;
   origin: 'url' | 'source_link';
   headline: string | null;
@@ -61,6 +63,7 @@ interface SelectedAd {
 interface CrawlAd {
   adId: string;
   canonicalHash: string;
+  resolutionHash: string;
   candidates: string[];
 }
 
@@ -83,9 +86,10 @@ const CANDIDATES = `
     a.url,
     to_json(a.source_links) AS source_links_json,
     a.canonical_hash,
+    a.resolution_hash,
     a.headline,
     a.employer_name,
-    t.source_canonical_hash AS target_hash
+    t.source_resolution_hash AS target_hash
   FROM ads a
   LEFT JOIN fulltext_targets t ON t.ad_id = a.id
   LEFT JOIN fulltext_documents d ON d.doc_key = t.doc_key
@@ -93,7 +97,7 @@ const CANDIDATES = `
      OR t.ad_id IS NULL
      OR d.doc_key IS NULL
      OR d.status NOT IN ('ok', 'removed')
-     OR t.source_canonical_hash IS DISTINCT FROM a.canonical_hash
+     OR t.source_resolution_hash IS DISTINCT FROM coalesce(a.resolution_hash, '')
   ORDER BY
     (a.valid_through IS NOT NULL AND a.valid_through < $run_date::DATE) ASC,
     a.valid_through ASC NULLS LAST,
@@ -190,9 +194,10 @@ export async function execute(
       url: String(row[1] ?? ''),
       sourceLinks: row[2],
       canonicalHash: String(row[3] ?? ''),
-      headline: text(row[4]),
-      employerName: text(row[5]),
-      targetHash: timestamp(row[6]),
+      resolutionHash: String(row[4] ?? ''),
+      headline: text(row[5]),
+      employerName: text(row[6]),
+      targetHash: timestamp(row[7]),
     }));
 
     const groups: DocumentGroup[] = [];
@@ -217,6 +222,7 @@ export async function execute(
         crawlQueue.push({
           adId: row.id,
           canonicalHash: row.canonicalHash,
+          resolutionHash: row.resolutionHash,
           candidates: resolution.candidates,
         });
         continue;
@@ -238,6 +244,7 @@ export async function execute(
       group.ads.push({
         adId: row.id,
         canonicalHash: row.canonicalHash,
+        resolutionHash: row.resolutionHash,
         targetHash: row.targetHash,
         origin: resolution.origin,
         headline: row.headline,
@@ -270,7 +277,7 @@ export async function execute(
         return true;
       }
       return group.ads.some(
-        (ad) => ad.targetHash !== null && ad.targetHash !== ad.canonicalHash,
+        (ad) => ad.targetHash !== null && ad.targetHash !== ad.resolutionHash,
       );
     };
 
@@ -354,6 +361,7 @@ export async function execute(
               kind: 'platsbanken',
               target_url: group.targetUrl,
               source_canonical_hash: ad.canonicalHash,
+              source_resolution_hash: ad.resolutionHash,
               resolved_at: at,
             });
             continue;
@@ -362,6 +370,7 @@ export async function execute(
           fallbacks.push({
             adId: ad.adId,
             canonicalHash: ad.canonicalHash,
+            resolutionHash: ad.resolutionHash,
             candidates: ad.crawlCandidates,
           });
         }
@@ -478,6 +487,7 @@ export async function execute(
           kind: 'external',
           target_url: last.url,
           source_canonical_hash: ad.canonicalHash,
+          source_resolution_hash: ad.resolutionHash,
           resolved_at: at,
         });
         if (!documents.has(docKey)) {

@@ -115,24 +115,24 @@ async function seed(env: Env): Promise<void> {
     await storeTaxonomy(db.connection, snapshot(), env.tmpDir);
     await db.connection.run(`
       INSERT INTO ingest_ads
-        (id, url, canonical_hash, occupation, headline, first_seen_snapshot,
-         last_seen_snapshot, valid_through)
+        (id, url, canonical_hash, text_hash, occupation, headline,
+         first_seen_snapshot, last_seen_snapshot, valid_through)
       VALUES
-        ('ad-source', 'https://example.com/1', 'h1',
+        ('ad-source', 'https://example.com/1', 'h1', 't1',
          '{"name":"Systemutvecklare","occupationalCategory":{"codeValue":"A"}}'::JSON,
          'Systemutvecklare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
-        ('ad-deprecated', 'https://example.com/2', 'h2',
+        ('ad-deprecated', 'https://example.com/2', 'h2', 't2',
          '{"name":"Systemutvecklare/Programmerare","occupationalCategory":{"codeValue":"D"}}'::JSON,
          'Systemutvecklare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
-        ('ad-name', 'https://example.com/3', 'h3',
+        ('ad-name', 'https://example.com/3', 'h3', 't3',
          '{"name":"Butiksmedarbetare"}'::JSON,
          'Butiksmedarbetare', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
-        ('ad-headline', 'https://example.com/4', 'h4', NULL,
+        ('ad-headline', 'https://example.com/4', 'h4', 't4', NULL,
          'Senior Systemutvecklare sökes', DATE '2026-12-14', DATE '2026-12-14',
          DATE '2026-12-31'),
-        ('ad-text', 'https://example.com/5', 'h5', NULL,
+        ('ad-text', 'https://example.com/5', 'h5', 't5', NULL,
          'Vi söker personal', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
-        ('ad-unresolved', 'https://example.com/6', 'h6', NULL,
+        ('ad-unresolved', 'https://example.com/6', 'h6', 't6', NULL,
          'Okänt yrke', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31')
     `);
     await db.connection.run(`
@@ -143,9 +143,9 @@ async function seed(env: Env): Promise<void> {
     `);
     await db.connection.run(`
       INSERT INTO fulltext_documents
-        (doc_key, kind, source_url, status, fetched_at, text)
+        (doc_key, kind, source_url, status, fetched_at, content_hash, text)
       VALUES ('url:x', 'external', 'https://example.com/x', 'ok',
-              TIMESTAMP '2026-12-15 00:00:00', 'Kock')
+              TIMESTAMP '2026-12-15 00:00:00', 'c5', 'Kock')
     `);
   } finally {
     db.close();
@@ -318,10 +318,23 @@ test('reuses assignments and reprocesses changed ads', async () => {
     assert.equal(cached.inserted, 0);
     assert.equal(cached.updated, 0);
 
+    const metadataDb = await openDb({ path: env.dbPath });
+    try {
+      await metadataDb.connection.run(
+        "UPDATE ingest_ads SET canonical_hash = 'h1-metadata-only' WHERE id = 'ad-source'",
+      );
+    } finally {
+      metadataDb.close();
+    }
+
+    const metadataOnly = await execute(options, deps(env, async () => snapshot(), embedder));
+    assert.equal(metadataOnly.records, 0);
+    assert.equal(embedder.calls(), 9);
+
     const db = await openDb({ path: env.dbPath });
     try {
       await db.connection.run(
-        "UPDATE ingest_ads SET canonical_hash = 'h1-changed' WHERE id = 'ad-source'",
+        "UPDATE ingest_ads SET text_hash = 't1-changed', headline = 'Senior Systemutvecklare' WHERE id = 'ad-source'",
       );
     } finally {
       db.close();
@@ -483,6 +496,54 @@ test('validates labels, flags provisional conflicts and keeps unresolved ads', a
           ['ad-unresolved', null, 'unresolved', ['unresolved', 'no_source_concept']],
         ],
       );
+    } finally {
+      db.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('prunes assignments and vectors for deleted ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const embedder = fakeEmbedder();
+    const options = { date: '2026-12-15', dryRun: false };
+    await execute(options, deps(env, async () => snapshot(), embedder));
+
+    const seedDb = await openDb({ path: env.dbPath });
+    try {
+      await seedDb.connection.run(`
+        INSERT INTO occupations_embeddings
+          (ad_id, model, source_hash, text_hash, vector, created_at)
+        SELECT 'orphan', model, source_hash, text_hash, vector, created_at
+        FROM occupations_embeddings LIMIT 1
+      `);
+      await seedDb.connection.run(`
+        INSERT INTO occupations_assignments
+          (ad_id, source_concept_id, concept_id, method, confidence, flags,
+           source_hash, assigned_at)
+        SELECT 'orphan', source_concept_id, concept_id, method, confidence,
+               flags, source_hash, assigned_at
+        FROM occupations_assignments LIMIT 1
+      `);
+    } finally {
+      seedDb.close();
+    }
+
+    await execute(options, deps(env, async () => snapshot(), embedder));
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      const assignments = await db.connection.runAndReadAll(
+        "SELECT count(*) FROM occupations_assignments WHERE ad_id = 'orphan'",
+      );
+      assert.equal(Number(assignments.getRows()[0][0]), 0);
+      const vectors = await db.connection.runAndReadAll(
+        "SELECT count(*) FROM occupations_embeddings WHERE ad_id = 'orphan'",
+      );
+      assert.equal(Number(vectors.getRows()[0][0]), 0);
     } finally {
       db.close();
     }

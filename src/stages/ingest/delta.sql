@@ -44,7 +44,23 @@ SELECT
     CAST(brief_description AS VARCHAR),
     CAST(sourceLinks AS VARCHAR),
     CAST(workplace_addresses AS VARCHAR)
-  )) AS canonical_hash
+  )) AS canonical_hash,
+  -- Narrow revisions. canonical_hash still drives change events; these drive
+  -- refetch and re-embed so date, occupation-key-order and link-order churn
+  -- do not reprocess the corpus. text_hash is headline plus brief;
+  -- resolution_hash adds the fields target resolution reads.
+  md5(
+    coalesce(originalJobPosting.title, '') || chr(10) ||
+    coalesce(brief_description, '')
+  ) AS text_hash,
+  md5(
+    coalesce(originalJobPosting.title, '') || chr(10) ||
+    coalesce(brief_description, '') || chr(31) ||
+    coalesce(originalJobPosting.hiringOrganization.name, '') || chr(31) ||
+    coalesce(originalJobPosting.url, '') || chr(31) ||
+    coalesce(array_to_string(list_sort(list_transform(sourceLinks,
+      lambda x: coalesce(x.displayname, '') || chr(28) || coalesce(x.link, ''))), chr(30)), '')
+  ) AS resolution_hash
 FROM staging;
 
 CREATE OR REPLACE TEMP VIEW changes AS
@@ -80,14 +96,14 @@ INSERT INTO ingest_ads (
   date_posted, valid_through, application_deadline, published_at, first_seen,
   detected_language, is_valid, ssyk_lvl4, occupation, brief_description,
   source_links, workplace_addresses, text_enrichments_results, source_hash,
-  canonical_hash, first_seen_snapshot, last_seen_snapshot
+  canonical_hash, text_hash, resolution_hash, first_seen_snapshot, last_seen_snapshot
 )
 SELECT
   s.id, s.headline, s.employer_name, s.employer_url, s.url, s.identifier, s.employment_type,
   s.date_posted, s.valid_through, s.application_deadline, s.published_at, s.first_seen,
   s.detected_language, s.is_valid, s.ssyk_lvl4, s.occupation, s.brief_description,
   s.source_links, s.workplace_addresses, s.text_enrichments_results, s.source_hash,
-  s.canonical_hash,
+  s.canonical_hash, s.text_hash, s.resolution_hash,
   coalesce(p.first_seen_snapshot, $snapshot_date),
   $snapshot_date
 FROM staged AS s

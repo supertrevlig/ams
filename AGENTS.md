@@ -55,9 +55,10 @@ changing a table or view.
   vectorized delete + insert rebuild.
 - Session timezone is UTC. `current_timestamp` is transaction-start time; bind
   JS timestamps for `finished_at`.
-- Never hash ad text in SQL for incremental checks: DuckDB counts a leading
-  UTF-8 BOM and the Node client strips it. Use `ads.canonical_hash` as the
-  source revision (`source_hash`).
+- Never hash document text in SQL for incremental checks: DuckDB counts a
+  leading UTF-8 BOM and the Node client strips it. Use `ads.text_hash`,
+  `ads.resolution_hash` and stage 2's `content_hash`; `ads.canonical_hash` is
+  for change events only.
 - Embeddings use BGE-M3 through `@huggingface/transformers`, 1024 dimensions,
   fp16 on CUDA (`AMS_EMBED_DEVICE=cpu` fallback). Model cache lives in
   `data/models` (gitignored); the model name is stored per vector, so changing
@@ -76,7 +77,12 @@ changing a table or view.
   identifier, employment type, date posted, valid through, deadline, publish
   date, language, validity, SSYK, occupation JSON, description, source links,
   workplace addresses. It excludes source `firstSeen`/`hashsum` and enrichment
-  JSON, so enrichment-only churn emits no events.
+  JSON, so enrichment-only churn emits no events. It is order-sensitive and can
+  change daily when the source reorders `relevantOccupation` or `sourceLinks`;
+  never use it to decide refetch or re-embed.
+- `text_hash` covers headline and brief. `resolution_hash` adds employer name,
+  ad url and sorted source links. Both are stable against source key order and
+  link order.
 - Current state is rebuilt each run; `first_seen_snapshot` is preserved and
   `last_seen_snapshot` advances for every ad present.
 - `stage_runs` records `success`/`failed`. Success makes reruns of that date
@@ -119,10 +125,10 @@ changing a table or view.
   bodies at 5 MB. `saljpoolen.se` and `intenso.se` are client-rendered and are
   recorded as `unsupported`; no headless browser.
 - Statuses: `ok | removed | blocked | http_error | empty | parse_error |
-  unsupported`. `removed` is terminal until the ad's `canonical_hash` changes.
+  unsupported`. `removed` is terminal until the ad's `resolution_hash` changes.
   `empty` means under 200 extracted characters.
 - Refetch when a document is missing, not `ok`/`removed`, or the ad's
-  `canonical_hash` changed after the target was written. `--refresh` overrides.
+  `resolution_hash` changed after the target was written. `--refresh` overrides.
   `--limit` caps API documents and crawled pages separately.
 - Stage 2 is idempotent and resumable; it writes a `stage_runs` row per run and
   has no skip-by-date logic. Failures are per document, not per run.
@@ -153,10 +159,15 @@ changing a table or view.
   of at least 0.5, and across occupation fields (SSYK major group fallback).
   A raw SSYK-4 comparison flagged 11,125 mostly synonymous ads.
 - Embeddings: `Xenova/bge-m3`, CLS, 1024 dimensions, fp16 on CUDA, batch 8,
-  3,000 characters. `FLOAT[]` columns. Increments use
-  `source_hash = ads.canonical_hash`; `text_hash` is provenance only.
-- The stage is idempotent: assignments rewrite when `canonical_hash` or the
-  taxonomy changes; embeddings when `canonical_hash` or the model changes.
+  3,000 characters. `FLOAT[]` columns. Increments use a revision of the headline
+  plus the document `content_hash` (or the brief when there is no document);
+  `text_hash` is provenance only.
+- The stage is idempotent: assignments rewrite when `text_hash`, document
+  content, the source concept or the taxonomy changes; embeddings when the
+  headline, document content or the model changes. Date, JSON-key-order and
+  link-order churn does neither.
+- After validation the stage deletes `occupations_assignments` and
+  `occupations_embeddings` rows whose `ad_id` is no longer in `ads`.
   `--limit` caps the assignment candidate set and the embedding phase;
   `--refresh-taxonomy` and `--refresh-embeddings` force work. Every run writes a
   `stage_runs` row.

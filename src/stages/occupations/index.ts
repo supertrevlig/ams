@@ -63,7 +63,7 @@ export interface OccupationsDeps {
 
 interface CandidateRow {
   id: string;
-  canonicalHash: string;
+  revision: string;
   headline: string | null;
   briefDescription: string | null;
   sourceConceptId: string | null;
@@ -77,7 +77,7 @@ interface EmbeddingCandidateRow {
   headline: string | null;
   briefDescription: string | null;
   documentText: string | null;
-  canonicalHash: string;
+  revision: string;
 }
 
 interface AdVectorRow {
@@ -246,22 +246,42 @@ async function loadIndex(connection: DuckDBConnection): Promise<{
   return { index: buildTaxonomyIndex(concepts, terms, relations), concepts, terms };
 }
 
+// Narrow revisions. Stage 3 no longer rewrites assignments or vectors when
+// dates, source JSON key order or link order changes. Assignments follow text,
+// document content and the source concept; embeddings follow the exact text
+// fed to BGE-M3.
+const ASSIGNMENT_REVISION = `md5(
+  coalesce(a.text_hash, '') || chr(31) ||
+  coalesce(d.content_hash, '') || chr(31) ||
+  coalesce(json_extract_string(a.occupation, '$.occupationalCategory.codeValue'), '') || chr(31) ||
+  coalesce(json_extract_string(a.occupation, '$.name'), '')
+)`;
+
+const EMBEDDING_REVISION = `md5(
+  coalesce(a.headline, '') || chr(31) ||
+  CASE
+    WHEN d.text IS NOT NULL THEN coalesce(d.content_hash, '')
+    ELSE md5(coalesce(a.brief_description, ''))
+  END
+)`;
+
 function candidateSql(limit: number | undefined): string {
   const limitClause = limit === undefined ? '' : `LIMIT ${Math.max(1, Math.floor(limit))}`;
   return `
     SELECT
       a.id,
-      a.canonical_hash,
+      ${ASSIGNMENT_REVISION} AS revision,
       a.headline,
       a.brief_description,
       json_extract_string(a.occupation, '$.occupationalCategory.codeValue') AS source_id,
       json_extract_string(a.occupation, '$.name') AS source_name,
       (g.ad_id IS NOT NULL) AS has_assignment
     FROM ads a
+    LEFT JOIN ad_documents d ON d.ad_id = a.id
     LEFT JOIN occupations_assignments g ON g.ad_id = a.id
     WHERE $refresh_all::BOOLEAN
        OR g.ad_id IS NULL
-       OR g.source_hash <> a.canonical_hash
+       OR g.source_hash IS DISTINCT FROM ${ASSIGNMENT_REVISION}
     ORDER BY a.valid_through ASC NULLS LAST, md5(a.id)
     ${limitClause}
   `;
@@ -270,12 +290,13 @@ function candidateSql(limit: number | undefined): string {
 const EMBEDDING_WHERE = `($refresh_embeddings::BOOLEAN
   OR e.ad_id IS NULL
   OR e.model <> $model
-  OR e.source_hash IS DISTINCT FROM a.canonical_hash)`;
+  OR e.source_hash IS DISTINCT FROM ${EMBEDDING_REVISION})`;
 
 function embeddingCandidateSql(batch: number): string {
   return `
     SELECT a.id, md5(a.id) AS cursor_key, a.headline, a.brief_description,
-           left(d.text, ${AD_TEXT_CHARS}) AS document_text, a.canonical_hash
+           left(d.text, ${AD_TEXT_CHARS}) AS document_text,
+           ${EMBEDDING_REVISION} AS revision
     FROM ads a
     LEFT JOIN ad_documents d ON d.ad_id = a.id
     LEFT JOIN occupations_embeddings e ON e.ad_id = a.id
@@ -304,7 +325,7 @@ async function readEmbeddingCandidates(
     headline: nullable(row[2]),
     briefDescription: nullable(row[3]),
     documentText: nullable(row[4]),
-    canonicalHash: String(row[5] ?? ''),
+    revision: String(row[5] ?? ''),
   }));
 }
 
@@ -665,7 +686,7 @@ async function embedAds(
       rows.map((row, position) => ({
         ad_id: row.id,
         model: deps.model,
-        source_hash: row.canonicalHash,
+        source_hash: row.revision,
         text_hash: textHash(texts[position]),
         vector: vectors[position],
         created_at: at,
@@ -687,6 +708,26 @@ function listItems(value: unknown): string[] {
   }
   const items = (value as { items?: unknown }).items;
   return Array.isArray(items) ? items.map(String) : [];
+}
+
+async function pruneDeletedAds(connection: DuckDBConnection): Promise<void> {
+  await connection.run('BEGIN');
+  try {
+    await connection.run(
+      'DELETE FROM occupations_assignments WHERE ad_id NOT IN (SELECT id FROM ads)',
+    );
+    await connection.run(
+      'DELETE FROM occupations_embeddings WHERE ad_id NOT IN (SELECT id FROM ads)',
+    );
+    await connection.run('COMMIT');
+  } catch (error) {
+    try {
+      await connection.run('ROLLBACK');
+    } catch {
+      // The original error matters more.
+    }
+    throw error;
+  }
 }
 
 async function loadStoredAssignments(
@@ -907,7 +948,7 @@ export async function execute(
     });
     const candidates: CandidateRow[] = reader.getRows().map((row) => ({
       id: String(row[0]),
-      canonicalHash: String(row[1] ?? ''),
+      revision: String(row[1] ?? ''),
       headline: nullable(row[2]),
       briefDescription: nullable(row[3]),
       sourceConceptId: nullable(row[4]),
@@ -925,7 +966,7 @@ export async function execute(
         sourceConceptId: candidate.sourceConceptId,
         sourceName: candidate.sourceName,
         text: null,
-        sourceHash: candidate.canonicalHash,
+        sourceHash: candidate.revision,
       });
       results.push(result);
       if (result.method === 'unresolved') {
@@ -952,7 +993,7 @@ export async function execute(
           sourceConceptId: candidate.sourceConceptId,
           sourceName: candidate.sourceName,
           text,
-          sourceHash: candidate.canonicalHash,
+          sourceHash: candidate.revision,
         });
         const target = resultIndex.get(candidate.id);
         if (target !== undefined) {
@@ -1033,7 +1074,7 @@ export async function execute(
 
     let inserted = 0;
     let updated = 0;
-    const hashes = new Map(candidates.map((candidate) => [candidate.id, candidate.canonicalHash]));
+    const hashes = new Map(candidates.map((candidate) => [candidate.id, candidate.revision]));
     await flushAssignments(db.connection, results, hashes, deps.tmpDir);
     inserted = candidates.filter((candidate) => !candidate.hasAssignment).length;
     updated = candidates.length - inserted;
@@ -1060,6 +1101,8 @@ export async function execute(
             conflicts: 0,
           }
         : await validateAssignments(db.connection, index, deps.tmpDir);
+
+    await pruneDeletedAds(db.connection);
 
     const vectorReader = await db.connection.runAndReadAll(
       'SELECT count(*) FROM occupations_embeddings',

@@ -144,6 +144,85 @@ test('reapplying the same snapshot emits no events', async () => {
   });
 });
 
+test('narrow hashes ignore occupation and link ordering', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'ams-ingest-'));
+  try {
+    const text = await readFile(FIXTURE, 'utf8');
+    const records = text
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as FixtureAd);
+    const occupationAd = records.find((row) => {
+      const occupation = row.originalJobPosting?.relevantOccupation;
+      return occupation !== null && typeof occupation === 'object' && !Array.isArray(occupation);
+    });
+    const linkAd = records.find(
+      (row) => Array.isArray(row.sourceLinks) && row.sourceLinks.length > 1,
+    );
+    assert.ok(occupationAd);
+    assert.ok(linkAd);
+
+    const reordered = structuredClone(records);
+    const occupationRow = reordered.find((row) => row.id === occupationAd.id);
+    assert.ok(occupationRow);
+    occupationRow.originalJobPosting.relevantOccupation = Object.fromEntries(
+      Object.entries(occupationRow.originalJobPosting.relevantOccupation as object).reverse(),
+    );
+    const linkRow = reordered.find((row) => row.id === linkAd.id);
+    assert.ok(linkRow);
+    linkRow.sourceLinks = [...linkRow.sourceLinks].reverse();
+    const reorderedPath = path.join(dir, 'reordered.jsonl');
+    await writeFile(
+      reorderedPath,
+      reordered.map((row) => JSON.stringify(row)).join('\n') + '\n',
+    );
+
+    await withConnection(async (connection) => {
+      await applySnapshot(connection, FIXTURE, DAY_ONE, false, new Date());
+      const beforeOccupation = await one(
+        connection,
+        `SELECT text_hash, resolution_hash FROM ads WHERE id = '${occupationAd.id}'`,
+      );
+      const beforeLink = await one(
+        connection,
+        `SELECT text_hash, resolution_hash FROM ads WHERE id = '${linkAd.id}'`,
+      );
+
+      await applySnapshot(connection, reorderedPath, DAY_TWO, false, new Date());
+      const afterOccupation = await one(
+        connection,
+        `SELECT text_hash, resolution_hash FROM ads WHERE id = '${occupationAd.id}'`,
+      );
+      const afterLink = await one(
+        connection,
+        `SELECT text_hash, resolution_hash FROM ads WHERE id = '${linkAd.id}'`,
+      );
+      assert.deepEqual(afterOccupation, beforeOccupation);
+      assert.deepEqual(afterLink, beforeLink);
+
+      const changed = structuredClone(reordered);
+      const changedRow = changed.find((row) => row.id === occupationAd.id);
+      assert.ok(changedRow);
+      changedRow.originalJobPosting.title = `${changedRow.originalJobPosting.title} (ny)`;
+      const changedPath = path.join(dir, 'changed.jsonl');
+      await writeFile(
+        changedPath,
+        changed.map((row) => JSON.stringify(row)).join('\n') + '\n',
+      );
+
+      await applySnapshot(connection, changedPath, '2026-12-15', false, new Date());
+      const afterTitle = await one(
+        connection,
+        `SELECT text_hash, resolution_hash FROM ads WHERE id = '${occupationAd.id}'`,
+      );
+      assert.notEqual(afterTitle[0], beforeOccupation[0]);
+      assert.notEqual(afterTitle[1], beforeOccupation[1]);
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('tracks inserted, updated and deleted ads', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'ams-ingest-'));
   try {

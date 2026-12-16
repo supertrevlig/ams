@@ -48,6 +48,7 @@ test('loads a batch and replaces documents on reflush', async () => {
         kind: 'platsbanken',
         target_url: 'https://api.test/ad/111',
         source_canonical_hash: 'h1',
+        source_resolution_hash: 'r1',
         resolved_at: at,
       },
       documentRow(),

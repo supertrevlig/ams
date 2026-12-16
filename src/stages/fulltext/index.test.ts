@@ -30,18 +30,21 @@ async function seed(
     await db.connection.run(
       `
       INSERT INTO ingest_ads
-        (id, url, source_links, canonical_hash, headline, employer_name,
-         first_seen_snapshot, last_seen_snapshot, valid_through)
+        (id, url, source_links, canonical_hash, text_hash, resolution_hash,
+         headline, employer_name, first_seen_snapshot, last_seen_snapshot,
+         valid_through)
       VALUES
-        ('ad-direct', 'https://arbetsformedlingen.se/platsbanken/annonser/111', NULL, 'h1',
+        ('ad-direct', 'https://arbetsformedlingen.se/platsbanken/annonser/111', NULL,
+         'h1', 't1', 'r1',
          'Direct', 'Direct AB', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31'),
         ('ad-mirror', 'https://thehub.io/jobs/x',
          [{'displayName': 'thehub.io', 'link': 'https://thehub.io/jobs/x'},
           {'displayName': 'arbetsformedlingen.se',
            'link': 'https://arbetsformedlingen.se/platsbanken/annonser/111'}],
-         'h2', $mirrorHeadline, $mirrorEmployer, DATE '2026-12-14', DATE '2026-12-14',
-         DATE '2026-12-31'),
-        ('ad-external', 'https://www.studentjob.se/lediga-jobb/abc', NULL, 'h3',
+         'h2', 't2', 'r2', $mirrorHeadline, $mirrorEmployer, DATE '2026-12-14',
+         DATE '2026-12-14', DATE '2026-12-31'),
+        ('ad-external', 'https://www.studentjob.se/lediga-jobb/abc', NULL,
+         'h3', 't3', 'r3',
          'External', 'External AB', DATE '2026-12-14', DATE '2026-12-14', DATE '2026-12-31')
     `,
       { mirrorHeadline, mirrorEmployer },
@@ -226,7 +229,7 @@ test('reuses cached documents and refetches when the hash changes', async () => 
     const db = await openDb({ path: env.dbPath });
     try {
       await db.connection.run(
-        "UPDATE ingest_ads SET canonical_hash = 'h1-changed' WHERE id = 'ad-direct'",
+        "UPDATE ingest_ads SET resolution_hash = 'r1-changed' WHERE id = 'ad-direct'",
       );
     } finally {
       db.close();
@@ -237,6 +240,20 @@ test('reuses cached documents and refetches when the hash changes', async () => 
     assert.equal(pages.calls(), 1);
     assert.equal(refreshed.inserted, 0);
     assert.equal(refreshed.updated, 1);
+
+    const db2 = await openDb({ path: env.dbPath });
+    try {
+      await db2.connection.run(
+        "UPDATE ingest_ads SET canonical_hash = 'h1-metadata-only' WHERE id = 'ad-direct'",
+      );
+    } finally {
+      db2.close();
+    }
+
+    const unchanged = await execute({ date: '2026-12-15', dryRun: false }, deps(env, api, pages));
+    assert.equal(api.calls(), 2);
+    assert.equal(unchanged.records, 0);
+    assert.equal(unchanged.updated, 0);
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }

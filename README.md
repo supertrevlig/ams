@@ -231,6 +231,8 @@ One row per ad `id`, as of the most recent successful snapshot.
 | `text_enrichments_results` | JSON | |
 | `source_hash` | VARCHAR | Source `hashsum` |
 | `canonical_hash` | VARCHAR | MD5 over tracked content fields |
+| `text_hash` | VARCHAR | MD5 of headline and brief |
+| `resolution_hash` | VARCHAR | MD5 of text, employer, url and sorted source links |
 | `first_seen_snapshot` | DATE | First snapshot that contained the ad |
 | `last_seen_snapshot` | DATE | Latest snapshot that contained the ad |
 
@@ -239,7 +241,16 @@ employment type, date posted, valid through, application deadline,
 `published_at`, language, validity, SSYK, occupation JSON, description, source
 links, and workplace addresses. It deliberately excludes source
 `firstSeen`/`hashsum` and `text_enrichments_results`, so enrichment-only changes
-emit no event.
+emit no event. It is order-sensitive: the source reorders `relevantOccupation`
+and `sourceLinks`, so it can change daily even when the ad text is identical.
+It drives `ad_events` only.
+
+`text_hash` is MD5 over headline and `brief_description`. `resolution_hash`
+adds employer name, ad url and the sorted source links. Stage 2 refetches on
+`resolution_hash`. Stage 3 assignments use `text_hash`, the document content
+hash and the source concept; embeddings use the headline and the document
+content hash, or the brief when there is no document. Date, JSON-key-order and
+link-order churn therefore does not refetch or re-embed.
 
 ### `ad_events` (view over `ingest_ad_events`)
 
@@ -302,10 +313,10 @@ removed. `text` is normalized plain text; `text_html` keeps the description HTML
 when the API or JSON-LD supplied it.
 
 A document is fetched when it is missing, when its status is not `ok` or
-`removed`, or when the ad's `canonical_hash` changed after the target was
-recorded. `removed` is terminal until the ad changes. `--refresh` refetches
-everything. `fulltext_fetches` is an append-only attempt log; `fulltext_robots`
-caches robots.txt for 24 hours.
+`removed`, or when the ad's `resolution_hash` changed after the target was
+recorded. `removed` is terminal until the resolution hash changes. `--refresh`
+refetches everything. `fulltext_fetches` is an append-only attempt log;
+`fulltext_robots` caches robots.txt for 24 hours.
 
 ### `ad_occupations` (view over `occupations_*`)
 
@@ -358,6 +369,8 @@ Rules:
 - `enrichment_conflict` is checked only on provisional assignments, only at a
   prediction of at least 0.5, and across occupation fields (SSYK major group as
   fallback).
+- After validation the stage deletes assignments and vectors whose `ad_id` is
+  no longer in `ads`, so deleted ads leave no rows behind.
 
 ### `occupation_concepts` and `occupation_terms`
 
@@ -382,10 +395,11 @@ Rules:
 Embeddings use `Xenova/bge-m3`, CLS pooling, 1024 dimensions, fp16 on CUDA,
 batch 8, 3,000 characters. `AMS_EMBED_DEVICE=cpu` falls back to q8 CPU. The
 model is stored per vector, so changing it re-embeds. Increments use the
-internal `source_hash = ads.canonical_hash`; text is never hashed in SQL
-because DuckDB counts a leading UTF-8 BOM and the Node client strips it. The
-2026-12-15 backfill took 66 minutes for 41,532 ads and 2,027 concepts on the
-RTX 2060.
+internal `source_hash`, an MD5 of the headline and the document content hash
+(or the brief when there is no document). Text is never hashed in SQL because
+DuckDB counts a leading UTF-8 BOM and the Node client strips it; the document
+hash comes from stage 2. The 2026-12-15 backfill took 66 minutes for 41,532 ads
+and 2,027 concepts on the RTX 2060.
 
 ### `occupation_concept_embeddings` (view over `occupations_concept_embeddings`)
 

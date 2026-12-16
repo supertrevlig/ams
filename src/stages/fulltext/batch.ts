@@ -12,6 +12,7 @@ export interface TargetBatchRow {
   kind: DocumentKind;
   target_url: string;
   source_canonical_hash: string;
+  source_resolution_hash: string;
   resolved_at: string;
 }
 
@@ -60,6 +61,7 @@ const COLUMNS = `{
   kind: 'VARCHAR',
   target_url: 'VARCHAR',
   source_canonical_hash: 'VARCHAR',
+  source_resolution_hash: 'VARCHAR',
   resolved_at: 'TIMESTAMP',
   source_url: 'VARCHAR',
   status: 'VARCHAR',
@@ -86,8 +88,10 @@ const DELETE_TARGETS = `DELETE FROM fulltext_targets
   WHERE ad_id IN (SELECT ad_id FROM fulltext_batch WHERE row_type = 'target')`;
 
 const INSERT_TARGETS = `INSERT INTO fulltext_targets
-  (ad_id, doc_key, kind, target_url, source_canonical_hash, resolved_at)
-  SELECT ad_id, doc_key, kind, target_url, source_canonical_hash, resolved_at
+  (ad_id, doc_key, kind, target_url, source_canonical_hash, source_resolution_hash,
+   resolved_at)
+  SELECT ad_id, doc_key, kind, target_url, source_canonical_hash,
+         source_resolution_hash, resolved_at
   FROM fulltext_batch WHERE row_type = 'target' AND ad_id IS NOT NULL`;
 
 const DELETE_DOCUMENTS = `DELETE FROM fulltext_documents
