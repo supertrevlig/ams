@@ -56,6 +56,7 @@ export interface TaxonomySnapshot {
 export interface TaxonomyClientOptions {
   endpoint?: string;
   pageSize?: number;
+  maxPages?: number;
   attempts?: number;
   backoffMs?: number;
   timeoutMs?: number;
@@ -240,6 +241,10 @@ function parsePage(payload: unknown): ParsedPage {
 export function createTaxonomyClient(options: TaxonomyClientOptions = {}): TaxonomyClient {
   const endpoint = options.endpoint ?? TAXONOMY_ENDPOINT;
   const pageSize = options.pageSize ?? TAXONOMY_PAGE_SIZE;
+  const maxPages = options.maxPages ?? MAX_PAGES;
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1) {
+    throw new Error('taxonomy maxPages must be a positive integer');
+  }
   const attempts = options.attempts ?? DEFAULT_ATTEMPTS;
   const backoffMs = options.backoffMs ?? DEFAULT_BACKOFF_MS;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -284,7 +289,7 @@ export function createTaxonomyClient(options: TaxonomyClientOptions = {}): Taxon
     const seenConcepts = new Set<string>();
     let pages = 0;
 
-    for (let offset = 0; pages < MAX_PAGES; offset += pageSize) {
+    for (let offset = 0; pages < maxPages; offset += pageSize) {
       const page = await request(offset);
       pages += 1;
       for (const concept of page.concepts) {
@@ -297,6 +302,9 @@ export function createTaxonomyClient(options: TaxonomyClientOptions = {}): Taxon
       relations.push(...page.relations);
       if (page.concepts.length < pageSize) {
         break;
+      }
+      if (pages === maxPages) {
+        throw new Error(`taxonomy page limit reached (${maxPages}) without a short final page`);
       }
     }
 

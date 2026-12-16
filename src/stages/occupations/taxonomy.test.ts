@@ -162,6 +162,35 @@ test('fetches all pages and parses concepts, terms and relations', async () => {
   assert.ok(relation !== undefined);
 });
 
+test('rejects a catalog when the last allowed page is full', async () => {
+  const handler = pageFetchHandler([
+    { data: { concepts: [A, B] } },
+    { data: { concepts: [C, concept('D', 'Sjuksköterska')] } },
+  ]);
+  const client = createTaxonomyClient({
+    pageSize: 2,
+    maxPages: 2,
+    fetchImpl: handler.fetchImpl,
+  });
+  await assert.rejects(client.fetchAll(), /taxonomy page limit reached \(2\)/);
+  assert.equal(handler.calls(), 2);
+});
+
+test('accepts a short page at the page limit', async () => {
+  const handler = pageFetchHandler([
+    { data: { concepts: [A, B] } },
+    { data: { concepts: [C] } },
+  ]);
+  const snapshot = await createTaxonomyClient({
+    pageSize: 2,
+    maxPages: 2,
+    fetchImpl: handler.fetchImpl,
+  }).fetchAll();
+  assert.equal(snapshot.pages, 2);
+  assert.equal(snapshot.concepts.length, 3);
+  assert.equal(handler.calls(), 2);
+});
+
 test('normalizes Swedish labels for matching', () => {
   assert.equal(normalizeLabel('  Systemutvecklare/Programmerare  '), 'systemutvecklare programmerare');
   assert.equal(normalizeLabel('Övriga yrken'), 'ovriga yrken');
