@@ -32,7 +32,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 2. **Addressed** — Skills now track a separate enrichment hash in `requirements_skill_state` (migration 011), so enrichment-only updates re-extract skills without rewriting requirements. A database-backed test covers adding and removing an enrichment-only skill and the unchanged rerun.
 3. **Addressed** — The occupation taxonomy client now rejects a full final page at its page limit rather than returning a partial catalog. Tests cover full and short final pages with a small page limit.
 4. **Addressed** — Concept vectors are staged in batches and replace the published vectors and refresh metadata in one transaction. A database-backed test fails after the first staged batch, verifies the previous vectors and metadata remain available, and retries successfully.
-5. **Pending**
+5. **Addressed** — Unsupported ads persist a terminal per-ad resolution tied to `resolution_hash` (migration 012), exposed through `ad_documents`. Tests cover unchanged reruns, an input change that becomes crawlable, and a later change back to unsupported.
 6. **Pending**
 7. **Pending**
 8. **Pending**

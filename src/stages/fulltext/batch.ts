@@ -47,7 +47,15 @@ export interface FetchBatchRow {
   error: string | null;
 }
 
-export type BatchRow = TargetBatchRow | DocumentBatchRow | FetchBatchRow;
+export interface UnsupportedBatchRow {
+  row_type: 'unsupported';
+  ad_id: string;
+  source_resolution_hash: string;
+  reason: string;
+  resolved_at: string;
+}
+
+export type BatchRow = TargetBatchRow | DocumentBatchRow | FetchBatchRow | UnsupportedBatchRow;
 
 /** Timestamp literal DuckDB casts to TIMESTAMP in UTC. */
 export function toTimestamp(date: Date): string {
@@ -62,6 +70,7 @@ const COLUMNS = `{
   target_url: 'VARCHAR',
   source_canonical_hash: 'VARCHAR',
   source_resolution_hash: 'VARCHAR',
+  reason: 'VARCHAR',
   resolved_at: 'TIMESTAMP',
   source_url: 'VARCHAR',
   status: 'VARCHAR',
@@ -85,7 +94,15 @@ const LOAD = `CREATE OR REPLACE TEMP TABLE fulltext_batch AS
   SELECT * FROM read_json($path, format = 'newline_delimited', columns = ${COLUMNS})`;
 
 const DELETE_TARGETS = `DELETE FROM fulltext_targets
-  WHERE ad_id IN (SELECT ad_id FROM fulltext_batch WHERE row_type = 'target')`;
+  WHERE ad_id IN (SELECT ad_id FROM fulltext_batch WHERE row_type IN ('target', 'unsupported'))`;
+
+const DELETE_UNSUPPORTED = `DELETE FROM fulltext_unsupported
+  WHERE ad_id IN (SELECT ad_id FROM fulltext_batch WHERE row_type IN ('target', 'unsupported'))`;
+
+const INSERT_UNSUPPORTED = `INSERT INTO fulltext_unsupported
+  (ad_id, source_resolution_hash, reason, resolved_at)
+  SELECT ad_id, source_resolution_hash, reason, resolved_at
+  FROM fulltext_batch WHERE row_type = 'unsupported' AND ad_id IS NOT NULL`;
 
 const INSERT_TARGETS = `INSERT INTO fulltext_targets
   (ad_id, doc_key, kind, target_url, source_canonical_hash, source_resolution_hash,
@@ -133,6 +150,8 @@ export async function flushBatch(
     await connection.run(LOAD, { path: file });
     await connection.run(DELETE_TARGETS);
     await connection.run(INSERT_TARGETS);
+    await connection.run(DELETE_UNSUPPORTED);
+    await connection.run(INSERT_UNSUPPORTED);
     await connection.run(DELETE_DOCUMENTS);
     await connection.run(INSERT_DOCUMENTS);
     await connection.run(INSERT_FETCHES);

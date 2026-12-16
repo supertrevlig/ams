@@ -93,11 +93,15 @@ const CANDIDATES = `
   FROM ads a
   LEFT JOIN fulltext_targets t ON t.ad_id = a.id
   LEFT JOIN fulltext_documents d ON d.doc_key = t.doc_key
+  LEFT JOIN fulltext_unsupported u ON u.ad_id = a.id
+    AND u.source_resolution_hash = coalesce(a.resolution_hash, '')
   WHERE $refresh::BOOLEAN
-     OR t.ad_id IS NULL
-     OR d.doc_key IS NULL
-     OR d.status NOT IN ('ok', 'removed')
-     OR t.source_resolution_hash IS DISTINCT FROM coalesce(a.resolution_hash, '')
+     OR (u.ad_id IS NULL AND (
+       t.ad_id IS NULL
+       OR d.doc_key IS NULL
+       OR d.status NOT IN ('ok', 'removed')
+       OR t.source_resolution_hash IS DISTINCT FROM coalesce(a.resolution_hash, '')
+     ))
   ORDER BY
     (a.valid_through IS NOT NULL AND a.valid_through < $run_date::DATE) ASC,
     a.valid_through ASC NULLS LAST,
@@ -203,6 +207,7 @@ export async function execute(
     const groups: DocumentGroup[] = [];
     const byKey = new Map<string, DocumentGroup>();
     const crawlQueue: CrawlAd[] = [];
+    const unsupportedRows: BatchRow[] = [];
     let external = 0;
     let unsupported = 0;
 
@@ -215,6 +220,13 @@ export async function execute(
       const resolution = resolveAd(ad);
       if (resolution.kind === 'unsupported') {
         unsupported += 1;
+        unsupportedRows.push({
+          row_type: 'unsupported',
+          ad_id: row.id,
+          source_resolution_hash: row.resolutionHash,
+          reason: resolution.reason,
+          resolved_at: toTimestamp(new Date()),
+        });
         continue;
       }
       if (resolution.kind === 'external') {
@@ -313,6 +325,7 @@ export async function execute(
       };
     }
 
+    await flushBatch(db.connection, unsupportedRows, deps.tmpDir);
     const fetchPage = deps.createCrawler(db.connection);
     let inserted = 0;
     let updated = 0;

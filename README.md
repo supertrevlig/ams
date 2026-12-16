@@ -420,7 +420,9 @@ kept in `data/raw/`. Both are gitignored. Migrations live in `migrations/`,
 are numbered, and are never edited after they run. Migration 009 adds the
 requirements and skills tables/views; migration 010 adds
 `requirements_skill_state`; migration 011 adds its enrichment hash, causing
-existing skill rows to refresh on the next requirements run.
+existing skill rows to refresh on the next requirements run. Migration 012 adds
+`fulltext_unsupported` for terminal no-link resolutions and exposes them in
+`ad_documents`.
 
 ### `ads` (view over `ingest_ads`)
 
@@ -514,7 +516,8 @@ Statuses:
 - `http_error` — non-2xx, timeout, oversized body, or unexpected content type.
 - `empty` — extraction produced under 200 characters.
 - `parse_error` — the API response was not valid JSON.
-- `unsupported` — no crawlable link (client-rendered board with no alternate).
+- `unsupported` — no crawlable link (client-rendered board with no alternate),
+  recorded per ad until its `resolution_hash` changes.
 
 Resolution order: Platsbanken id in `url`, then a Platsbanken id in
 `source_links`, then the ad's own page. `employer_url` is never a target; it is
@@ -534,7 +537,8 @@ when the API or JSON-LD supplied it.
 A document is fetched when it is missing, when its status is not `ok` or
 `removed`, or when the ad's `resolution_hash` changed after the target was
 recorded. `removed` is terminal until the resolution hash changes. `--refresh`
-refetches everything. `fulltext_fetches` is an append-only attempt log;
+refetches everything and rechecks unsupported ads. `fulltext_fetches` is an
+append-only attempt log;
 `fulltext_robots` caches robots.txt for 24 hours.
 
 ### `ad_occupations` (view over `occupations_*`)

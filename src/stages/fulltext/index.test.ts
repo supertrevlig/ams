@@ -358,3 +358,100 @@ test('respects limit and writes nothing on a dry run', async () => {
     await rm(env.dir, { recursive: true, force: true });
   }
 });
+
+test('persists unsupported resolutions until the input changes', async () => {
+  const env = await makeEnv();
+  try {
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(`
+        INSERT INTO ingest_ads
+          (id, url, canonical_hash, resolution_hash, first_seen_snapshot, last_seen_snapshot)
+        VALUES
+          ('ad-js', 'https://saljpoolen.se/job/1', 'h1', 'r1',
+           DATE '2026-12-14', DATE '2026-12-14'),
+          ('ad-no-url', 'mailto:example@example.com', 'h2', 'r2',
+           DATE '2026-12-14', DATE '2026-12-14')
+      `);
+    } finally {
+      db.close();
+    }
+    const api = fakeApi();
+    const pages = fakePages();
+    const options = { date: '2026-12-15', dryRun: false };
+
+    const first = await execute(options, deps(env, api, pages));
+    assert.equal(first.records, 2);
+    assert.equal(api.calls(), 0);
+    assert.equal(pages.calls(), 0);
+    const check = await openDb({ path: env.dbPath });
+    try {
+      const rows = await check.connection.runAndReadAll(`
+        SELECT ad_id, kind, status, error FROM ad_documents ORDER BY ad_id
+      `);
+      assert.deepEqual(rows.getRows(), [
+        ['ad-js', 'none', 'unsupported', 'js_only'],
+        ['ad-no-url', 'none', 'unsupported', 'no_http_url'],
+      ]);
+      await check.connection.run(`
+        UPDATE ingest_ads
+        SET url = 'https://studentjob.se/jobs/1', resolution_hash = 'r1-changed'
+        WHERE id = 'ad-js'
+      `);
+    } finally {
+      check.close();
+    }
+
+    const changed = await execute(options, deps(env, api, pages));
+    assert.equal(changed.records, 1);
+    assert.equal(pages.calls(), 1);
+    const restored = await openDb({ path: env.dbPath });
+    try {
+      const view = await restored.connection.runAndReadAll(`
+        SELECT ad_id, kind, status FROM ad_documents ORDER BY ad_id
+      `);
+      assert.deepEqual(view.getRows(), [
+        ['ad-js', 'external', 'ok'],
+        ['ad-no-url', 'none', 'unsupported'],
+      ]);
+      const state = await restored.connection.runAndReadAll(`
+        SELECT ad_id FROM fulltext_unsupported ORDER BY ad_id
+      `);
+      assert.deepEqual(state.getRows(), [['ad-no-url']]);
+    } finally {
+      restored.close();
+    }
+
+    const cached = await execute(options, deps(env, api, pages));
+    assert.equal(cached.records, 0);
+    assert.equal(pages.calls(), 1);
+
+    const changedBackDb = await openDb({ path: env.dbPath });
+    try {
+      await changedBackDb.connection.run(`
+        UPDATE ingest_ads
+        SET url = 'https://saljpoolen.se/job/1', resolution_hash = 'r1-again'
+        WHERE id = 'ad-js'
+      `);
+    } finally {
+      changedBackDb.close();
+    }
+    const unsupportedAgain = await execute(options, deps(env, api, pages));
+    assert.equal(unsupportedAgain.records, 1);
+    const final = await openDb({ path: env.dbPath });
+    try {
+      const view = await final.connection.runAndReadAll(`
+        SELECT kind, status FROM ad_documents WHERE ad_id = 'ad-js'
+      `);
+      assert.deepEqual(view.getRows(), [['none', 'unsupported']]);
+      const targets = await final.connection.runAndReadAll(`
+        SELECT count(*) FROM fulltext_targets WHERE ad_id = 'ad-js'
+      `);
+      assert.equal(Number(targets.getRows()[0][0]), 0);
+    } finally {
+      final.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
