@@ -1,395 +1,483 @@
-# Stage 4: search
+# Stage 5: requirements and skills extraction
 
-Status: implemented 2026-12-16. Decisions approved; the hint gained an
-agreement gate after calibration.
+Status: planned, not implemented.
 
-Search is a read-only command over the current database. The goal is semantic
-retrieval over ad text with structured location filtering: "Developer jobs in
-Stockholm" must work without keyword overlap. It is CLI-first; a UI is later
-and will consume the same JSON contract.
+Extract structured qualification requirements and skill mentions from ad text
+so search can answer:
 
-## Approved decisions
+- entry-level or no-experience ads
+- Java vs Python developer ads
+- ads that require a license or a degree
 
-1. CLI-first. JSON is the machine interface; no web UI in this stage.
-2. Ads with no `workplace_addresses` are excluded by default when a location
-   filter is active, and included with `--include-unknown-location`.
-3. Occupation is a hint only in v1. No `--occupation`, `--ssyk` or `--field`
-   filters yet.
-4. Similarity scores appear in normal text output only with `--explain`.
-   JSON always carries the score.
-5. Swedish queries are the target. English is accepted through BGE-M3's
-   cross-lingual behaviour, not a quality goal.
+without relying on phrase similarity.
 
-## Interface
+The stage command remains `requirements`; it now produces both
+`ad_requirements` and `ad_skills`.
 
-Search is not a stage: it writes nothing, takes no snapshot date, and writes no
-`stage_runs` row. `cli.ts` handles `search` before stage dispatch.
+## Goal
 
-```
-node src/cli.ts search "utvecklare i Stockholm"
-node src/cli.ts search "developer jobs in Stockholm" --limit 20
-node src/cli.ts search "sjuksköterska natt" --location Göteborg
-node src/cli.ts search "data engineer" --json
-node src/cli.ts search "utvecklare" --explain
-node src/cli.ts search --help
-```
+For every live ad, distinguish:
 
-### Flags
+- an explicit requirement (`minst 3 års erfarenhet`, `körkort B`)
+- an explicitly preferred qualification (`meriterande med truckkort`)
+- an explicit absence of a requirement (`ingen erfarenhet krävs`)
+- requirements not stated
+- a skill that is required, preferred, or merely mentioned
+- a skill that is not in the catalog or not found
 
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `--limit N` | 10 | Maximum results, positive integer |
-| `--json` | off | Machine-readable output |
-| `--explain` | off | Parse details, scores, hint score, model, timings |
-| `--location <name>` | parsed | Municipality first, then region |
-| `--municipality <name>` | parsed | Explicit municipality |
-| `--region <name>` | parsed | Explicit region (accepts trailing `län` omitted) |
-| `--include-expired` | off | Keep ads past deadline/validity |
-| `--include-unknown-location` | off | Keep ads with no address under a location filter |
-| `--no-dedupe` | off | Query `ads` instead of `jobs_deduped` |
-| `--min-score X` | off | Optional cosine cutoff, 0–1 |
-| `-h, --help` | — | Search usage |
+"Not stated" is not "none". A filter must never silently treat an unstated
+requirement as satisfied.
 
-The query is exactly one positional. Missing or extra positionals exit 2.
-Unknown flags and invalid numbers exit 2. Unknown locations exit 2 with the
-offending name. Runtime failures exit 1.
+## Scope
 
-## Input parsing
+### Requirements fields
 
-Input is raw query text plus flags.
+- `requirements_stated` — any requirement, preferred item or explicit
+  no-requirement phrase was found.
+- `entry_level` — explicit no-experience policy, not a guess from occupation.
+- `entry_level_confidence`.
+- `experience_required` — true / false / null.
+- `experience_min_years`, `experience_max_years`.
+- `education_level` — `none | primary | secondary | postsecondary | degree |
+  null`.
+- `education_required` — true / false / null.
+- `license_required` — true / false / null.
+- `license_codes` — e.g. `['B', 'CE']`.
+- `languages` — `[{ language, level, required }]`.
+- `certifications` — e.g. `['truckkort']`.
+- `required_items`, `preferred_items`, `evidence`, `flags`, `confidence`.
 
-1. Fold for matching: NFD, strip diacritics, lowercase, collapse whitespace.
-   Tokenize on non-letter/non-digit.
-2. Load the gazetteer from the database:
-   - distinct non-empty `workplace_addresses.municipality`
-   - distinct non-empty `workplace_addresses.region`
-   - aliases: English/exonym forms (`Gothenburg` → `Göteborg`), abbreviations
-     (`Sthlm`, `GBG`), and each region with ` län` removed. A stripped region
-     alias is skipped when it collides with a municipality name, so `Uppsala`
-     stays a municipality and `Skåne` becomes `Skåne län`.
-3. Match gazetteer phrases against contiguous query tokens, longest phrase
-   first. One location per query; the first longest match wins.
-4. Remove matched tokens from the semantic text. This happens even when a flag
-   supplies the location, so location words never bias the query vector.
-5. If the remaining text is empty (a location-only query), skip embedding and
-   ranking by similarity; order by `date_posted` descending.
-6. Flags override parsed location. `--location` resolves municipality first,
-   then region. `--municipality` and `--region` are exact, folded matches.
+### Skills fields
 
-No radius or distance search: addresses have municipality, region and country
-only. "Stockholm" means the municipality, not the commuting region.
+- `skill_id` from the JobTech Taxonomy `skill` concepts.
+- `skill_label`, `status` (`required | preferred | mentioned`), `confidence`.
+- `source` (`lexicon | enrichment`).
+- `evidence` sentence and section.
 
-## Query embedding
+### Out of scope
 
-- `createEmbedder` from the shared module, same `Xenova/bge-m3`, CLS pooling,
-  1024 dimensions, device selection as stage 3 (`AMS_EMBED_DEVICE=cpu`
-  fallback). Only the semantic text is embedded; no prefix.
-- Guard before querying: `ad_embeddings.model` and
-  `occupation_concept_embeddings.model` must both equal `Xenova/bge-m3`.
-  A mismatch fails with instructions to rerun
-  `node src/cli.ts occupations --refresh-embeddings`. Searching a stale vector
-  set silently returns nonsense, so this is a hard error.
-- The embedder is created lazily, only when semantic text exists.
+- Open-ended extraction of nouns that are not in the skill catalog.
+- Proficiency levels beyond required/preferred/mentioned.
+- Skills as a ranking boost; v1 is a hard filter.
+- Runtime LLM calls. Extraction is local and deterministic.
+- Embedding second opinion in v1.
 
-## Filters and ranking
+## Data model
 
-Candidates come from `jobs_deduped` by default, `ads` with `--no-dedupe`,
-joined to `ad_embeddings` and left-joined to `ad_occupations`.
+Migration `009_requirements.sql`.
 
-Live predicate:
+Stage-owned tables, all prefixed `requirements_`:
 
 ```sql
-a.is_valid
-AND (a.application_deadline IS NULL OR a.application_deadline >= current_timestamp)
-AND (a.application_deadline IS NOT NULL
-     OR a.valid_through IS NULL
-     OR a.valid_through >= current_date)
+CREATE TABLE requirements_extractions (
+  ad_id VARCHAR PRIMARY KEY,
+  source_hash VARCHAR NOT NULL,
+  extractor_version VARCHAR NOT NULL,
+  requirements_stated BOOLEAN NOT NULL,
+  entry_level BOOLEAN NOT NULL,
+  entry_level_confidence DOUBLE NOT NULL,
+  experience_required BOOLEAN,
+  experience_min_years INTEGER,
+  experience_max_years INTEGER,
+  education_level VARCHAR,
+  education_required BOOLEAN,
+  license_required BOOLEAN,
+  license_codes VARCHAR[],
+  languages JSON,
+  certifications VARCHAR[],
+  required_items JSON,
+  preferred_items JSON,
+  evidence JSON,
+  method VARCHAR NOT NULL,
+  confidence DOUBLE,
+  flags VARCHAR[] NOT NULL,
+  extracted_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE requirements_skill_concepts (
+  concept_id VARCHAR PRIMARY KEY,
+  preferred_label VARCHAR NOT NULL,
+  definition VARCHAR,
+  deprecated BOOLEAN NOT NULL,
+  replaced_by VARCHAR
+);
+
+CREATE TABLE requirements_skill_terms (
+  concept_id VARCHAR NOT NULL,
+  term VARCHAR NOT NULL,
+  kind VARCHAR NOT NULL,
+  normalized VARCHAR NOT NULL
+);
+
+CREATE TABLE requirements_skills (
+  ad_id VARCHAR NOT NULL,
+  skill_id VARCHAR NOT NULL,
+  status VARCHAR NOT NULL,
+  confidence DOUBLE NOT NULL,
+  source VARCHAR NOT NULL,
+  evidence JSON,
+  source_hash VARCHAR NOT NULL,
+  extractor_version VARCHAR NOT NULL,
+  extracted_at TIMESTAMP NOT NULL,
+  PRIMARY KEY (ad_id, skill_id)
+);
+
+CREATE TABLE requirements_meta (
+  key VARCHAR PRIMARY KEY,
+  value VARCHAR NOT NULL
+);
 ```
 
-The first date clause drops ads past their application deadline. The second
-drops ads without a deadline whose `valid_through` has passed. 2,150 ads are
-stale by deadline and 2,136 by `valid_through` today.
+Published views:
 
-Location predicate, for municipality:
+- `ad_requirements` — the requirements row per ad.
+- `skill_concepts`, `skill_terms` — the active catalog, for `--skill`
+  resolution.
+- `ad_skills` — `ad_id`, `skill_id`, `skill_label`, `status`, `confidence`,
+  `source`, `evidence`, `extracted_at`.
 
-```sql
-EXISTS (SELECT 1 FROM unnest(a.workplace_addresses) x
-        WHERE x.municipality = $location)
-```
+Downstream reads only these views.
 
-The region variant compares `x.region`. With `--include-unknown-location` the
-predicate becomes `match OR array_length(a.workplace_addresses) = 0`.
+## Skill catalog
 
-Ranking:
+The JobTech Taxonomy `skill` type currently has 6,784 active concepts and
+8,080 distinct terms, including Java, Python, C#, C++, JavaScript, TypeScript,
+Kotlin, Rust, frameworks, tools, certifications and domain skills.
 
-```sql
-list_cosine_similarity(e.vector, $query_vector) AS score
-ORDER BY score DESC, a.date_posted DESC NULLS LAST, a.id
-LIMIT $limit
-```
+- Fetch `concepts(type: "skill", include_deprecated: false)` with
+  `preferred_label`, `alternative_labels`, `definition`.
+- Cache in `requirements_skill_concepts` and `requirements_skill_terms`.
+- Refresh after 30 days or with `--refresh-skills`.
+- Store `skills_fetched_at` and `skills_catalog_hash` in `requirements_meta`.
+- A changed catalog hash forces skill re-extraction.
+- Deprecated concepts remain resolvable but are not preferred for `--skill`.
 
-Vectors are unit length, so this is a dot product. No recency boost in v1;
-"live" removes the worst staleness. `--min-score` adds a cutoff for tuning;
-default is no cutoff because BGE-M3 scores are not comparable across queries.
+This is the practical meaning of "every skill": every term in a controlled
+catalog, with aliases added as evaluation finds gaps.
 
-Candidate count comes from `count(*) OVER ()` before the limit. Zero rows means
-zero candidates.
+## Requirements extraction
 
-Measured on the current database: full cosine scan over 41,532 vectors takes
-about 0.7 s including DuckDB startup; the full join plus location filter and
-top-10 took 1.3 s with a synthetic query vector. No index, no HNSW.
+### Inputs and revision
 
-Vector binding: `listValue(queryVector)` from `@duckdb/node-api` as a
-`FLOAT[]` parameter. Verified the API exposes `listValue`/`bindList`.
+- `ads.headline`, `ads.brief_description`, `ad_documents.text`.
+- Cap text at 100,000 characters; flag `truncated_text`.
+- Revision:
+  ```sql
+  md5(coalesce(a.text_hash, '') || chr(31) || coalesce(d.content_hash, ''))
+  ```
 
-## Occupation hint
+### Segmentation and context
 
-A semantic hint makes the black box legible: embed the semantic text, compare
-against active concept vectors, take the top-1.
+- Split lines and sentences; detect required sections (`krav`,
+  `kvalifikationer`, `din profil`, `vi söker`, `du har`, `requirements`) and
+  preferred sections (`meriterande`, `önskvärt`, `det är ett plus`).
+- Sentence cues override headings:
+  - required: `krav`, `måste`, `ska ha`, `förutsätter`, `behöver`
+  - preferred: `meriterande`, `önskvärt`, `helst`, `plus om`
+- Unknown context gets `context_unclear` and lower confidence.
 
-- New published view `occupation_concept_embeddings` exposes
-  `concept_id`, `model`, `vector`, `created_at` from
-  `occupations_concept_embeddings`. Migration `006_search.sql`; append-only.
-- Query joins the view to `occupation_concepts` where `deprecated = false`,
-  orders by cosine, limits 1.
-- Normal text shows the hint at a score of at least `HINT_MIN_SCORE` (0.55).
-  Between 0.55 and `HINT_STRONG_SCORE` (0.65) it must also agree with at least
-  `HINT_MIN_MATCHES` (2) results, measured by matching `concept_id`. Generic
-  queries otherwise point at arbitrary narrow concepts: "kock restaurang"
-  matched "Kocksteward, fartyg" at 0.62 with zero agreeing results, while
-  "utvecklare" matched "Systemutvecklare" at 0.58 with nine. `--explain` always
-  shows the top-1 with its score.
-- The hint never filters or reorders results.
+### Patterns
 
-The view is required. If it is missing, search fails with an actionable
-message: run `node src/cli.ts occupations --dry-run` once to apply migration
-006 (any write-open stage applies migrations before doing work). No implicit
-migration from a read-only command.
+Experience:
 
-## Output
+- `minst 3 års erfarenhet`, `3–5 år`, `3 till 5 år`, `3+ år`
+- `erfarenhet av` → required, years unknown
+- `ingen erfarenhet`, `utan erfarenhet`, `erfarenhet är inget krav`,
+  `behöver inte ha erfarenhet`, `krävs inte`
+- `nyexaminerad`, `junior`, `trainee` are signals, not proof of entry level
 
-### Text
+Education:
 
-Default, score hidden:
+- `ingen utbildning krävs`, `utbildning är inget krav` → `none`
+- `gymnasie`, `gymnasial` → `secondary`
+- `yrkeshögskola`, `eftergymnasial` → `postsecondary`
+- `högskola`, `universitet`, `kandidatexamen`, `masterexamen` → `degree`
 
-```
-query    utvecklare i Stockholm
-parsed   text="utvecklare" · location=Stockholm (kommun) · live · deduped
-hint     Systemutvecklare (SSYK 2512)
-3,394 candidates · 10 shown
+License and certification:
 
- 1  Backend-utvecklare till växande team
-    Techbolaget AB · Stockholm · Vanlig anställning
-    Publicerad 2026-12-10 · Sista ansökan 2027-01-09
-    https://arbetsformedlingen.se/platsbanken/annonser/...
-    Bygg API:er i TypeScript ...
+- `körkort` plus codes (`B`, `C`, `CE`, `D`)
+- `truckkort`, `svetslicens`, `legitimation`, `certifiering`
 
- 2  ...
-```
+Language:
 
-`--explain` adds the score to each rank line (`1  0.712  ...`), the hint score,
-the model/device, and timings:
+- `svenska`, `engelska`, `flytande`, `talad`, `skriftlig`
+- Stored, not filtered in v1.
 
-```
-hint     Systemutvecklare (SSYK 2512) · 0.61
-model    Xenova/bge-m3 · 1024d · cuda
-timing   model 2.1 s · embed 84 ms · query 310 ms
-```
+### Required, preferred, none
 
-Formatting rules:
+- Required section or cue → required item.
+- Preferred section or cue → preferred item.
+- Negation of the keyword → explicit absence:
+  - `ingen erfarenhet krävs` sets `experience_required=false`.
+  - `erfarenhet är meriterande` sets `experience_required=false` and adds a
+    preferred item.
+- No requirement, preferred item or no-requirement phrase:
+  `requirements_stated=false`, fields null or false, `entry_level=false`.
 
-- Result fields: rank, headline, employer, location, employment type, posted
-  date, deadline, URL, snippet. Missing values are omitted, not printed as
-  `null`.
-- Location line: municipality, else region, else `Plats saknas`. Multiple
-  addresses show the first plus `+N`.
-- Snippet: collapsed `brief_description`, truncated at a word boundary to
-  about 180 characters. `brief_description` is non-null for every ad today;
-  fall back to `left(ad_documents.text, 180)` only if that changes.
-- No ANSI colour. Output stays pipe-friendly.
-- Numbers use the existing `en-US` grouping convention.
+### Entry-level policy
 
-### JSON
+`entry_level=true` only when all hold:
 
-Stable shape, one object per search:
+- `experience_required=false` from an explicit no-experience phrase.
+- `education_required` is not true.
+- `license_required` is not true.
+- No required items remain.
 
-```json
-{
-  "query": {
-    "raw": "utvecklare i Stockholm",
-    "semantic": "utvecklare",
-    "location": {
-      "kind": "municipality",
-      "name": "Stockholm",
-      "region": "Stockholms län"
-    },
-    "live": true,
-    "deduped": true,
-    "includeUnknownLocation": false,
-    "minScore": null
-  },
-  "candidates": 3394,
-  "hint": {
-    "concept_id": "...",
-    "name": "Systemutvecklare",
-    "ssyk_lvl4": "2512",
-    "score": 0.61
-  },
-  "timings": { "model_ms": 2100, "embed_ms": 84, "query_ms": 310 },
-  "results": [
-    {
-      "rank": 1,
-      "score": 0.712,
-      "ad_id": "...",
-      "headline": "...",
-      "employer_name": "...",
-      "municipality": "Stockholm",
-      "region": "Stockholms län",
-      "occupation": {
-        "concept_id": "...",
-        "name": "Systemutvecklare",
-        "ssyk_lvl4": "2512"
-      },
-      "employment_type": "Vanlig anställning",
-      "date_posted": "2026-12-10",
-      "deadline": "2027-01-09",
-      "url": "...",
-      "snippet": "..."
-    }
-  ]
-}
-```
+`entry_level_confidence` is the minimum confidence of the supporting patterns.
+A license or degree cancels entry level. `junior` or `vi utbildar dig` alone
+does not set it; they add flags (`junior_signal`, `training_offered`).
 
-`score` is `null` for location-only queries. `hint` is `null` when there is no
-semantic text. `timings` are wall-clock milliseconds.
+## Skill extraction
 
-## Architecture
+### Primary: catalog lexicon
 
-New files:
+- Build a normalized term index from `requirements_skill_terms` (8,080 terms).
+- Scan the full ad text once with a trie / longest-match matcher.
+- Boundary rules:
+  - `Java` must not match inside `JavaScript`.
+  - `C`, `C++`, `C#` are distinct; preserve `+` and `#`.
+  - `.NET`, `Node.js`, `React.js` keep punctuation.
+- Alias-aware: `Javautveckling`, `Pythonprogrammering`, `Csharp`, `JS`.
+- Ambiguous terms need context or lower confidence:
+  - `Go` (verb vs language), `R` (letter vs language), `Spring` (season vs
+    framework), `React` (verb vs library), `C` (letter vs language).
+- One row per `ad_id` + `skill_id`; if the same skill appears multiple times,
+  keep the strongest status and best evidence.
+
+### Secondary: existing enrichment
+
+`ads.text_enrichments_results` has competencies for 42,590 ads. It is useful
+but noisy (`not`, `client`, `ifn` appear as terms).
+
+- Map enrichment terms to catalog concepts with the same index.
+- Add matches not found by the lexicon with `source='enrichment'` and
+  confidence derived from the prediction.
+- Lexicon evidence wins on conflict; enrichment never lowers a status.
+
+### Status from sections
+
+- Skill matched under `Krav` → `required`.
+- Under `Meriterande` → `preferred`.
+- Elsewhere → `mentioned`.
+- If the same skill appears as required and preferred, keep `required`.
+- Evidence stores the sentence, section, term and source.
+
+## Stage behavior
+
+Folder `src/stages/requirements/`:
 
 ```
-src/embedding.ts          shared: createEmbedder, model constants
-src/search/index.ts       runSearch(argv): parse -> embed -> query -> render
-src/search/parse.ts       flags, gazetteer, location extraction
-src/search/query.ts       searchAds(db, params): filters, ranking, count
-src/search/render.ts      text and JSON formatters
-src/search/parse.test.ts
-src/search/query.test.ts
-src/search/render.test.ts
-migrations/006_search.sql
+index.ts            orchestration, incremental candidates, writes, prune
+requirements.ts     pure extractRequirements(text)
+skills.ts           catalog load, term matching, enrichment merge
+sections.ts         shared line/sentence/section segmentation
+patterns.ts         section cues and requirement regexes
+taxonomy.ts         skill catalog GraphQL client/cache
+requirements.test.ts
+skills.test.ts
+index.test.ts
 ```
 
-Changes:
+- Command: `node src/cli.ts requirements`.
+- Flags: `--limit N`, `--refresh`, `--refresh-skills`, `--dry-run`.
+- Candidates: missing row, text revision changed, `extractor_version` changed,
+  or skill catalog hash changed.
+- Batch 500 ads; delete + insert per batch; never row-wise updates.
+- Prune requirements and skills for ads no longer in `ads`.
+- Write a `stage_runs` row per run; failed runs roll back data and record a
+  separate failed row.
+- `extractor_version` constant, initially `requirements-1`.
+- Add the stage to `update` after `fulltext`, before `occupations`.
+  `UpdateDeps` and update tests gain the stage.
+- `status` gains a requirements/skills line: extracted coverage, entry-level
+  count, ads with at least one skill.
 
-- `src/stages/occupations/embed.ts` loses `createEmbedder`, `EMBEDDING_MODEL`,
-  `EMBEDDING_DIMENSIONS`, device/dtype types and the model cache logic, which
-  move to `src/embedding.ts`. Stage-specific `adEmbeddingText`,
-  `conceptEmbeddingText`, `textHash` and `AD_TEXT_CHARS` stay in the stage.
-  The occupations stage imports from `../../embedding.ts`.
-- `src/cli.ts` detects `search` before stage parsing and delegates to
-  `runSearch(process.argv.slice(3))`. Global stage usage gains a `Commands`
-  line. Search has its own `parseArgs`, so stage flags do not leak.
-- `src/search/index.ts` opens the database read-only:
-  `openDb({ path: 'data/jobad.duckdb', readOnly: true })`. Search never writes,
-  never migrates, never touches `stage_runs`.
-- `AGENTS.md`: shared-code rule now allows `src/embedding.ts`; add search
-  semantics (read-only, published views only, location policy, hint policy,
-  score policy, live predicate).
-- `README.md`: search usage and flags, parsing rules, filters, output and JSON
-  contract, limits; add `occupation_concept_embeddings` to the published views.
+## Evaluation
 
-Search reads only published views: `ads`, `jobs_deduped`, `ad_documents`,
-`ad_occupations`, `occupation_concepts`, `ad_embeddings`, and the new
-`occupation_concept_embeddings`. It never reads `ingest_*`, `fulltext_*` or
-`occupations_*`.
+### Requirements gold set
 
-## Edge cases
+300 ads:
 
-- Query equals a location: semantic text empty, no embedding, no hint, newest
-  live ads in that location.
-- Query with no location and no semantic text (empty input): usage error.
-- Unknown location flag: exit 2, no query.
-- Ambiguous name (`Uppsala` municipality vs `Uppsala län`): municipality wins
-  for the bare name; `Uppsala län` selects the region.
-- Multiple locations in free text: first longest match; documented.
-- Ad with multiple addresses: match if any address matches.
-- Ad with empty-string municipality/region entries: ignored by the EXISTS
-  predicate.
-- Missing database: clear error, exit 1.
-- Model cache missing: `@huggingface/transformers` downloads it; this is the
-  only network access search can trigger.
-- A write stage running concurrently: read-only open fails with DuckDB's lock
-  error; runs are manual and sequential.
-- Stale concept or ad vectors: hard error, not a warning.
+- 100 with explicit no-experience/no-education phrases.
+- 100 with explicit experience/education/license mentions.
+- 100 with no requirement section, across occupation fields.
+
+Annotate experience required and years, education level, license, language,
+entry level and evidence. LLM-annotated in two or three passes; error analysis,
+not ground truth.
+
+Targets before shipping requirements filters:
+
+- entry-level precision >= 0.80, recall >= 0.50
+- experience-required precision >= 0.85
+- no false entry-level for a required license or degree
+
+### Skills gold set
+
+250 ads:
+
+- 50 Java, 50 Python, 50 C#/C++/C
+- 50 JavaScript/TypeScript/frontend
+- 50 ambiguous or other (`Go`, `R`, `Spring`, `React`, cloud)
+
+Annotate skill mentions and required/preferred status plus evidence.
+
+Metrics:
+
+- precision and recall by skill family
+- alias coverage (`JS`, `Csharp`, `Javautveckling`, `Pythonprogrammering`)
+- false positives: Java/JavaScript, C/C++/C#, Go, R, React, Spring
+- enrichment contribution and noise
+
+Targets:
+
+- named-skill mention precision >= 0.90, recall >= 0.70
+- ambiguous-skill precision >= 0.80
+- `--skill Java` returns Java ads; `--skill Python` returns Python ads
+
+Requirements filters and skill filters ship independently; a weak requirements
+score does not block the skill filter.
+
+### Artifacts
+
+```
+evaluation/requirements-gold.tsv
+evaluation/requirements-sample.json
+evaluation/requirements-metrics.json
+evaluation/sample-requirements.ts
+evaluation/score-requirements.ts
+evaluation/skills-gold.tsv
+evaluation/skills-sample.json
+evaluation/skills-metrics.json
+evaluation/sample-skills.ts
+evaluation/score-skills.ts
+```
+
+## Search and show
+
+### Requirements flags
+
+```
+node src/cli.ts search "lager" --location Stockholm --entry-level
+node src/cli.ts search "jobb" --max-experience 0
+node src/cli.ts search "jobb" --entry-level --include-unknown-requirements
+```
+
+- `--entry-level`: `entry_level=true` and
+  `entry_level_confidence >= 0.7`.
+- `--max-experience N`:
+  - include `experience_required=false`
+  - include `experience_required=true` with `experience_min_years <= N`
+  - exclude `experience_required IS NULL` unless
+    `--include-unknown-requirements`
+- `--include-unknown-requirements`:
+  - for `--entry-level`, include `requirements_stated=false`
+  - for `--max-experience`, include `experience_required IS NULL`
+
+### Skill flag
+
+```
+node src/cli.ts search "utvecklare" --location Stockholm --skill Java
+node src/cli.ts search "utvecklare" --skill Python
+node src/cli.ts search "utvecklare" --skill Java --skill Kotlin
+```
+
+- Resolve the name through `skill_terms` (normalized exact match).
+- Repeated `--skill` means OR (any listed skill).
+- Match any `ad_skills` row regardless of status; a `--required-skill` mode is
+  a follow-up.
+- If the name matches multiple concepts, prefer the active preferred label;
+  if still ambiguous, list candidates and exit 2.
+- Filter with an `EXISTS` subquery on `ad_skills`; the view is keyed, so the
+  cost is one lookup per candidate.
+- Skills filters combine with location, entry-level, live, dedupe, paging and
+  min-score.
+
+Ads without an `ad_skills` row do not match `--skill`. Catalog gaps are a
+known limitation, not an unknown flag in v1.
+
+### Show
+
+`show` prints two sections:
+
+```
+requirements
+  entry level      yes (0.85)
+  experience       none stated
+  education        none stated
+  license          B
+  evidence
+    - "Körkort B krävs" (Krav)
+
+skills
+  required         Java, Spring Boot
+  preferred        Kubernetes
+  mentioned        Kafka
+```
+
+`show --json` includes `requirements` and `skills` objects with evidence.
 
 ## Tests
 
-All fixtures synthetic; no real ad text.
+- Requirements: years/range/minst/plus, negation, `meriterande`, sections,
+  education mapping, license codes, English phrases.
+- Entry level: explicit no-experience; license cancels; degree cancels;
+  `junior` alone does not set it.
+- Skills: Java vs JavaScript, C vs C++/C#, Python, aliases, `.NET`/`Node.js`,
+  ambiguous Go/R/Spring/React context, required/preferred status, enrichment
+  merge, longest match.
+- Catalog: pagination, cache age, `--refresh-skills`, catalog hash change.
+- Stage: first run, idempotent rerun, text change, extractor version change,
+  `--limit`, `--dry-run`, prune.
+- Search: `--skill` resolution/OR, requirements filters, unknown policy,
+  combination with location/paging.
+- Show: requirements and skills text/JSON.
+- Update: requirements runs between fulltext and occupations.
 
-- `parse.test.ts`: municipality, region, alias (`Gothenburg`, `Sthlm`), region
-  with `län` omitted, flag override, location-stripping also with flags,
-  location-only query, unknown flag value, collision handling (`Uppsala`).
-- `query.test.ts`: in-memory database via `openDb({ path: ':memory:',
-  readOnly: true })` with hand-built `ads`/`jobs_deduped`/`ad_embeddings`/
-  `ad_occupations` tables and 4-dimensional vectors. Covers ranking order,
-  tie-break, live predicate, location predicate, unknown-location flag,
-  dedupe selection, `--min-score`, and `count(*) OVER ()`.
-- `render.test.ts`: default text hides scores; `--explain` shows them; JSON
-  parses and has the documented keys; missing fields are omitted.
-- Existing 55 tests must keep passing.
+## Docs
+
+- README: stage table row, usage, migration, `ad_requirements`, `ad_skills`,
+  `skill_concepts`/`skill_terms`, extraction rules, filter semantics, gold
+  metrics and limits.
+- AGENTS: stage 5 semantics, requirements vs skills, revision/version, skill
+  catalog cache, entry-level policy, no runtime LLM.
+- Rename the stage description to "requirements and skills" while keeping the
+  command `requirements`.
 
 ## Milestones
 
-1. Move the embedder to `src/embedding.ts`; update stage 3 imports; run tests.
-2. Add `migrations/006_search.sql`; apply it with
-   `node src/cli.ts occupations --dry-run`; expose the view.
-3. Implement `parse.ts` with the gazetteer and tests.
-4. Implement `query.ts` (live, location, dedupe, ranking, count) and tests.
-5. Implement `index.ts`, `render.ts`, and CLI wiring; manual query evaluation.
-6. Tune `HINT_MIN_SCORE` on roughly ten queries; record the value.
-7. Update README and AGENTS; final `npx tsc --noEmit` and `node --test`;
-   commit.
+1. Migration 009: requirements, skills, catalog and meta tables/views.
+2. Skill catalog GraphQL client, cache and refresh.
+3. Requirements extractor, sections, patterns and tests.
+4. Skill matcher, ambiguity rules and enrichment merge; tests.
+5. Stage orchestration, incremental, prune, CLI.
+6. Run on the corpus.
+7. Requirements gold set and scoring; tune.
+8. Skills gold set and scoring; tune.
+9. `show` requirements/skills sections and JSON.
+10. Search `--skill`, `--entry-level`, `--max-experience`, unknown semantics.
+11. Add to `update` and `status`; docs.
+12. Final `tsc`, tests, manual queries, commit.
 
 ## Acceptance criteria
 
-- `node src/cli.ts search "utvecklare i Stockholm"` returns 10 relevant
-  developer ads, all in Stockholm municipality, deduped and live.
-- `node src/cli.ts search "developer jobs in Stockholm"` returns comparable
-  results without keyword overlap.
-- `node src/cli.ts search "sjuksköterska natt"` returns nursing ads.
-- `node src/cli.ts search "Stockholm"` browses newest live Stockholm ads.
-- A location filter excludes address-less ads unless the flag is set; the
-  candidate count reflects the exact filter.
-- `--json` output parses and matches the documented shape.
-- Warm query is under 3 s excluding model load; model load is a few seconds.
-- `npx tsc --noEmit` clean; `node --test` passes; no new test fixtures contain
-  real ad text.
-- Search leaves the database and `stage_runs` untouched.
+- Every live ad has requirements and skill rows after a full run.
+- Idempotent rerun reports 0 candidates; catalog hash unchanged.
+- `--skill Java` returns Java ads; `--skill Python` returns Python ads.
+- `--entry-level` returns only explicit entry-level ads above threshold.
+- Missing requirements never pass a requirements filter unless the unknown flag
+  is set.
+- Skill false positives (Java/JavaScript, C/C++/C#) are covered by tests.
+- `show` explains every requirement and skill with evidence.
+- `tsc` clean; tests pass; no real ad text in committed fixtures.
+- Requirements and skills filters ship only after their gold targets are met.
 
-## Known limits
+## Risks and limits
 
-- Scores are relative; there is no calibrated "good match" threshold. The
-  result list is always top N.
-- 46% of ads (19,136) have no address. Under a location filter they are
-  invisible unless `--include-unknown-location` is set. Text-based location
-  fallback is later data work.
-- No radius search, no coordinates, one location per query.
-- Remote is not a filter: only 180 ads mention distans/remote. Requirements
-  extraction is the real fix.
-- English queries work cross-lingually but score lower; 93% of the corpus is
-  Swedish.
-- The occupation hint is a display aid, not a classifier.
-
-## Implementation notes (2026-12-16)
-
-- Migration 006 applied; `occupation_concept_embeddings` has 2,027 vectors.
-- `src/embedding.ts` gained `Embedder.load()` so search can separate model load
-  from query embedding time. The occupations stage ignores it.
-- Measured on the current database: model load 6–10 s per CLI invocation,
-  query embedding about 350 ms, candidate query plus hint about 2.5 s.
-- Hint calibration: "utvecklare" 0.584 with 9 agreeing results, "developer"
-  0.581 with 9, "kock restaurang" 0.622 with 0, "sjuksköterska natt" 0.577 with
-  0. The agreement gate suppresses the last two.
-- Tests: 85 pass, including parse, ranking, filters, hint and rendering
-  fixtures; all ad text is synthetic.
-
+- 8,080 catalog terms cover most skills, not every niche vendor tool.
+- Ambiguous terms (`Go`, `R`, `C`, `Spring`, `React`) will need context rules.
+- A skill mention is not a requirement; status must stay distinct.
+- The enrichment is model output, not ground truth.
+- Requirements are often implicit; absence of text is not evidence.
+- The gold sets are LLM-annotated, not human; treat metrics as error analysis.
+- Skill extraction is catalog-bound; open-ended term mining is out of scope.
