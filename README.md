@@ -98,6 +98,14 @@ or missing a document; rerunning it only retries documents that failed.
 `--limit` caps API documents and crawled pages separately. Stage 1 must run
 first.
 
+The full-text stage separates read-only target selection from committed
+unsupported resolutions, API document batches and crawl batches. Requirements
+separates extraction from committed catalog, extraction batches and pruning;
+occupations separates assignment from committed taxonomy, assignment batches,
+concept vectors, ad-vector batches, validation and pruning. A failed run records
+the error without rolling back earlier committed batches. Restart tests inject
+failures after those boundaries and verify that a rerun resumes outstanding work.
+
 Stage 3 is incremental too: assignments are rewritten when an ad's
 `canonical_hash` or the taxonomy changes; embeddings when `canonical_hash` or
 the model changes. Run it after `fulltext`. The first embedding backfill is the

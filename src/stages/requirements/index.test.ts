@@ -110,6 +110,140 @@ function metric(report: StageReport, label: string): string | undefined {
   return report.metrics?.find(([key]) => key === label)?.[1];
 }
 
+test('restarts after a committed catalog and extraction batch', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-16', dryRun: false };
+    const base: RequirementsDeps = {
+      dbPath: env.dbPath,
+      tmpDir: env.tmpDir,
+      fetchCatalog: async () => catalog(false),
+    };
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'catalog') throw new Error('after catalog commit');
+      },
+    }), /after catalog commit/);
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'batch') throw new Error('after extraction commit');
+      },
+    }), /after extraction commit/);
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await db.connection.runAndReadAll(
+        'SELECT count(*) FROM ad_requirements',
+      )).getRows()[0][0]), 2);
+      assert.equal(Number((await db.connection.runAndReadAll(
+        'SELECT count(*) FROM requirements_skill_state',
+      )).getRows()[0][0]), 2);
+      assert.equal(Number((await db.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'requirements' AND status = 'failed'",
+      )).getRows()[0][0]), 2);
+    } finally {
+      db.close();
+    }
+    const retry = await execute(options, base);
+    assert.equal(retry.records, 0);
+    assert.equal(metric(retry, 'requirements'), '0');
+    assert.equal(metric(retry, 'skills'), '0');
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('restarts after the first of multiple extraction batches', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(`
+        INSERT INTO ingest_ads (id, headline, canonical_hash, text_hash,
+                                first_seen_snapshot, last_seen_snapshot)
+        SELECT 'extra-' || i::VARCHAR, 'Butiksäljare', 'h-' || i::VARCHAR, 't-' || i::VARCHAR,
+               DATE '2026-12-15', DATE '2026-12-15'
+        FROM range(500) AS t(i)
+      `);
+    } finally {
+      db.close();
+    }
+    const options = { date: '2026-12-16', dryRun: false };
+    const base: RequirementsDeps = {
+      dbPath: env.dbPath,
+      tmpDir: env.tmpDir,
+      fetchCatalog: async () => catalog(false),
+    };
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase, batch) => {
+        if (phase === 'batch' && batch === 0) throw new Error('after first batch');
+      },
+    }), /after first batch/);
+    const check = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await check.connection.runAndReadAll(
+        'SELECT count(*) FROM ad_requirements',
+      )).getRows()[0][0]), 500);
+      assert.equal(Number((await check.connection.runAndReadAll(
+        'SELECT count(*) FROM requirements_skill_state',
+      )).getRows()[0][0]), 500);
+    } finally {
+      check.close();
+    }
+    const resumed = await execute(options, base);
+    assert.equal(resumed.records, 2);
+    assert.equal(metric(resumed, 'requirements'), '2');
+    assert.equal(metric(resumed, 'skills'), '2');
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('restarts after pruning deleted ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-16', dryRun: false };
+    const base: RequirementsDeps = {
+      dbPath: env.dbPath,
+      tmpDir: env.tmpDir,
+      fetchCatalog: async () => catalog(false),
+    };
+    await execute(options, base);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run("DELETE FROM ingest_ads WHERE id = 'ad-java'");
+    } finally {
+      db.close();
+    }
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'prune') throw new Error('after prune commit');
+      },
+    }), /after prune commit/);
+    const check = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await check.connection.runAndReadAll(
+        'SELECT count(*) FROM requirements_extractions',
+      )).getRows()[0][0]), 1);
+      assert.equal(Number((await check.connection.runAndReadAll(
+        'SELECT count(*) FROM requirements_skills',
+      )).getRows()[0][0]), 0);
+    } finally {
+      check.close();
+    }
+    assert.equal((await execute(options, base)).records, 0);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
 void test('extracts requirements and skills incrementally', async () => {
   const env = await makeEnv();
   try {

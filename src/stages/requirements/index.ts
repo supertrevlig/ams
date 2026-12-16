@@ -9,16 +9,13 @@ import {
   type StageOptions,
   type StageReport,
 } from '../../log.ts';
-import {
-  extractRequirements,
-  type RequirementExtraction,
-} from './requirements.ts';
+import { type RequirementExtraction } from './requirements.ts';
 import {
   buildSkillIndex,
-  extractSkills,
   type SkillIndex,
   type SkillMatch,
 } from './skills.ts';
+import { extractBatch } from './extraction-phase.ts';
 import {
   createSkillTaxonomyClient,
   ensureSkillCatalog,
@@ -39,6 +36,8 @@ export interface RequirementsDeps {
   dbPath: string;
   tmpDir: string;
   fetchCatalog: () => Promise<SkillCatalog>;
+  // Called after a committed catalog, extraction batch or prune transaction.
+  afterPhase?: (phase: 'catalog' | 'batch' | 'prune', batch?: number) => Promise<void>;
 }
 
 interface Candidate {
@@ -487,6 +486,7 @@ export async function execute(
     if (catalog === null) {
       throw new Error('skill catalog unavailable');
     }
+    if (catalogResult.refreshed) await deps.afterPhase?.('catalog');
     if (catalogResult.refreshed) {
       log.info('skill catalog refreshed', {
         concepts: catalog.concepts.length,
@@ -558,44 +558,23 @@ export async function execute(
     for (let offset = 0; offset < candidates.length; offset += BATCH_SIZE) {
       const batch = candidates.slice(offset, offset + BATCH_SIZE);
       const at = timestamp(new Date());
-      const requirementRows: RequirementRow[] = [];
-      const skillBatch: SkillRow[] = [];
-      const stateBatch: SkillStateRow[] = [];
-
-      for (const candidate of batch) {
-        const input = {
-          headline: candidate.headline,
-          briefDescription: candidate.briefDescription,
-          documentText: candidate.documentText,
-        };
-        if (candidate.needsRequirements) {
-          const extraction = extractRequirements(input);
-          requirementRows.push(toRequirementRow(candidate, extraction, at));
-          requirementsProcessed += 1;
-          if (extraction.entryLevel) {
-            entryLevel += 1;
-          }
-        }
-        if (candidate.needsSkills) {
-          const extraction = extractSkills(
-            { ...input, enrichment: candidate.enrichment },
-            index,
-          );
-          for (const match of extraction.skills) {
-            skillBatch.push(toSkillRow(candidate, match, at));
-          }
-          stateBatch.push({
-            ad_id: candidate.id,
-            source_hash: candidate.revision,
-            enrichment_hash: candidate.enrichmentHash,
-            extractor_version: SKILLS_VERSION,
-            catalog_hash: catalog.hash,
-            extracted_at: at,
-          });
-          skillsProcessed += 1;
-          skillRows += extraction.skills.length;
-        }
-      }
+      const extracted = extractBatch(batch, index);
+      const requirementRows: RequirementRow[] = extracted.requirements.map(
+        ({ candidate, extraction }) => toRequirementRow(candidate, extraction, at));
+      const skillBatch: SkillRow[] = extracted.skills.map(
+        ({ candidate, match }) => toSkillRow(candidate, match, at));
+      const stateBatch: SkillStateRow[] = extracted.skillStates.map((candidate) => ({
+        ad_id: candidate.id,
+        source_hash: candidate.revision,
+        enrichment_hash: candidate.enrichmentHash,
+        extractor_version: SKILLS_VERSION,
+        catalog_hash: catalog.hash,
+        extracted_at: at,
+      }));
+      requirementsProcessed += requirementRows.length;
+      skillsProcessed += stateBatch.length;
+      entryLevel += extracted.entryLevel;
+      skillRows += skillBatch.length;
 
       await flushBatch(
         db.connection,
@@ -604,6 +583,7 @@ export async function execute(
         stateBatch,
         deps.tmpDir,
       );
+      await deps.afterPhase?.('batch', offset / BATCH_SIZE);
       log.info('processed requirements batch', {
         batch: batch.length,
         requirements: requirementRows.length,
@@ -612,6 +592,7 @@ export async function execute(
     }
 
     const pruned = await pruneDeleted(db.connection);
+    await deps.afterPhase?.('prune');
     const durationMs = Date.now() - startedAt.getTime();
     await db.connection.run(
       `INSERT INTO stage_runs (

@@ -161,6 +161,93 @@ function metric(report: StageReport, label: string): string | undefined {
   return report.metrics?.find(([name]) => name === label)?.[1];
 }
 
+test('restarts after committed API and crawl boundaries without refetching the API', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env.dbPath);
+    const api = fakeApi();
+    const pages = fakePages();
+    const options = { date: '2026-12-15', dryRun: false };
+    const base = deps(env, api, pages);
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'api_batch') throw new Error('after API commit');
+      },
+    }), /after API commit/);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 0);
+
+    const db = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await db.connection.runAndReadAll(
+        "SELECT count(*) FROM fulltext_targets WHERE kind = 'platsbanken'",
+      )).getRows()[0][0]), 2);
+      assert.equal(Number((await db.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'fulltext' AND status = 'failed'",
+      )).getRows()[0][0]), 1);
+    } finally {
+      db.close();
+    }
+
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'crawl_batch') throw new Error('after crawl commit');
+      },
+    }), /after crawl commit/);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+    const resumed = await execute(options, base);
+    assert.equal(resumed.records, 0);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('restarts after persisting unsupported resolutions', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env.dbPath);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(`
+        INSERT INTO ingest_ads
+          (id, url, canonical_hash, resolution_hash, first_seen_snapshot, last_seen_snapshot)
+        VALUES ('no-link', 'javascript:void(0)', 'h4', 'r4',
+                DATE '2026-12-14', DATE '2026-12-14')
+      `);
+    } finally {
+      db.close();
+    }
+    const api = fakeApi();
+    const pages = fakePages();
+    const options = { date: '2026-12-15', dryRun: false };
+    const base = deps(env, api, pages);
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'unsupported') throw new Error('after unsupported commit');
+      },
+    }), /after unsupported commit/);
+    const check = await openDb({ path: env.dbPath });
+    try {
+      assert.deepEqual((await check.connection.runAndReadAll(
+        "SELECT status FROM ad_documents WHERE ad_id = 'no-link'",
+      )).getRows(), [['unsupported']]);
+    } finally {
+      check.close();
+    }
+    assert.equal((await execute(options, base)).records, 3);
+    assert.equal(api.calls(), 1);
+    assert.equal(pages.calls(), 1);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
 test('fetches documents and dedupes a mirrored ad', async () => {
   const env = await makeEnv();
   try {

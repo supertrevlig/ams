@@ -4,7 +4,6 @@ import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
 import { log, type Stage, type StageOptions, type StageReport } from '../../log.ts';
 import {
-  adUrl,
   createApiClient,
   DEFAULT_API_BASE,
   mapWithConcurrency,
@@ -13,12 +12,8 @@ import {
 import { flushBatch, toTimestamp, type BatchRow } from './batch.ts';
 import { createCrawler as buildCrawler, type FetchPageResult } from './crawl.ts';
 import { createRobotsStore } from './robots.ts';
-import {
-  externalCandidates,
-  resolveAd,
-  toSourceLinks,
-  urlDocKey,
-} from './resolve.ts';
+import { urlDocKey } from './resolve.ts';
+import { selectTargets, type CandidateRow, type SelectedAd, type CrawlAd, type DocumentGroup } from './selection-phase.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
@@ -36,42 +31,8 @@ export interface FulltextDeps {
   apiBaseUrl: string;
   fetchAd: (platsbankenId: string) => Promise<FetchAdResult>;
   createCrawler: (connection: DuckDBConnection) => (url: string) => Promise<FetchPageResult>;
-}
-
-interface CandidateRow {
-  id: string;
-  url: string;
-  sourceLinks: unknown;
-  canonicalHash: string;
-  resolutionHash: string;
-  headline: string | null;
-  employerName: string | null;
-  targetHash: string | null;
-}
-
-interface SelectedAd {
-  adId: string;
-  canonicalHash: string;
-  resolutionHash: string;
-  targetHash: string | null;
-  origin: 'url' | 'source_link';
-  headline: string | null;
-  employerName: string | null;
-  crawlCandidates: string[];
-}
-
-interface CrawlAd {
-  adId: string;
-  canonicalHash: string;
-  resolutionHash: string;
-  candidates: string[];
-}
-
-interface DocumentGroup {
-  docKey: string;
-  platsbankenId: string;
-  targetUrl: string;
-  ads: SelectedAd[];
+  // Called after each durable phase/batch for failure and restart testing.
+  afterPhase?: (phase: 'unsupported' | 'api_batch' | 'crawl_batch', batch?: number) => Promise<void>;
 }
 
 interface DocMeta {
@@ -204,66 +165,8 @@ export async function execute(
       targetHash: timestamp(row[7]),
     }));
 
-    const groups: DocumentGroup[] = [];
-    const byKey = new Map<string, DocumentGroup>();
-    const crawlQueue: CrawlAd[] = [];
-    const unsupportedRows: BatchRow[] = [];
-    let external = 0;
-    let unsupported = 0;
-
-    for (const row of candidates) {
-      const ad = {
-        id: row.id,
-        url: row.url,
-        sourceLinks: toSourceLinks(row.sourceLinks),
-      };
-      const resolution = resolveAd(ad);
-      if (resolution.kind === 'unsupported') {
-        unsupported += 1;
-        unsupportedRows.push({
-          row_type: 'unsupported',
-          ad_id: row.id,
-          source_resolution_hash: row.resolutionHash,
-          reason: resolution.reason,
-          resolved_at: toTimestamp(new Date()),
-        });
-        continue;
-      }
-      if (resolution.kind === 'external') {
-        external += 1;
-        crawlQueue.push({
-          adId: row.id,
-          canonicalHash: row.canonicalHash,
-          resolutionHash: row.resolutionHash,
-          candidates: resolution.candidates,
-        });
-        continue;
-      }
-      let group = byKey.get(resolution.docKey);
-      if (group === undefined) {
-        if (options.limit !== undefined && groups.length >= options.limit) {
-          continue;
-        }
-        group = {
-          docKey: resolution.docKey,
-          platsbankenId: resolution.platsbankenId,
-          targetUrl: adUrl(deps.apiBaseUrl, resolution.platsbankenId),
-          ads: [],
-        };
-        byKey.set(resolution.docKey, group);
-        groups.push(group);
-      }
-      group.ads.push({
-        adId: row.id,
-        canonicalHash: row.canonicalHash,
-        resolutionHash: row.resolutionHash,
-        targetHash: row.targetHash,
-        origin: resolution.origin,
-        headline: row.headline,
-        employerName: row.employerName,
-        crawlCandidates: externalCandidates(ad),
-      });
-    }
+    const { groups, crawlQueue, unsupportedRows, external, unsupported } =
+      selectTargets(candidates, deps.apiBaseUrl, options.limit);
 
     const existing = new Map<string, DocMeta>();
     const stored = await db.connection.runAndReadAll(
@@ -326,6 +229,7 @@ export async function execute(
     }
 
     await flushBatch(db.connection, unsupportedRows, deps.tmpDir);
+    await deps.afterPhase?.('unsupported');
     const fetchPage = deps.createCrawler(db.connection);
     let inserted = 0;
     let updated = 0;
@@ -445,6 +349,7 @@ export async function execute(
 
       crawlQueue.push(...fallbacks);
       await flushBatch(db.connection, batch, deps.tmpDir);
+      await deps.afterPhase?.('api_batch', offset / BATCH_DOCUMENTS);
       log.info('flushed documents', {
         documents: Math.min(BATCH_DOCUMENTS, groups.length - offset),
       });
@@ -560,6 +465,7 @@ export async function execute(
       }
 
       await flushBatch(db.connection, batch, deps.tmpDir);
+      await deps.afterPhase?.('crawl_batch', offset / BATCH_DOCUMENTS);
       log.info('flushed pages', {
         documents: Math.min(BATCH_DOCUMENTS, crawlAds.length - offset),
       });

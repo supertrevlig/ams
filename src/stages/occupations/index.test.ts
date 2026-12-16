@@ -217,6 +217,103 @@ function metric(report: StageReport, label: string): string | undefined {
   return report.metrics?.find(([name]) => name === label)?.[1];
 }
 
+test('restarts after assignments and ad vectors commit without re-embedding ads', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-15', dryRun: false };
+    const embedder = fakeEmbedder();
+    const base = deps(env, async () => snapshot(), embedder);
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'assignments') throw new Error('after assignments commit');
+      },
+    }), /after assignments commit/);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await db.connection.runAndReadAll(
+        'SELECT count(*) FROM ad_occupations WHERE method IS NOT NULL',
+      )).getRows()[0][0]), 6);
+      assert.equal(Number((await db.connection.runAndReadAll(
+        'SELECT count(*) FROM ad_embeddings',
+      )).getRows()[0][0]), 0);
+    } finally {
+      db.close();
+    }
+
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'ad_vectors') throw new Error('after ad vectors commit');
+      },
+    }), /after ad vectors commit/);
+    const calls = embedder.calls();
+    assert.equal(calls, 9);
+    const retry = await execute(options, base);
+    assert.equal(retry.records, 0);
+    assert.equal(metric(retry, 'embedded'), '0');
+    assert.equal(embedder.calls(), calls);
+    const check = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await check.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'occupations' AND status = 'failed'",
+      )).getRows()[0][0]), 2);
+      assert.equal(Number((await check.connection.runAndReadAll(
+        'SELECT count(*) FROM ad_embeddings',
+      )).getRows()[0][0]), 6);
+    } finally {
+      check.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('restarts across taxonomy, validation and prune boundaries', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-15', dryRun: false };
+    const embedder = alignedEmbedder();
+    const base = deps(env, async () => snapshot(), embedder, true);
+    await assert.rejects(execute({ ...options, refreshTaxonomy: true }, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'taxonomy') throw new Error('after taxonomy commit');
+      },
+    }), /after taxonomy commit/);
+    assert.equal(embedder.calls(), 0);
+
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'validation') throw new Error('after validation commit');
+      },
+    }), /after validation commit/);
+    assert.equal(embedder.calls(), 9);
+    await assert.rejects(execute(options, {
+      ...base,
+      afterPhase: async (phase) => {
+        if (phase === 'prune') throw new Error('after prune commit');
+      },
+    }), /after prune commit/);
+    const report = await execute(options, base);
+    assert.equal(report.records, 0);
+    assert.equal(embedder.calls(), 9);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      assert.equal(Number((await db.connection.runAndReadAll(
+        "SELECT count(*) FROM stage_runs WHERE stage = 'occupations' AND status = 'failed'",
+      )).getRows()[0][0]), 3);
+    } finally {
+      db.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
 test('assigns source, remapped, label and unresolved ads', async () => {
   const env = await makeEnv();
   try {

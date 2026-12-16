@@ -5,7 +5,6 @@ import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
 import { log, type Stage, type StageOptions, type StageReport } from '../../log.ts';
 import {
-  assignAd,
   buildTaxonomyIndex,
   type AssignmentMethod,
   type AssignmentResult,
@@ -14,12 +13,13 @@ import {
   type TaxonomyIndex,
   type TermRow,
 } from './assign.ts';
+import { assignCandidates, type AssignmentCandidate } from './assignment-phase.ts';
 import {
   adEmbeddingText,
   conceptEmbeddingText,
   textHash,
-  AD_TEXT_CHARS,
 } from './embed.ts';
+import { candidateSql, countPendingAdEmbeddings, readEmbeddingCandidates } from './selection-phase.ts';
 import {
   createEmbedder,
   EMBEDDING_DIMENSIONS,
@@ -59,25 +59,8 @@ export interface OccupationsDeps {
   embedTexts: (texts: readonly string[]) => Promise<number[][]>;
   model: string;
   validate?: boolean;
-}
-
-interface CandidateRow {
-  id: string;
-  revision: string;
-  headline: string | null;
-  briefDescription: string | null;
-  sourceConceptId: string | null;
-  sourceName: string | null;
-  hasAssignment: boolean;
-}
-
-interface EmbeddingCandidateRow {
-  id: string;
-  cursorKey: string;
-  headline: string | null;
-  briefDescription: string | null;
-  documentText: string | null;
-  revision: string;
+  // Called only after a durable phase. Useful for testing crash/restart behavior.
+  afterPhase?: (phase: 'taxonomy' | 'assignment_batch' | 'assignments' | 'concept_vectors' | 'ad_vector_batch' | 'ad_vectors' | 'validation' | 'prune', batch?: number) => Promise<void>;
 }
 
 interface AdVectorRow {
@@ -246,105 +229,6 @@ async function loadIndex(connection: DuckDBConnection): Promise<{
   return { index: buildTaxonomyIndex(concepts, terms, relations), concepts, terms };
 }
 
-// Narrow revisions. Stage 3 no longer rewrites assignments or vectors when
-// dates, source JSON key order or link order changes. Assignments follow text,
-// document content and the source concept; embeddings follow the exact text
-// fed to BGE-M3.
-const ASSIGNMENT_REVISION = `md5(
-  coalesce(a.text_hash, '') || chr(31) ||
-  coalesce(d.content_hash, '') || chr(31) ||
-  coalesce(json_extract_string(a.occupation, '$.occupationalCategory.codeValue'), '') || chr(31) ||
-  coalesce(json_extract_string(a.occupation, '$.name'), '')
-)`;
-
-const EMBEDDING_REVISION = `md5(
-  coalesce(a.headline, '') || chr(31) ||
-  CASE
-    WHEN d.text IS NOT NULL THEN coalesce(d.content_hash, '')
-    ELSE md5(coalesce(a.brief_description, ''))
-  END
-)`;
-
-function candidateSql(limit: number | undefined): string {
-  const limitClause = limit === undefined ? '' : `LIMIT ${Math.max(1, Math.floor(limit))}`;
-  return `
-    SELECT
-      a.id,
-      ${ASSIGNMENT_REVISION} AS revision,
-      a.headline,
-      a.brief_description,
-      json_extract_string(a.occupation, '$.occupationalCategory.codeValue') AS source_id,
-      json_extract_string(a.occupation, '$.name') AS source_name,
-      (g.ad_id IS NOT NULL) AS has_assignment
-    FROM ads a
-    LEFT JOIN ad_documents d ON d.ad_id = a.id
-    LEFT JOIN occupations_assignments g ON g.ad_id = a.id
-    WHERE $refresh_all::BOOLEAN
-       OR g.ad_id IS NULL
-       OR g.source_hash IS DISTINCT FROM ${ASSIGNMENT_REVISION}
-    ORDER BY a.valid_through ASC NULLS LAST, md5(a.id)
-    ${limitClause}
-  `;
-}
-
-const EMBEDDING_WHERE = `($refresh_embeddings::BOOLEAN
-  OR e.ad_id IS NULL
-  OR e.model <> $model
-  OR e.source_hash IS DISTINCT FROM ${EMBEDDING_REVISION})`;
-
-function embeddingCandidateSql(batch: number): string {
-  return `
-    SELECT a.id, md5(a.id) AS cursor_key, a.headline, a.brief_description,
-           left(d.text, ${AD_TEXT_CHARS}) AS document_text,
-           ${EMBEDDING_REVISION} AS revision
-    FROM ads a
-    LEFT JOIN ad_documents d ON d.ad_id = a.id
-    LEFT JOIN occupations_embeddings e ON e.ad_id = a.id
-    WHERE ${EMBEDDING_WHERE}
-      AND md5(a.id) > $cursor
-    ORDER BY md5(a.id)
-    LIMIT ${Math.max(1, Math.floor(batch))}
-  `;
-}
-
-async function readEmbeddingCandidates(
-  connection: DuckDBConnection,
-  batch: number,
-  cursor: string,
-  refresh: boolean,
-  model: string,
-): Promise<EmbeddingCandidateRow[]> {
-  const reader = await connection.runAndReadAll(embeddingCandidateSql(batch), {
-    refresh_embeddings: refresh,
-    model,
-    cursor,
-  });
-  return reader.getRows().map((row) => ({
-    id: String(row[0]),
-    cursorKey: String(row[1]),
-    headline: nullable(row[2]),
-    briefDescription: nullable(row[3]),
-    documentText: nullable(row[4]),
-    revision: String(row[5] ?? ''),
-  }));
-}
-
-async function countPendingAdEmbeddings(
-  connection: DuckDBConnection,
-  refresh: boolean,
-  model: string,
-): Promise<number> {
-  const reader = await connection.runAndReadAll(
-    `SELECT count(*)
-     FROM ads a
-     LEFT JOIN ad_documents d ON d.ad_id = a.id
-     LEFT JOIN occupations_embeddings e ON e.ad_id = a.id
-     WHERE ${EMBEDDING_WHERE}`,
-    { refresh_embeddings: refresh, model },
-  );
-  return Number(reader.getRows()[0][0]);
-}
-
 async function loadTexts(
   connection: DuckDBConnection,
   ids: readonly string[],
@@ -396,6 +280,7 @@ async function flushAssignments(
   results: readonly AssignmentResult[],
   hashes: ReadonlyMap<string, string>,
   tmpDir: string,
+  afterBatch?: (batch: number) => Promise<void>,
 ): Promise<void> {
   for (let offset = 0; offset < results.length; offset += BATCH_SIZE) {
     const chunk = results.slice(offset, offset + BATCH_SIZE);
@@ -443,6 +328,7 @@ async function flushAssignments(
     } finally {
       await rm(file, { force: true });
     }
+    await afterBatch?.(offset / BATCH_SIZE);
   }
 }
 
@@ -698,6 +584,7 @@ async function embedAds(
       })),
       deps.tmpDir,
     );
+    await deps.afterPhase?.('ad_vector_batch', Math.floor(embedded / BATCH_SIZE));
 
     embedded += rows.length;
     cursor = rows[rows.length - 1].cursorKey;
@@ -944,6 +831,7 @@ export async function execute(
   const db = await openDb({ path: deps.dbPath });
   try {
     const taxonomy = await ensureTaxonomy(db.connection, options, deps);
+    if (taxonomy.refreshed) await deps.afterPhase?.('taxonomy');
     const { index, concepts, terms } = await loadIndex(db.connection);
 
     const refreshAll =
@@ -951,7 +839,7 @@ export async function execute(
     const reader = await db.connection.runAndReadAll(candidateSql(options.limit), {
       refresh_all: refreshAll,
     });
-    const candidates: CandidateRow[] = reader.getRows().map((row) => ({
+    const candidates: AssignmentCandidate[] = reader.getRows().map((row) => ({
       id: String(row[0]),
       revision: String(row[1] ?? ''),
       headline: nullable(row[2]),
@@ -961,51 +849,8 @@ export async function execute(
       hasAssignment: row[6] === true,
     }));
 
-    const results: AssignmentResult[] = [];
-    const textNeeded: CandidateRow[] = [];
-    for (const candidate of candidates) {
-      const result = assignAd(index, {
-        adId: candidate.id,
-        headline: candidate.headline,
-        briefDescription: candidate.briefDescription,
-        sourceConceptId: candidate.sourceConceptId,
-        sourceName: candidate.sourceName,
-        text: null,
-        sourceHash: candidate.revision,
-      });
-      results.push(result);
-      if (result.method === 'unresolved') {
-        textNeeded.push(candidate);
-      }
-    }
-
-    if (textNeeded.length > 0) {
-      const texts = await loadTexts(
-        db.connection,
-        textNeeded.map((candidate) => candidate.id),
-        deps.tmpDir,
-      );
-      const resultIndex = new Map(results.map((result, position) => [result.adId, position]));
-      for (const candidate of textNeeded) {
-        const text = texts.get(candidate.id) ?? null;
-        if (text === null) {
-          continue;
-        }
-        const result = assignAd(index, {
-          adId: candidate.id,
-          headline: candidate.headline,
-          briefDescription: candidate.briefDescription,
-          sourceConceptId: candidate.sourceConceptId,
-          sourceName: candidate.sourceName,
-          text,
-          sourceHash: candidate.revision,
-        });
-        const target = resultIndex.get(candidate.id);
-        if (target !== undefined) {
-          results[target] = result;
-        }
-      }
-    }
+    const results = await assignCandidates(candidates, index, (ids) =>
+      loadTexts(db.connection, ids, deps.tmpDir));
 
     const counts = {
       source: results.filter((result) => result.method === 'source').length,
@@ -1080,7 +925,9 @@ export async function execute(
     let inserted = 0;
     let updated = 0;
     const hashes = new Map(candidates.map((candidate) => [candidate.id, candidate.revision]));
-    await flushAssignments(db.connection, results, hashes, deps.tmpDir);
+    await flushAssignments(db.connection, results, hashes, deps.tmpDir,
+      async (batch) => { await deps.afterPhase?.('assignment_batch', batch); });
+    await deps.afterPhase?.('assignments');
     inserted = candidates.filter((candidate) => !candidate.hasAssignment).length;
     updated = candidates.length - inserted;
 
@@ -1093,7 +940,9 @@ export async function execute(
       deps.tmpDir,
       options.refreshEmbeddings === true,
     );
+    await deps.afterPhase?.('concept_vectors');
     const embedded = await embedAds(db.connection, options, deps);
+    await deps.afterPhase?.('ad_vectors');
     const validation =
       deps.validate === false
         ? {
@@ -1106,8 +955,10 @@ export async function execute(
             conflicts: 0,
           }
         : await validateAssignments(db.connection, index, deps.tmpDir);
+    await deps.afterPhase?.('validation');
 
     await pruneDeletedAds(db.connection);
+    await deps.afterPhase?.('prune');
 
     const vectorReader = await db.connection.runAndReadAll(
       'SELECT count(*) FROM occupations_embeddings',
