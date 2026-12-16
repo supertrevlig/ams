@@ -7,6 +7,7 @@ import { headSnapshot, type SnapshotHead } from '../stages/ingest/fetch.ts';
 import { run as runIngest } from '../stages/ingest/index.ts';
 import { run as runFulltext } from '../stages/fulltext/index.ts';
 import { run as runOccupations } from '../stages/occupations/index.ts';
+import { run as runRequirements } from '../stages/requirements/index.ts';
 import {
   collectStatus,
   renderText,
@@ -23,10 +24,11 @@ export interface UpdateDeps {
   headSnapshot: (date: string) => Promise<SnapshotHead>;
   runIngest: (options: StageOptions) => Promise<StageReport>;
   runFulltext: (options: StageOptions) => Promise<StageReport>;
+  runRequirements: (options: StageOptions) => Promise<StageReport>;
   runOccupations: (options: StageOptions) => Promise<StageReport>;
 }
 
-type StageName = 'ingest' | 'fulltext' | 'occupations';
+type StageName = 'ingest' | 'fulltext' | 'requirements' | 'occupations';
 type Phase = 'repair' | 'advance';
 
 interface StageOutcome {
@@ -86,6 +88,7 @@ const defaultDeps: UpdateDeps = {
   headSnapshot,
   runIngest,
   runFulltext,
+  runRequirements,
   runOccupations,
 };
 
@@ -111,6 +114,8 @@ export function isEnrichmentStale(status: StatusReport): boolean {
   return (
     status.fulltext.finishedAt === null ||
     status.fulltext.finishedAt < ingestAt ||
+    status.requirements.finishedAt === null ||
+    status.requirements.finishedAt < ingestAt ||
     status.occupations.finishedAt === null ||
     status.occupations.finishedAt < ingestAt
   );
@@ -165,7 +170,9 @@ async function runStage(
         ? await deps.runIngest(options)
         : stage === 'fulltext'
           ? await deps.runFulltext(options)
-          : await deps.runOccupations(options);
+          : stage === 'requirements'
+            ? await deps.runRequirements(options)
+            : await deps.runOccupations(options);
     stages.push({
       stage,
       phase,
@@ -414,7 +421,8 @@ export function updateUsage(): string {
   return `Usage: node src/cli.ts update [options]
 
 Advance the database by one snapshot: check the next date, run ingest,
-full text and occupations, then report whether another snapshot is waiting.
+full text, requirements and occupations, then report whether another
+snapshot is waiting.
 
 Options:
   --date YYYY-MM-DD  bootstrap an empty database at this snapshot (one time)
@@ -477,6 +485,7 @@ export async function runUpdate(
 
       await runStage(deps, stages, 'ingest', 'advance', args.date);
       await runStage(deps, stages, 'fulltext', 'advance', args.date);
+      await runStage(deps, stages, 'requirements', 'advance', args.date);
       await runStage(deps, stages, 'occupations', 'advance', args.date);
 
       const finalStatus = await readStatus(deps.dbPath);
@@ -526,6 +535,7 @@ export async function runUpdate(
   try {
     if (stale) {
       await runStage(deps, stages, 'fulltext', 'repair', last);
+      await runStage(deps, stages, 'requirements', 'repair', last);
       await runStage(deps, stages, 'occupations', 'repair', last);
     }
 
@@ -551,6 +561,7 @@ export async function runUpdate(
 
     await runStage(deps, stages, 'ingest', 'advance', to);
     await runStage(deps, stages, 'fulltext', 'advance', to);
+    await runStage(deps, stages, 'requirements', 'advance', to);
     await runStage(deps, stages, 'occupations', 'advance', to);
 
     const finalStatus = await readStatus(deps.dbPath);

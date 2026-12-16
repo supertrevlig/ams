@@ -13,7 +13,7 @@ interface Env {
   dbPath: string;
 }
 
-type StageName = 'ingest' | 'fulltext' | 'occupations';
+type StageName = 'ingest' | 'fulltext' | 'requirements' | 'occupations';
 
 interface FakeCall {
   stage: StageName;
@@ -32,6 +32,7 @@ async function seed(
     snapshot: string;
     ingestFinished: string;
     fulltextFinished: string | null;
+    requirementsFinished: string | null;
     occupationsFinished: string | null;
   },
 ): Promise<void> {
@@ -52,6 +53,7 @@ async function seed(
     );
     for (const [stage, finished] of [
       ['fulltext', options.fulltextFinished],
+      ['requirements', options.requirementsFinished],
       ['occupations', options.occupationsFinished],
     ] as const) {
       if (finished === null) {
@@ -135,6 +137,7 @@ function fakeDeps(
       }),
       runIngest: stage('ingest'),
       runFulltext: stage('fulltext'),
+      runRequirements: stage('requirements'),
       runOccupations: stage('occupations'),
     },
   };
@@ -215,6 +218,7 @@ void test('reports no new snapshot without running a stage', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, [], {});
@@ -233,6 +237,7 @@ void test('ingests, enriches and reports the next check', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, [], { '2026-12-16': 200, '2026-12-17': 200 });
@@ -242,6 +247,7 @@ void test('ingests, enriches and reports the next check', async () => {
       [
         'ingest:2026-12-16',
         'fulltext:2026-12-16',
+        'requirements:2026-12-16',
         'occupations:2026-12-16',
       ],
     );
@@ -258,6 +264,7 @@ void test('says up to date when the following date is missing', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, [], { '2026-12-16': 200 });
@@ -275,13 +282,18 @@ void test('repairs stale enrichment before checking the next snapshot', async ()
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T00:20:00Z',
+      requirementsFinished: '2026-12-16T00:22:00Z',
       occupationsFinished: '2026-12-16T00:25:00Z',
     });
     const result = await run(env, [], {});
     assert.equal(result.code, 0);
     assert.deepEqual(
       result.calls.map((call) => `${call.stage}:${call.date}`),
-      ['fulltext:2026-12-15', 'occupations:2026-12-15'],
+      [
+        'fulltext:2026-12-15',
+        'requirements:2026-12-15',
+        'occupations:2026-12-15',
+      ],
     );
     assert.match(result.out, /2026-12-16 is not available yet/);
   } finally {
@@ -296,6 +308,7 @@ void test('stops at a failed stage', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, [], { '2026-12-16': 200 }, 'fulltext');
@@ -321,6 +334,7 @@ void test('bootstraps a fresh database with --date', async () => {
       [
         'ingest:2026-12-15',
         'fulltext:2026-12-15',
+        'requirements:2026-12-15',
         'occupations:2026-12-15',
       ],
     );
@@ -337,6 +351,7 @@ void test('rejects --date when a snapshot already exists', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, ['--date', '2026-12-16'], {});
@@ -355,6 +370,7 @@ void test('dry run reports without running stages', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, ['--dry-run'], {});
@@ -374,6 +390,7 @@ void test('emits machine-readable JSON', async () => {
       snapshot: '2026-12-15',
       ingestFinished: '2026-12-16T00:32:00Z',
       fulltextFinished: '2026-12-16T01:00:00Z',
+      requirementsFinished: '2026-12-16T01:30:00Z',
       occupationsFinished: '2026-12-16T02:00:00Z',
     });
     const result = await run(env, ['--json'], { '2026-12-16': 200 });
@@ -387,7 +404,7 @@ void test('emits machine-readable JSON', async () => {
     const stages = payload.stages as Array<Record<string, unknown>>;
     assert.deepEqual(
       stages.map((stage) => stage.stage),
-      ['ingest', 'fulltext', 'occupations'],
+      ['ingest', 'fulltext', 'requirements', 'occupations'],
     );
     const status = payload.status as Record<string, unknown>;
     const ingest = status.ingest as Record<string, unknown>;

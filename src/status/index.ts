@@ -7,7 +7,7 @@ import { log } from '../log.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
-const LABEL_WIDTH = 12;
+const LABEL_WIDTH = 13;
 const numbers = new Intl.NumberFormat('en-US');
 
 interface IngestRow {
@@ -58,6 +58,12 @@ export interface StatusReport {
     missing: number;
   };
   fulltext: {
+    finishedAt: string | null;
+  };
+  requirements: {
+    extracted: number;
+    entryLevel: number;
+    skillAds: number;
     finishedAt: string | null;
   };
   occupations: {
@@ -180,7 +186,7 @@ async function latestFailedAttempt(connection: DuckDBConnection): Promise<Failed
 
 async function lastSuccess(
   connection: DuckDBConnection,
-  stage: 'fulltext' | 'occupations',
+  stage: 'fulltext' | 'requirements' | 'occupations',
 ): Promise<string | null> {
   const reader = await connection.runAndReadAll(
     `SELECT strftime(max(finished_at), '%Y-%m-%dT%H:%M:%SZ')
@@ -224,20 +230,42 @@ export async function collectStatus(
     'SELECT count(*) FROM ad_embeddings',
   )).getRows()[0];
 
+  const requirements = (await connection.runAndReadAll(`
+    SELECT
+      (SELECT count(*) FROM ad_requirements),
+      (SELECT count(*) FROM ad_requirements WHERE entry_level),
+      (SELECT count(DISTINCT ad_id) FROM ad_skills)
+  `)).getRows()[0];
+
   const fulltextAt = await lastSuccess(connection, 'fulltext');
+  const requirementsAt = await lastSuccess(connection, 'requirements');
   const occupationsAt = await lastSuccess(connection, 'occupations');
   const fulltextMs = fulltextAt === null ? null : Date.parse(fulltextAt);
+  const requirementsMs =
+    requirementsAt === null ? null : Date.parse(requirementsAt);
   const occupationsMs = occupationsAt === null ? null : Date.parse(occupationsAt);
+  const enrichmentMs = [fulltextMs, requirementsMs, occupationsMs];
   const update =
     ingest !== null &&
     fulltextMs !== null &&
+    requirementsMs !== null &&
     occupationsMs !== null &&
     fulltextMs > ingest.finishedMs &&
+    requirementsMs > ingest.finishedMs &&
     occupationsMs > ingest.finishedMs
       ? {
-          durationMs: Math.max(fulltextMs, occupationsMs) - ingest.startedMs,
+          durationMs:
+            Math.max(fulltextMs, requirementsMs, occupationsMs) -
+            ingest.startedMs,
           startedAt: ingest.startedAt,
-          finishedAt: fulltextMs >= occupationsMs ? fulltextAt! : occupationsAt!,
+          finishedAt:
+            enrichmentMs.every((value) => value !== null) &&
+            Math.max(fulltextMs, requirementsMs, occupationsMs) ===
+              occupationsMs
+              ? occupationsAt!
+              : Math.max(fulltextMs, requirementsMs) === requirementsMs
+                ? requirementsAt!
+                : fulltextAt!,
         }
       : null;
 
@@ -268,6 +296,12 @@ export async function collectStatus(
     },
     fulltext: {
       finishedAt: fulltextAt,
+    },
+    requirements: {
+      extracted: count(requirements?.[0]),
+      entryLevel: count(requirements?.[1]),
+      skillAds: count(requirements?.[2]),
+      finishedAt: requirementsAt,
     },
     occupations: {
       assigned: count(occupations?.[1]),
@@ -329,6 +363,17 @@ export function renderText(report: StatusReport): string {
   lines.push(`${' '.repeat(LABEL_WIDTH)}last success ${timestamp(report.fulltext.finishedAt)}`);
 
   const total = report.ads.total;
+  const requirementsPercent =
+    total === 0 ? 0 : (report.requirements.extracted / total) * 100;
+  lines.push(
+    label(
+      'requirements',
+      `${numbers.format(report.requirements.extracted)} extracted (${requirementsPercent.toFixed(1)}%) · ${numbers.format(report.requirements.entryLevel)} entry level · ${numbers.format(report.requirements.skillAds)} with skills`,
+    ),
+  );
+  lines.push(
+    `${' '.repeat(LABEL_WIDTH)}last success ${timestamp(report.requirements.finishedAt)}`,
+  );
   const percent = total === 0 ? 0 : (report.occupations.assigned / total) * 100;
   lines.push(
     label(
@@ -400,6 +445,12 @@ export function statusPayload(report: StatusReport): Record<string, unknown> {
     documents: report.documents,
     fulltext: {
       finished_at: report.fulltext.finishedAt,
+    },
+    requirements: {
+      extracted: report.requirements.extracted,
+      entry_level: report.requirements.entryLevel,
+      skill_ads: report.requirements.skillAds,
+      finished_at: report.requirements.finishedAt,
     },
     occupations: {
       assigned: report.occupations.assigned,

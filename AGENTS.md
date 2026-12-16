@@ -15,7 +15,8 @@ changing a table or view.
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
-  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"`,
+  `--refresh-taxonomy` and `--refresh-embeddings`; `requirements` takes
+  `--limit N`, `--refresh` and `--refresh-skills`. `search "<query>"`,
   `show <ad-id>` and `status` are read-only commands; `update` advances one
   snapshot through the stages. They have their own flags, not stages. Dates are
   Europe/Stockholm.
@@ -33,8 +34,9 @@ changing a table or view.
   Adding a stage is one folder plus one line in `cli.ts`.
 - Stages communicate only through published views (`ads`, `ad_events`,
   `ad_documents`, `ad_occupations`, `occupation_concepts`, `occupation_terms`,
-  `ad_embeddings`). Downstream stages never read `ingest_*`, `fulltext_*` or
-  `occupations_*` tables.
+  `ad_embeddings`, `ad_requirements`, `ad_skills`, `skill_concepts`,
+  `skill_terms`). Downstream stages never read `ingest_*`, `fulltext_*`,
+  `occupations_*` or `requirements_*` tables.
 - Each stage owns a table-name prefix and never writes outside it.
 - No imports between stage folders. Shared code only through `db.ts`, `log.ts`,
   `embedding.ts` and `url.ts`; a helper used by one stage stays in that stage.
@@ -180,6 +182,38 @@ changing a table or view.
 - The 300-ad gold set in `evaluation/` is LLM-annotated, not human. Treat it as
   an error analysis, not ground truth; metrics are in README.
 
+## Requirements and skills semantics
+
+- `requirements` resolves one requirements row and zero or more skill rows per
+  ad. `requirements_*` are stage-owned; downstream reads `ad_requirements`,
+  `ad_skills`, `skill_concepts` and `skill_terms`.
+- Requirements are rule-based: experience, education, credentials, license,
+  languages, certification, entry level and evidence. No runtime LLM.
+- Entry level requires an explicit no-experience or no-education phrase, no
+  required education/license/certification, and no blocking required item. A
+  required language does not cancel entry level. `junior` or `vi utbildar dig`
+  alone is only a flag.
+- Credentials (`*examen`, `*utbildning`, `Lärarlegitimation`) are hard
+  requirements. They are excluded from `ad_skills` and kept as `credential`
+  items in `ad_requirements.required_items`.
+- Skills use the JobTech Taxonomy `skill` type, never open-ended extraction.
+  The catalog is cached in DuckDB and refreshed after 30 days or with
+  `--refresh-skills`. Blocked concepts: employment terms/benefits, generic
+  words, broad care/work contexts and ambiguous acronyms. Broad work
+  descriptions stay searchable but are forced to `mentioned`.
+- Ambiguous terms need context. A small alias map covers `Go`/`Golang`, `JS`,
+  `TS`, `Javascript`, `Csharp`, `Javautveckling` and `Pythonprogrammering`;
+  this is controlled, not open-ended. Longest match wins; `javascript:void(0)`
+  and URLs are stripped before matching.
+- The per-ad `requirements_skill_state` row distinguishes "extracted, zero
+  skills" from "not extracted". Requirements and skills are invalidated
+  independently by `source_hash` (text revision), `extractor_version` and, for
+  skills, the catalog hash. Versions are `requirements-5` and `skills-4`.
+- Batches write NDJSON through `read_json`, delete and insert per batch, and
+  prune rows for ads no longer in `ads`. Every run writes a `stage_runs` row.
+- The 300-ad requirements and 250-ad skills gold sets in `evaluation/` are
+  LLM-annotated error analyses, not ground truth; metrics are in README.
+
 ## Search semantics
 
 - `search` is a read-only command (`node src/cli.ts search "<query>"`), not a
@@ -207,6 +241,15 @@ changing a table or view.
 - `--urls` prints one apply-first URL per result with no headers and is
   incompatible with `--json` and `--explain`. The CLI never launches a
   browser; agents open the URLs themselves.
+- `--skill NAME` resolves through `skill_terms` by normalized exact match, with
+  a small alias map. Repeated values are OR; genuine ambiguity lists candidates
+  and exits 2. Any status matches.
+- `--entry-level` requires `entry_level=true` and confidence at least 0.7.
+  `--max-experience N` includes `experience_required=false` and known minimums
+  at or below N. `--include-unknown-requirements` adds ads with
+  `requirements_stated=false` or no requirements row for entry level, and
+  `experience_required IS NULL` for max experience. Missing requirements never
+  pass a requirements filter otherwise.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
 
@@ -215,15 +258,16 @@ changing a table or view.
 - `update` advances exactly one snapshot per run. It is a command, not a stage.
 - The current snapshot is the latest successful `stage='ingest'` run_date. No
   new tracking table.
-- If fulltext or occupations finished before the latest ingest, run them first
-  for that snapshot, then continue. This repairs a partial earlier update.
+- If fulltext, requirements or occupations finished before the latest ingest,
+  run them first for that snapshot, then continue. This repairs a partial
+  earlier update.
 - HEAD the next date before ingest. A 404 is "not available yet": exit 0 and
   write no failed `stage_runs` row.
 - `--date` bootstraps an empty database only. With an existing snapshot it is
   rejected; the command always advances from the recorded snapshot.
-- After a successful ingest, run fulltext and occupations with the snapshot
-  date, then HEAD the following date and report whether another step is
-  waiting.
+- After a successful ingest, run fulltext, requirements and occupations with
+  the snapshot date, then HEAD the following date and report whether another
+  step is waiting.
 - No scheduler and no multi-day catch-up; run the command again.
 
 ## Show semantics
@@ -231,12 +275,16 @@ changing a table or view.
 - `show <ad-id>` is a read-only command (`node src/cli.ts show <ad-id>
   [--json]`), not a stage: no `stage_runs` row, no writes, read-only database.
 - The id is `ads.id`, printed by `search` in text and JSON.
-- It reads only `ads`, `ad_occupations`, `ad_documents` and `ad_events`.
+- It reads `ads`, `ad_occupations`, `ad_documents`, `ad_events`,
+  `ad_requirements` and `ad_skills`.
 - Apply and ad links use the same normalization and selection as search:
   `apply` first, `ad` only when different.
 - Deleted ads are not retained. `ad_events` only supplies the deletion
   snapshot for the message.
-- `--json` emits `{ found, ad, occupation, document }`; dates are ISO strings.
+- `--json` emits `{ found, ad, occupation, document, requirements, skills }`;
+  dates are ISO strings. Requirements carry entry level and confidence,
+  experience, education, license, languages, items, evidence and flags. Skills
+  carry `skill_id`, label, status, confidence, source and parsed evidence.
 
 ## Status semantics
 
@@ -245,12 +293,15 @@ changing a table or view.
 - The snapshot date is the latest `stage_runs` row with `stage = 'ingest'` and
   `status = 'success'`. Never infer it from `ads` or from fulltext/occupations
   `run_date`; those stages use the run date.
-- It reports facts only. It does not compute an expected publication date and
-  must not claim the database is "behind".
+- It reports facts only, including requirements coverage, entry-level count,
+  ads with at least one skill, and the last successful requirements run. It
+  does not compute an expected publication date and must not claim the database
+  is "behind".
 - `last_attempt` is a failed ingest row newer than the latest successful
   ingest, if one exists.
 - The update duration is derived from the latest successful ingest
-  `started_at` to the latest successful `occupations` `finished_at`, only when
-  both enrichment stages finished after the ingest. No new tracking row.
+  `started_at` to the latest successful enrichment `finished_at`, only when
+  fulltext, requirements and occupations all finished after the ingest. No new
+  tracking row.
 - The text delta shows inserted and deleted, not updated: canonical-hash churn
   makes updated meaningless. JSON includes `updated`.

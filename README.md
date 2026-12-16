@@ -4,8 +4,9 @@ Local, multi-stage pipeline over the daily JobAd Links snapshot from
 Arbetsförmedlingen. Stage 1 downloads the daily tarball, loads it into DuckDB,
 and records day-over-day changes. Stage 2 resolves the full text of every ad.
 Stage 3 assigns a canonical occupation from the JobTech Taxonomy and stores ad
-embeddings. The `search` command ranks live ads semantically and filters by
-location. Requirements extraction is later work.
+embeddings. Stage 5 extracts requirement fields and catalog-backed skills. The
+`search` command ranks live ads semantically and filters by location, skill and
+requirements.
 
 Data is CC0. Everything runs locally; there is no scheduler and no retry loop.
 
@@ -35,11 +36,19 @@ node src/cli.ts occupations --dry-run      # report only, no model
 node src/cli.ts occupations --refresh-taxonomy
 node src/cli.ts occupations --refresh-embeddings
 
+node src/cli.ts requirements                # requirements and skills
+node src/cli.ts requirements --limit 500    # bounded batch
+node src/cli.ts requirements --dry-run      # report only, no writes
+node src/cli.ts requirements --refresh      # re-extract requirements
+node src/cli.ts requirements --refresh-skills
+
 node src/cli.ts search "utvecklare i Stockholm"
 node src/cli.ts search "developer jobs in Stockholm" --limit 20
 node src/cli.ts search "Stockholm"              # newest live ads in a municipality
 node src/cli.ts search "utvecklare" --json
 node src/cli.ts search "utvecklare" --explain
+node src/cli.ts search "utvecklare" --skill Java --skill Python
+node src/cli.ts search "lager" --entry-level --max-experience 0
 
 node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
 node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
@@ -65,6 +74,12 @@ Stage 3 is incremental too: assignments are rewritten when an ad's
 `canonical_hash` or the taxonomy changes; embeddings when `canonical_hash` or
 the model changes. Run it after `fulltext`. The first embedding backfill is the
 slow step.
+
+Stage 5 runs after `fulltext` and before `occupations`. Requirements and skills
+are incremental independently: a skill catalog refresh does not rewrite
+requirements. `--limit` caps the candidate set; `--refresh` forces
+requirements, `--refresh-skills` forces skills. Every run writes a
+`stage_runs` row.
 
 A snapshot is published around 17:15 UTC. Before then the run exits 1 with
 "not published yet". A date that already succeeded is skipped before the
@@ -103,6 +118,17 @@ Filters:
   `--include-unknown-location` keeps them. There is no radius search: addresses
   have municipality and region, not coordinates.
 - `--min-score` adds an optional cosine cutoff.
+- `--skill NAME` requires at least one matching `ad_skills` row. Repeat for OR.
+- `--entry-level` requires `entry_level=true` with confidence at least 0.7.
+- `--max-experience N` keeps ads with no experience requirement or a known
+  minimum at or below N.
+- `--include-unknown-requirements` adds ads whose requirements are unknown:
+  `requirements_stated=false` or no requirements row for `--entry-level`, and
+  `experience_required IS NULL` for `--max-experience`.
+
+Skill names are resolved through `skill_terms` by normalized exact match,
+with a small alias map (`Go`/`Golang`, `JS`, `TS`, `Csharp`). A name that still
+matches several active concepts lists the candidates and exits 2.
 
 Ranking is cosine similarity, then `date_posted` descending, then id.
 Similarity is relative, not calibrated; normal output hides scores unless
@@ -126,10 +152,11 @@ http(s); the ad page is shown as `ad` only when it differs. Missing or invalid
 apply urls fall back to the ad page. Scheme-less source values such as
 `www.example.se` get `https://`; relative values resolve against the page.
 
-`--json` emits `{ query, candidates, hint, timings, results }`. Each result has
-`rank`, `score`, `ad_id`, `headline`, `employer_name`, `municipality`,
-`region`, `occupation`, `employment_type`, `date_posted`, `deadline`, `url`
-and `snippet`.
+`--json` emits `{ query, candidates, hint, timings, results }`. The query
+object includes `skills`, `entryLevel`, `maxExperience` and
+`includeUnknownRequirements`. Each result has `rank`, `score`, `ad_id`,
+`headline`, `employer_name`, `municipality`, `region`, `occupation`,
+`employment_type`, `date_posted`, `deadline`, `url` and `snippet`.
 
 Each text result prints the ad id. Use it with `show` for the full record.
 
@@ -140,15 +167,19 @@ loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 ## Show
 
 `show <ad-id>` prints one ad from the published views: source metadata,
-occupation assignment, document status and the extracted full text. The id is
-the `ads.id` printed by `search`.
+occupation assignment, requirements, skills, document status and the extracted
+full text. The id is the `ads.id` printed by `search`.
 
 ```
 node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
 node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
 ```
 
-`--json` emits `{ found, ad, occupation, document }`. Unknown ids exit 1. If
+`--json` emits `{ found, ad, occupation, document, requirements, skills }`.
+Requirements include entry level and confidence, experience, education,
+license, languages, items, evidence and flags. Skills are an array with
+`skill_id`, `label`, `status`, `confidence`, `source` and parsed evidence.
+Unknown ids exit 1. If
 `ad_events` records a deletion, `show` names the snapshot and explains that
 ad content is not retained. The command is read-only and writes no
 `stage_runs` row.
@@ -186,11 +217,12 @@ node src/cli.ts update --dry-run
 node src/cli.ts update --json
 ```
 
-It reads the latest successful ingest date from `stage_runs`, repairs full text
-and occupations if they are older than that ingest, then HEADs the next date.
-A 404 means "not available yet" and is not recorded as a failed stage. If the
-file exists, it runs `ingest`, `fulltext` and `occupations` for that date. It
-then HEADs the following date and reports whether another snapshot is waiting.
+It reads the latest successful ingest date from `stage_runs`, repairs full
+text, requirements and occupations if they are older than that ingest, then
+HEADs the next date. A 404 means "not available yet" and is not recorded as a
+failed stage. If the file exists, it runs `ingest`, `fulltext`, `requirements`
+and `occupations` for that date. It then HEADs the following date and reports
+whether another snapshot is waiting.
 
 On an empty database, pass `--date` once to bootstrap. With an existing
 snapshot, `--date` is rejected. Run the command again to advance another day;
@@ -200,8 +232,9 @@ there is no scheduler.
 
 `status` is read-only and reports the last successful ingest from
 `stage_runs`: snapshot date, UTC finish time and age, update duration,
-inserted/deleted counts, ads total, document status counts, occupation
-coverage, vector count and the last successful fulltext/occupations runs.
+inserted/deleted counts, ads total, document status counts, requirement
+coverage, entry-level count, ads with skills, occupation coverage, vector count
+and the last successful fulltext/requirements/occupations runs.
 
 ```
 snapshot    2026-12-16
@@ -210,17 +243,19 @@ update      11m 29s
 delta       +2,508 inserted · 1,741 deleted
 ads         42,702
 
-fulltext    ok 42,668 · removed 6 · failed 7 · missing 21
-            last success 2026-12-16 09:31 UTC
-occupations 42,549 assigned (99.6%) · 153 unresolved · 42,702 vectors
-            last success 2026-12-16 09:36 UTC
+fulltext     ok 42,668 · removed 6 · failed 7 · missing 21
+             last success 2026-12-16 09:31 UTC
+requirements 42,702 extracted (100.0%) · 2,471 entry level · 32,234 with skills
+             last success 2026-12-16 12:58 UTC
+occupations  42,549 assigned (99.6%) · 153 unresolved · 42,702 vectors
+             last success 2026-12-16 09:36 UTC
 ```
 
 The update duration runs from the latest ingest `started_at` to the latest
-successful `occupations` `finished_at`, and only when both enrichment stages
-finished after the ingest. Until then it prints `pending`. It does not decide
+successful enrichment `finished_at`, and only when fulltext, requirements and
+occupations all finished after the ingest. Until then it prints `pending`. It does not decide
 whether the database is "behind"; you read the snapshot date. `--json` emits `now`, `ingest`, `last_attempt`, `ads`, `documents`,
-`fulltext` and `occupations`. The default delta omits `updated`, which is
+`fulltext`, `requirements` and `occupations`. The default delta omits `updated`, which is
 dominated by canonical-hash churn; JSON includes it. No new tracking is
 needed: `stage_runs` already records the last ingested snapshot.
 
@@ -285,7 +320,7 @@ Full text sources:
 - In a 30-page external sample, 30/30 were `ok`; 29 exceeded 1,000 characters
   and the exception was a genuine 421-character ad.
 
-## Taxonomy
+## Taxonomy and skills
 
 - Source: `https://taxonomy.api.jobtechdev.se/v1/taxonomy/graphql`, GET with a
   query parameter, no key.
@@ -296,6 +331,9 @@ Full text sources:
 - 39,925 ads carry a taxonomy concept; 1,607 do not. `ads.ssyk_lvl4` is not a
   function of the concept (93% of concepts appear with multiple SSYK codes);
   SSYK is derived from the concept.
+- Skills come from the taxonomy `skill` type: 7,084 concepts (6,784 active, 300
+  deprecated) and 8,487 terms. The catalog is cached in `requirements_skill_*`
+  and refreshed after 30 days or with `--refresh-skills`.
 
 ## Stages
 
@@ -304,14 +342,16 @@ Full text sources:
 | `ingest` | `node src/cli.ts ingest` | `ingest_ads`, `ingest_ad_events`, `stage_runs` | `ads`, `ad_events`, `jobs_deduped` |
 | `fulltext` | `node src/cli.ts fulltext` | `fulltext_*`, `stage_runs` | `ad_documents` |
 | `occupations` | `node src/cli.ts occupations` | `occupations_*`, `stage_runs` | `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings` |
+| `requirements` | `node src/cli.ts requirements` | `requirements_*`, `stage_runs` | `ad_requirements`, `ad_skills`, `skill_concepts`, `skill_terms` |
 
 Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings`,
-`occupation_concept_embeddings`), never the `ingest_*`, `fulltext_*` or
-`occupations_*` tables.
+`occupation_concept_embeddings`, `ad_requirements`, `ad_skills`,
+`skill_concepts`, `skill_terms`), never the `ingest_*`, `fulltext_*`,
+`occupations_*` or `requirements_*` tables.
 
 `search`, `show` and `status` are read-only commands, not stages. `update` is
-a command that calls the three stages in order; it writes only through them.
+a command that calls the four stages in order; it writes only through them.
 `node src/cli.ts search "<query>"`, `node src/cli.ts show <ad-id>` and
 `node src/cli.ts status` write nothing and read the published views only.
 
@@ -500,6 +540,59 @@ Rules:
 `occupation_terms` has `concept_id`, `term`, `kind` (`preferred`,
 `alternative`, `job_title`, `keyword`) and `normalized`.
 
+### `ad_requirements` (view over `requirements_extractions`)
+
+One row per live ad after a requirements run.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `ad_id` | VARCHAR | `ads.id` |
+| `requirements_stated` | BOOLEAN | |
+| `entry_level` | BOOLEAN | Strict policy: explicit no-experience or no-education and no blocking item |
+| `entry_level_confidence` | DOUBLE | 0.9 when true, 0 when false |
+| `experience_required` | BOOLEAN | Nullable |
+| `experience_min_years` | INTEGER | Nullable |
+| `experience_max_years` | INTEGER | Nullable |
+| `education_level` | VARCHAR | `none`, `primary`, `secondary`, `postsecondary`, `degree`, or null |
+| `education_required` | BOOLEAN | Nullable |
+| `license_required` | BOOLEAN | Nullable |
+| `license_codes` | VARCHAR[] | Driving license codes |
+| `languages` | JSON | `{language, level, required, evidence}` |
+| `certifications` | VARCHAR[] | |
+| `required_items` | JSON | `{category, value, evidence, section, confidence}` |
+| `preferred_items` | JSON | Same shape |
+| `evidence` | JSON | `{text, section, category, confidence}` |
+| `method` | VARCHAR | `rule` |
+| `confidence` | DOUBLE | Nullable |
+| `flags` | VARCHAR[] | |
+| `extracted_at` | TIMESTAMP | UTC |
+
+Entry level requires an explicit no-experience phrase or an explicit
+no-education phrase, no required degree, license or certification, and no
+blocking required item. A required language does not cancel entry level.
+Credentials such as `Socionomexamen`, `Gymnasieutbildning` and
+`Lärarlegitimation` are kept as `credential` items rather than skills.
+
+### `ad_skills` (view over `requirements_skills` and `skill_concepts`)
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `ad_id` | VARCHAR | `ads.id` |
+| `skill_id` | VARCHAR | Taxonomy skill concept |
+| `skill_label` | VARCHAR | Preferred label |
+| `status` | VARCHAR | `required`, `preferred`, `mentioned` |
+| `confidence` | DOUBLE | |
+| `source` | VARCHAR | `lexicon` or `enrichment` |
+| `evidence` | JSON | `{text, section}` |
+| `extracted_at` | TIMESTAMP | UTC |
+
+### `skill_concepts` and `skill_terms`
+
+`skill_concepts` has `concept_id`, `preferred_label`, `definition`,
+`deprecated` and `replaced_by`. `skill_terms` has `concept_id`, `term`, `kind`
+(`preferred`, `alternative`) and `normalized`. Both include deprecated
+concepts; the stage filters them.
+
 ### `ad_embeddings` (view over `occupations_embeddings`)
 
 | Column | Type | Notes |
@@ -553,6 +646,26 @@ hint; they never filter results.
 keeping the earliest `first_seen`, then the smallest `id` to make the choice
 deterministic. Lossless at rest; changeable at query time. The key is crude
 until a dedicated dedupe stage exists.
+
+## Requirements and skills coverage (2026-12-16)
+
+- 42,702 requirements rows (100%): 39,591 with stated requirements, 2,471
+  entry level.
+- 87,673 skill rows across 32,234 ads: 32,923 required, 8,266 preferred,
+  46,484 mentioned.
+- Requirements gold set: 300 ads (100 explicit no-requirement, 100 explicit
+  requirement, 100 no requirement section). Entry-level precision 0.967 and
+  recall 0.937; experience-required precision 0.935 and recall 0.800; no
+  entry-level with a required license or degree. Education-level exact 0.557,
+  experience min-years exact 0.896, license-code exact 0.759.
+- Skills gold set: 250 ads (50 Java, 50 Python, 50 C/C++/C#, 50 frontend, 25
+  ambiguous Go/Scala/Kotlin, 25 Docker). Named-skill precision 0.967 and
+  recall 0.956; ambiguous-skill precision 1.0 and recall 1.0; status exact
+  0.713. Java 1.0/0.98, Python 0.939/0.979, C-family 1.0/1.0, frontend
+  0.906/0.829.
+- Both gold sets are LLM-annotated error analyses, not human ground truth.
+  Artifacts live in `evaluation/`: sanitized samples, gold TSVs, metrics and
+  the sample/score scripts. Ad text is read from the database, never committed.
 
 ## Occupation coverage and evaluation (2026-12-15)
 

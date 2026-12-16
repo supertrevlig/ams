@@ -64,6 +64,25 @@ async function seed(connection: DuckDBConnection): Promise<void> {
       ('a', 'test-model', 't1', [1.0, 0.0], TIMESTAMP '2026-12-16 01:00:00', 'r1'),
       ('b', 'test-model', 't2', [0.0, 1.0], TIMESTAMP '2026-12-16 01:00:00', 'r2');
 
+    INSERT INTO requirements_extractions
+      (ad_id, source_hash, extractor_version, requirements_stated,
+       entry_level, entry_level_confidence, method, flags, extracted_at)
+    VALUES
+      ('a', 'r1', 'requirements-5', true, true, 0.9, 'rule', [],
+       TIMESTAMP '2026-12-16 01:30:00'),
+      ('b', 'r2', 'requirements-5', true, false, 0, 'rule', [],
+       TIMESTAMP '2026-12-16 01:30:00');
+
+    INSERT INTO requirements_skill_concepts
+      (concept_id, preferred_label, deprecated)
+    VALUES ('java', 'Java, programmeringsspråk', false);
+
+    INSERT INTO requirements_skills
+      (ad_id, skill_id, status, confidence, source, evidence, source_hash,
+       extractor_version, extracted_at)
+    VALUES ('a', 'java', 'required', 0.95, 'lexicon', '{"text":"Java"}'::JSON,
+            'r1', 'skills-4', TIMESTAMP '2026-12-16 01:30:00');
+
     INSERT INTO stage_runs
       (stage, run_date, status, records_raw, inserted, updated, deleted,
        duration_ms, error, started_at, finished_at)
@@ -72,6 +91,8 @@ async function seed(connection: DuckDBConnection): Promise<void> {
        TIMESTAMP '2026-12-16 00:31:00', TIMESTAMP '2026-12-16 00:32:00'),
       ('fulltext', DATE '2026-12-16', 'success', 4, 0, 0, 0, 2000, NULL,
        TIMESTAMP '2026-12-16 00:59:00', TIMESTAMP '2026-12-16 01:00:00'),
+      ('requirements', DATE '2026-12-16', 'success', 2, 0, 0, 0, 1500, NULL,
+       TIMESTAMP '2026-12-16 01:29:00', TIMESTAMP '2026-12-16 01:30:00'),
       ('occupations', DATE '2026-12-16', 'success', 4, 0, 0, 0, 3000, NULL,
        TIMESTAMP '2026-12-16 01:59:00', TIMESTAMP '2026-12-16 02:00:00'),
       ('ingest', DATE '2026-12-16', 'failed', NULL, NULL, NULL, NULL, 500,
@@ -127,6 +148,10 @@ void test('collects the last ingest and database state', async () => {
     assert.equal(report.occupations.unresolved, 3);
     assert.equal(report.occupations.vectors, 2);
     assert.equal(report.fulltext.finishedAt, '2026-12-16T01:00:00Z');
+    assert.equal(report.requirements.extracted, 2);
+    assert.equal(report.requirements.entryLevel, 1);
+    assert.equal(report.requirements.skillAds, 1);
+    assert.equal(report.requirements.finishedAt, '2026-12-16T01:30:00Z');
     assert.equal(report.occupations.finishedAt, '2026-12-16T02:00:00Z');
     assert.equal(report.update?.durationMs, (60 + 29) * 60_000);
     assert.equal(report.update?.startedAt, '2026-12-16T00:31:00Z');
@@ -136,6 +161,7 @@ void test('collects the last ingest and database state', async () => {
     assert.match(text, /snapshot\s+2026-12-15/);
     assert.match(text, /update\s+1h 29m/);
     assert.match(text, /\+4 inserted · 1 deleted/);
+    assert.match(text, /requirements\s+2 extracted \(50\.0%\) · 1 entry level · 1 with skills/);
     assert.match(text, /occupations\s+1 assigned \(25\.0%\)/);
     assert.match(text, /last try\s+2026-12-16 17:30 UTC\s+failed: not published yet/);
 
@@ -149,6 +175,10 @@ void test('collects the last ingest and database state', async () => {
     assert.equal(update.started_at, '2026-12-16T00:31:00Z');
     const ads = json.ads as Record<string, unknown>;
     assert.equal(ads.last_seen_snapshot, '2026-12-15');
+    const requirements = json.requirements as Record<string, unknown>;
+    assert.equal(requirements.extracted, 2);
+    assert.equal(requirements.entry_level, 1);
+    assert.equal(requirements.skill_ads, 1);
     const occupations = json.occupations as Record<string, unknown>;
     assert.equal(occupations.vectors, 2);
   });
