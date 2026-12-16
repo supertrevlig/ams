@@ -133,6 +133,7 @@ function renderResult(result: AdResult, explain: boolean): string[] {
   if (result.url !== null) {
     lines.push(`    ${result.url}`);
   }
+  lines.push(`    id  ${result.ad_id}`);
 
   const snippet = truncateSnippet(result.snippet);
   if (snippet !== null) {

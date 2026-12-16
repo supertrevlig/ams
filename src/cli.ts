@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
 import { runSearch } from './search/index.ts';
+import { runShow } from './show/index.ts';
 import { runStatus } from './status/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
@@ -43,6 +44,7 @@ ${list}
 
 Commands:
   search "query"      semantic ad search (node src/cli.ts search --help)
+  show <ad-id>        full ad details (node src/cli.ts show --help)
   status              database snapshot and pipeline summary
   update              advance one snapshot (node src/cli.ts update --help)
 
@@ -63,6 +65,9 @@ async function main(): Promise<number> {
   }
   if (argv[0] === 'status') {
     return runStatus(argv.slice(1));
+  }
+  if (argv[0] === 'show') {
+    return runShow(argv.slice(1));
   }
   if (argv[0] === 'update') {
     return runUpdate(argv.slice(1));

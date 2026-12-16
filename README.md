@@ -41,6 +41,9 @@ node src/cli.ts search "Stockholm"              # newest live ads in a municipal
 node src/cli.ts search "utvecklare" --json
 node src/cli.ts search "utvecklare" --explain
 
+node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
+node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
+
 node src/cli.ts update                     # advance one snapshot
 node src/cli.ts update --date 2026-12-15   # first run on an empty database
 node src/cli.ts update --dry-run
@@ -112,9 +115,27 @@ concept. It never filters or reorders.
 `region`, `occupation`, `employment_type`, `date_posted`, `deadline`, `url`
 and `snippet`.
 
+Each text result prints the ad id. Use it with `show` for the full record.
+
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 006 publishes `occupation_concept_embeddings`; any write-open stage applies it.
+
+## Show
+
+`show <ad-id>` prints one ad from the published views: source metadata,
+occupation assignment, document status and the extracted full text. The id is
+the `ads.id` printed by `search`.
+
+```
+node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
+node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
+```
+
+`--json` emits `{ found, ad, occupation, document }`. Unknown ids exit 1. If
+`ad_events` records a deletion, `show` names the snapshot and explains that
+ad content is not retained. The command is read-only and writes no
+`stage_runs` row.
 
 ## Update
 
@@ -248,10 +269,10 @@ Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `occupation_concept_embeddings`), never the `ingest_*`, `fulltext_*` or
 `occupations_*` tables.
 
-`search` and `status` are read-only commands, not stages. `update` is a
-command that calls the three stages in order; it writes only through them.
-`node src/cli.ts search "<query>"` and `node src/cli.ts status` write nothing
-and read the published views only.
+`search`, `show` and `status` are read-only commands, not stages. `update` is
+a command that calls the three stages in order; it writes only through them.
+`node src/cli.ts search "<query>"`, `node src/cli.ts show <ad-id>` and
+`node src/cli.ts status` write nothing and read the published views only.
 
 ## Data contracts
 

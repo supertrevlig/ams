@@ -15,9 +15,10 @@ changing a table or view.
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
-  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"` and
-  `status` are read-only commands; `update` advances one snapshot through the
-  stages. They have their own flags, not stages. Dates are Europe/Stockholm.
+  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"`,
+  `show <ad-id>` and `status` are read-only commands; `update` advances one
+  snapshot through the stages. They have their own flags, not stages. Dates are
+  Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
@@ -211,6 +212,16 @@ changing a table or view.
   date, then HEAD the following date and report whether another step is
   waiting.
 - No scheduler and no multi-day catch-up; run the command again.
+
+## Show semantics
+
+- `show <ad-id>` is a read-only command (`node src/cli.ts show <ad-id>
+  [--json]`), not a stage: no `stage_runs` row, no writes, read-only database.
+- The id is `ads.id`, printed by `search` in text and JSON.
+- It reads only `ads`, `ad_occupations`, `ad_documents` and `ad_events`.
+- Deleted ads are not retained. `ad_events` only supplies the deletion
+  snapshot for the message.
+- `--json` emits `{ found, ad, occupation, document }`; dates are ISO strings.
 
 ## Status semantics
 

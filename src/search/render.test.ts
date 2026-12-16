@@ -87,6 +87,7 @@ test('hides the score and shows the hint in normal output', () => {
   assert.match(text, /Backend-utvecklare/);
   assert.match(text, /Acme AB/);
   assert.match(text, /https:\/\/example\.test\/a/);
+  assert.match(text, /id  a/);
   assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
   assert.doesNotMatch(text, /0\.712/);
 });
