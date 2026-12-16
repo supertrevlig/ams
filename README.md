@@ -199,24 +199,27 @@ there is no scheduler.
 ## Status
 
 `status` is read-only and reports the last successful ingest from
-`stage_runs`: snapshot date, UTC finish time and age, inserted/deleted counts,
-ads total, document status counts, occupation coverage, vector count and the
-last successful fulltext/occupations runs.
+`stage_runs`: snapshot date, UTC finish time and age, update duration,
+inserted/deleted counts, ads total, document status counts, occupation
+coverage, vector count and the last successful fulltext/occupations runs.
 
 ```
-snapshot    2026-12-15
-ingested    2026-12-16 00:32 UTC  (8h ago)
-delta       +2,661 inserted · 2,258 deleted
-ads         41,935
+snapshot    2026-12-16
+ingested    2026-12-16 09:24 UTC  (1h ago)
+update      11m 29s
+delta       +2,508 inserted · 1,741 deleted
+ads         42,702
 
-fulltext    ok 40,459 · removed 1,444 · failed 11 · missing 21
-            last success 2026-12-16 08:44 UTC
-occupations 41,779 assigned (99.6%) · 156 unresolved · 41,935 vectors
-            last success 2026-12-16 08:42 UTC
+fulltext    ok 42,668 · removed 6 · failed 7 · missing 21
+            last success 2026-12-16 09:31 UTC
+occupations 42,549 assigned (99.6%) · 153 unresolved · 42,702 vectors
+            last success 2026-12-16 09:36 UTC
 ```
 
-It does not decide whether the database is "behind"; you read the snapshot
-date. `--json` emits `now`, `ingest`, `last_attempt`, `ads`, `documents`,
+The update duration runs from the latest ingest `started_at` to the latest
+successful `occupations` `finished_at`, and only when both enrichment stages
+finished after the ingest. Until then it prints `pending`. It does not decide
+whether the database is "behind"; you read the snapshot date. `--json` emits `now`, `ingest`, `last_attempt`, `ads`, `documents`,
 `fulltext` and `occupations`. The default delta omits `updated`, which is
 dominated by canonical-hash churn; JSON includes it. No new tracking is
 needed: `stage_runs` already records the last ingested snapshot.

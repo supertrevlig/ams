@@ -249,5 +249,8 @@ changing a table or view.
   must not claim the database is "behind".
 - `last_attempt` is a failed ingest row newer than the latest successful
   ingest, if one exists.
+- The update duration is derived from the latest successful ingest
+  `started_at` to the latest successful `occupations` `finished_at`, only when
+  both enrichment stages finished after the ingest. No new tracking row.
 - The text delta shows inserted and deleted, not updated: canonical-hash churn
   makes updated meaningless. JSON includes `updated`.

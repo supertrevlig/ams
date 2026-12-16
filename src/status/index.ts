@@ -12,11 +12,19 @@ const numbers = new Intl.NumberFormat('en-US');
 
 interface IngestRow {
   snapshot: string;
+  startedAt: string;
+  startedMs: number;
   finishedAt: string;
   finishedMs: number;
   inserted: number;
   updated: number;
   deleted: number;
+}
+
+interface UpdateInfo {
+  durationMs: number;
+  startedAt: string;
+  finishedAt: string;
 }
 
 interface IngestInfo {
@@ -37,6 +45,7 @@ interface FailedAttempt {
 export interface StatusReport {
   now: string;
   ingest: IngestInfo | null;
+  update: UpdateInfo | null;
   lastAttempt: FailedAttempt | null;
   ads: {
     total: number;
@@ -74,6 +83,21 @@ function count(value: unknown): number {
   return Number(value ?? 0);
 }
 
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.round(ms / 1_000));
+  if (totalSeconds < 60) {
+    return `${totalSeconds}s`;
+  }
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes < 60) {
+    return seconds === 0 ? `${minutes}m` : `${minutes}m ${seconds}s`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+}
+
 export function formatAge(ms: number): string {
   if (!Number.isFinite(ms) || ms < 60_000) {
     return 'just now';
@@ -95,6 +119,8 @@ async function latestIngest(connection: DuckDBConnection): Promise<IngestRow | n
   const reader = await connection.runAndReadAll(`
     SELECT
       strftime(run_date, '%Y-%m-%d'),
+      strftime(started_at, '%Y-%m-%dT%H:%M:%SZ'),
+      epoch_ms(started_at),
       strftime(finished_at, '%Y-%m-%dT%H:%M:%SZ'),
       epoch_ms(finished_at),
       inserted,
@@ -109,17 +135,20 @@ async function latestIngest(connection: DuckDBConnection): Promise<IngestRow | n
   if (row === undefined) {
     return null;
   }
-  const finishedAt = text(row[1]);
-  if (finishedAt === null) {
+  const startedAt = text(row[1]);
+  const finishedAt = text(row[3]);
+  if (startedAt === null || finishedAt === null) {
     return null;
   }
   return {
     snapshot: String(row[0]),
+    startedAt,
+    startedMs: Number(row[2] ?? 0),
     finishedAt,
-    finishedMs: Number(row[2] ?? 0),
-    inserted: count(row[3]),
-    updated: count(row[4]),
-    deleted: count(row[5]),
+    finishedMs: Number(row[4] ?? 0),
+    inserted: count(row[5]),
+    updated: count(row[6]),
+    deleted: count(row[7]),
   };
 }
 
@@ -195,6 +224,23 @@ export async function collectStatus(
     'SELECT count(*) FROM ad_embeddings',
   )).getRows()[0];
 
+  const fulltextAt = await lastSuccess(connection, 'fulltext');
+  const occupationsAt = await lastSuccess(connection, 'occupations');
+  const fulltextMs = fulltextAt === null ? null : Date.parse(fulltextAt);
+  const occupationsMs = occupationsAt === null ? null : Date.parse(occupationsAt);
+  const update =
+    ingest !== null &&
+    fulltextMs !== null &&
+    occupationsMs !== null &&
+    fulltextMs > ingest.finishedMs &&
+    occupationsMs > ingest.finishedMs
+      ? {
+          durationMs: Math.max(fulltextMs, occupationsMs) - ingest.startedMs,
+          startedAt: ingest.startedAt,
+          finishedAt: fulltextMs >= occupationsMs ? fulltextAt! : occupationsAt!,
+        }
+      : null;
+
   return {
     now: now.toISOString(),
     ingest:
@@ -208,6 +254,7 @@ export async function collectStatus(
             updated: ingest.updated,
             deleted: ingest.deleted,
           },
+    update,
     lastAttempt,
     ads: {
       total: count(ads?.[0]),
@@ -220,13 +267,13 @@ export async function collectStatus(
       missing: count(documents?.[3]),
     },
     fulltext: {
-      finishedAt: await lastSuccess(connection, 'fulltext'),
+      finishedAt: fulltextAt,
     },
     occupations: {
       assigned: count(occupations?.[1]),
       unresolved: count(occupations?.[2]),
       vectors: count(vectors?.[0]),
-      finishedAt: await lastSuccess(connection, 'occupations'),
+      finishedAt: occupationsAt,
     },
   };
 }
@@ -255,6 +302,12 @@ export function renderText(report: StatusReport): string {
       label(
         'ingested',
         `${timestamp(report.ingest.finishedAt)}  (${formatAge(report.ingest.ageMs)})`,
+      ),
+    );
+    lines.push(
+      label(
+        'update',
+        report.update === null ? 'pending' : formatDuration(report.update.durationMs),
       ),
     );
     lines.push(
@@ -323,6 +376,14 @@ export function statusPayload(report: StatusReport): Record<string, unknown> {
             inserted: report.ingest.inserted,
             updated: report.ingest.updated,
             deleted: report.ingest.deleted,
+          },
+    update:
+      report.update === null
+        ? null
+        : {
+            duration_ms: report.update.durationMs,
+            started_at: report.update.startedAt,
+            finished_at: report.update.finishedAt,
           },
     last_attempt:
       report.lastAttempt === null

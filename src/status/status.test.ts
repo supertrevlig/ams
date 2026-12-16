@@ -5,6 +5,7 @@ import { openDb } from '../db.ts';
 import {
   collectStatus,
   formatAge,
+  formatDuration,
   renderJson,
   renderText,
 } from './index.ts';
@@ -79,7 +80,17 @@ async function seed(connection: DuckDBConnection): Promise<void> {
   `);
 }
 
-void test('formats durations', () => {
+void test('formats update durations', () => {
+  assert.equal(formatDuration(0), '0s');
+  assert.equal(formatDuration(42_000), '42s');
+  assert.equal(formatDuration(60_000), '1m');
+  assert.equal(formatDuration(90_000), '1m 30s');
+  assert.equal(formatDuration(11 * 60_000 + 29_000), '11m 29s');
+  assert.equal(formatDuration(60 * 60_000), '1h');
+  assert.equal(formatDuration((60 + 39) * 60_000), '1h 39m');
+});
+
+void test('formats ages', () => {
   assert.equal(formatAge(0), 'just now');
   assert.equal(formatAge(59_000), 'just now');
   assert.equal(formatAge(5 * 60_000), '5m ago');
@@ -117,9 +128,13 @@ void test('collects the last ingest and database state', async () => {
     assert.equal(report.occupations.vectors, 2);
     assert.equal(report.fulltext.finishedAt, '2026-12-16T01:00:00Z');
     assert.equal(report.occupations.finishedAt, '2026-12-16T02:00:00Z');
+    assert.equal(report.update?.durationMs, (60 + 29) * 60_000);
+    assert.equal(report.update?.startedAt, '2026-12-16T00:31:00Z');
+    assert.equal(report.update?.finishedAt, '2026-12-16T02:00:00Z');
 
     const text = renderText(report);
     assert.match(text, /snapshot\s+2026-12-15/);
+    assert.match(text, /update\s+1h 29m/);
     assert.match(text, /\+4 inserted · 1 deleted/);
     assert.match(text, /occupations\s+1 assigned \(25\.0%\)/);
     assert.match(text, /last try\s+2026-12-16 17:30 UTC\s+failed: not published yet/);
@@ -129,6 +144,9 @@ void test('collects the last ingest and database state', async () => {
     const ingest = json.ingest as Record<string, unknown>;
     assert.equal(ingest.finished_at, '2026-12-16T00:32:00Z');
     assert.equal(ingest.age_ms, 7 * 60 * 60_000 + 28 * 60_000);
+    const update = json.update as Record<string, unknown>;
+    assert.equal(update.duration_ms, (60 + 29) * 60_000);
+    assert.equal(update.started_at, '2026-12-16T00:31:00Z');
     const ads = json.ads as Record<string, unknown>;
     assert.equal(ads.last_seen_snapshot, '2026-12-15');
     const occupations = json.occupations as Record<string, unknown>;
@@ -145,5 +163,22 @@ void test('reports an empty database', async () => {
     const text = renderText(report);
     assert.match(text, /snapshot\s+none/);
     assert.match(text, /run\s+node src\/cli\.ts ingest/);
+  });
+});
+
+void test('reports pending enrichment instead of an update duration', async () => {
+  await withConnection(async (connection) => {
+    await connection.run(`
+      INSERT INTO stage_runs
+        (stage, run_date, status, records_raw, inserted, updated, deleted,
+         duration_ms, error, started_at, finished_at)
+      VALUES ('ingest', DATE '2026-12-15', 'success', 0, 0, 0, 0, 1000, NULL,
+              TIMESTAMP '2026-12-16 00:31:00', TIMESTAMP '2026-12-16 00:32:00')
+    `);
+    const report = await collectStatus(connection, new Date('2026-12-16T08:00:00Z'));
+    assert.equal(report.update, null);
+    assert.match(renderText(report), /update\s+pending/);
+    const json = JSON.parse(renderJson(report)) as Record<string, unknown>;
+    assert.equal(json.update, null);
   });
 });
