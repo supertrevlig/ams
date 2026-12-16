@@ -54,7 +54,7 @@ Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
   --dry-run           report only, write nothing
   --limit N           stop after N documents or ads (fulltext, occupations, requirements)
-  --refresh           refetch documents or reassign ads (fulltext, occupations)
+  --refresh           refetch or re-extract (fulltext, occupations, requirements)
   --refresh-taxonomy  refetch the JobTech Taxonomy (occupations)
   --refresh-embeddings  re-embed every ad and concept (occupations)
   --refresh-skills    refetch the skill catalog (requirements)
