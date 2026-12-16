@@ -140,12 +140,14 @@ Downstream reads only these views.
 
 ## Skill catalog
 
-The JobTech Taxonomy `skill` type currently has 6,784 active concepts and
-8,080 distinct terms, including Java, Python, C#, C++, JavaScript, TypeScript,
-Kotlin, Rust, frameworks, tools, certifications and domain skills.
+The JobTech Taxonomy `skill` type currently has 7,084 concepts (6,784 active,
+300 deprecated) and about 8,000 terms, including Java, Python, C#, C++,
+JavaScript, TypeScript, Kotlin, Rust, frameworks, tools, certifications and
+domain skills.
 
-- Fetch `concepts(type: "skill", include_deprecated: false)` with
-  `preferred_label`, `alternative_labels`, `definition`.
+- Fetch `concepts(type: "skill", include_deprecated: true)` with
+  `preferred_label`, `alternative_labels`, `definition`; resolution prefers
+  active concepts.
 - Cache in `requirements_skill_concepts` and `requirements_skill_terms`.
 - Refresh after 30 days or with `--refresh-skills`.
 - Store `skills_fetched_at` and `skills_catalog_hash` in `requirements_meta`.
