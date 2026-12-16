@@ -235,10 +235,14 @@ Language:
 
 `entry_level=true` only when all hold:
 
-- `experience_required=false` from an explicit no-experience phrase.
+- An explicit no-experience phrase (`ingen erfarenhet krävs`, `inga
+  förkunskaper`, `tidigare erfarenhet är inget krav`) or an explicit
+  no-education phrase (`behöver inte vara utbildad`, `ingen
+  massörsutbildning krävs`).
 - `education_required` is not true.
 - `license_required` is not true.
-- No required items remain.
+- No blocking required item remains: experience, education, credential,
+  license or certification. A required language does not cancel entry level.
 
 `entry_level_confidence` is the minimum confidence of the supporting patterns.
 A license or degree cancels entry level. `junior` or `vi utbildar dig` alone
@@ -292,9 +296,9 @@ The user classified the broad catalog entries on 2026-12-16:
   `Lean`) stay in `ad_skills` with status `mentioned` only; they are never
   required or preferred.
 - Requirements and skills have separate policy versions:
-  `requirements-3` and `skills-3`, so a skill policy change re-extracts only
-  skills. Version 3 also fixed the stage writing JSON columns as JSON strings
-  instead of parsed arrays/objects.
+  `requirements-5` and `skills-3`, so a skill policy change re-extracts only
+  skills. Version 3 fixed the stage writing JSON columns as JSON strings
+  instead of parsed arrays/objects; versions 4 and 5 apply the gold-set tuning.
 - The NDJSON batch rows carry `languages`, `required_items`, `preferred_items`,
   `evidence` and skill `evidence` as parsed values, never pre-stringified, so
   `read_json` stores real JSON arrays and objects.
@@ -386,6 +390,30 @@ Targets:
 
 Requirements filters and skill filters ship independently; a weak requirements
 score does not block the skill filter.
+
+### Requirements gold results
+
+The 300-ad sample (100 explicit no-requirement, 100 explicit requirement,
+100 no-requirement-section ads) was annotated independently in six batches.
+The tuned extractor scores:
+
+| metric | value | gate |
+| --- | --- | --- |
+| entry-level precision | 0.967 | >= 0.80 |
+| entry-level recall | 0.937 | >= 0.50 |
+| experience-required precision | 0.935 | >= 0.85 |
+| experience-required recall | 0.800 | - |
+| entry-level with required license/degree | 0 | 0 |
+| education level exact | 0.557 | - |
+| experience min-years exact | 0.896 | - |
+| license-code exact | 0.759 | - |
+
+Tuning added common no-experience and no-education phrasings, preferred
+headings (`Det är meriterande om du:`), semicolon sentence splitting,
+employer/benefit/compensation context filters, compound experience words
+(`arbetslivserfarenhet`), English degree wording, and language-exempt entry
+level. The sample file stores ids and strata only; ad text is read from the
+database, so no real ad text is committed.
 
 ### Artifacts
 

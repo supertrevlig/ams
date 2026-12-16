@@ -14,7 +14,7 @@ export function stripBullet(line: string): string {
 
 export function splitSentences(value: string): string[] {
   return value
-    .split(/(?<!\d)[.!?]\s+/)
+    .split(/(?<!\d)[.!?;]\s+/)
     .map((sentence) => sentence.trim().replace(/[.!?]+$/, ''))
     .filter((sentence) => sentence.length > 0);
 }

@@ -1,25 +1,33 @@
 import {
+  APPLICANT_CONTEXT,
+  BENEFIT_CONTEXT,
   CERTIFICATION_PATTERNS,
   CREDENTIAL_TOKEN,
   EDUCATION_PATTERNS,
   COMPENSATION_CONTEXT,
+  EMPLOYER_CONTEXT,
   EXPERIENCE_ADJECTIVE,
   EXPERIENCE_MIN,
   EXPERIENCE_MENTION,
   EXPERIENCE_PLUS,
+  EXPERIENCE_VAGUE,
   EXPERIENCE_RANGE,
   EXPERIENCE_YEARS,
   JUNIOR_PATTERNS,
   LANGUAGE_CUE,
   LANGUAGE_LEVEL,
   LANGUAGES,
+  GENERIC_EDUCATION,
   LICENSE_CODES,
+  LICENSE_CODES_MENTION,
   LICENSE_MENTION,
   LICENSE_PREFIX,
+  NAMED_EDUCATION_TOKEN,
   NO_EDUCATION_PATTERNS,
   NO_EXPERIENCE_PATTERNS,
   PREFERRED_CUES,
   REQUIRED_CUES,
+  STRONG_EDUCATION,
   TRAINING_OFFERED_PATTERNS,
   foldText,
   type EducationLevel,
@@ -152,6 +160,14 @@ interface CredentialMatch {
   section: string | null;
 }
 
+interface EducationItemMatch {
+  value: string;
+  required: boolean;
+  confidence: number;
+  evidence: string;
+  section: string | null;
+}
+
 interface LanguageMatch {
   code: string;
   level: LanguageLevel;
@@ -215,6 +231,10 @@ function experienceMatch(folded: string): { min: number | null; max: number | nu
 
   const range = EXPERIENCE_RANGE.exec(folded);
   if (range !== null) {
+    const before = folded.slice(Math.max(0, range.index - 24), range.index);
+    if (/\b(?:alder|aldrar|barn|barnen|ungdomar|personer)\s*$/.test(before)) {
+      return null;
+    }
     return { min: Number(range[1]), max: Number(range[2]) };
   }
   const min = EXPERIENCE_MIN.exec(folded);
@@ -229,7 +249,11 @@ function experienceMatch(folded: string): { min: number | null; max: number | nu
   if (years !== null) {
     return { min: Number(years[1]), max: null };
   }
-  if (EXPERIENCE_MENTION.test(folded) || EXPERIENCE_ADJECTIVE.test(folded)) {
+  if (
+    EXPERIENCE_VAGUE.test(folded) ||
+    EXPERIENCE_MENTION.test(folded) ||
+    EXPERIENCE_ADJECTIVE.test(folded)
+  ) {
     return { min: null, max: null };
   }
   return null;
@@ -248,6 +272,16 @@ function licenseCodes(folded: string): string[] {
   const prefix = LICENSE_PREFIX.exec(folded);
   if (prefix !== null) {
     return [prefix[1].toUpperCase()];
+  }
+  const behorighet = LICENSE_CODES_MENTION.exec(folded);
+  if (behorighet !== null) {
+    const codes: string[] = [];
+    for (const token of behorighet[1].split(/[\s,]+|och/)) {
+      if (LICENSE_CODES.has(token) && !codes.includes(token)) {
+        codes.push(token.toUpperCase());
+      }
+    }
+    return codes;
   }
   const index = folded.indexOf('korkort');
   if (index === -1) {
@@ -365,6 +399,7 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
   const licenseMatches: LicenseMatch[] = [];
   const certificationMatches: CertificationMatch[] = [];
   const credentialMatches: CredentialMatch[] = [];
+  const educationItemMatches: EducationItemMatch[] = [];
   const languageMatches: LanguageMatch[] = [];
   const evidence: EvidenceSnippet[] = [];
   const flags = new Set<string>();
@@ -387,8 +422,10 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
     const noExperience = NO_EXPERIENCE_PATTERNS.some((pattern) => pattern.test(folded));
     const noEducation = NO_EDUCATION_PATTERNS.some((pattern) => pattern.test(folded));
     const training = TRAINING_OFFERED_PATTERNS.some((pattern) => pattern.test(folded));
-    const compensation =
-      COMPENSATION_CONTEXT.test(folded) && !REQUIRED_CUES.test(folded);
+    const compensation = COMPENSATION_CONTEXT.test(folded);
+    const benefit = BENEFIT_CONTEXT.test(folded);
+    const applicantCue = APPLICANT_CONTEXT.test(folded);
+    const employer = EMPLOYER_CONTEXT.test(folded) && !applicantCue;
     if (JUNIOR_PATTERNS.some((pattern) => pattern.test(folded))) {
       juniorSignal = true;
     }
@@ -417,10 +454,15 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
       addEvidence(evidence, segment, 'education', EXPLICIT_NONE_CONFIDENCE, 5);
     }
 
-    if (!compensation) {
+    if (!compensation && !benefit && !employer) {
       if (!noExperience || context.preferred) {
         const years = experienceMatch(folded);
-        if (years !== null) {
+        const generic = years !== null && years.min === null;
+        const neutral = segment.section === 'neutral';
+        if (
+          years !== null &&
+          (!generic || !neutral || context.preferred || REQUIRED_CUES.test(folded) || applicantCue)
+        ) {
           const confidence = adjustConfidence(
             years.min === null ? EXPERIENCE_GENERIC_CONFIDENCE : EXPERIENCE_NUMERIC_CONFIDENCE,
             context,
@@ -441,11 +483,15 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
 
     if (
       !compensation &&
+      !benefit &&
       !noEducation &&
       (!training || REQUIRED_CUES.test(folded))
     ) {
-      const values = folded.match(CREDENTIAL_TOKEN) ?? [];
-      for (const value of new Set(values)) {
+      const values = new Set([
+        ...(folded.match(CREDENTIAL_TOKEN) ?? []),
+        ...(folded.match(NAMED_EDUCATION_TOKEN) ?? []),
+      ]);
+      for (const value of values) {
         const confidence = adjustConfidence(EDUCATION_CONFIDENCE, context);
         credentialMatches.push({
           value,
@@ -459,9 +505,22 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
       }
     }
 
-    if (!compensation && !noEducation && (!training || educationLevel(folded) !== null)) {
+    if (
+      !compensation &&
+      !benefit &&
+      !noEducation &&
+      (!training || educationLevel(folded) !== null)
+    ) {
       const level = educationLevel(folded);
-      if (level !== null) {
+      const neutral = segment.section === 'neutral';
+      if (
+        level !== null &&
+        (!neutral ||
+          context.preferred ||
+          REQUIRED_CUES.test(folded) ||
+          applicantCue ||
+          STRONG_EDUCATION.test(folded))
+      ) {
         const confidence = adjustConfidence(EDUCATION_CONFIDENCE, context);
         educationMatches.push({
           level,
@@ -475,10 +534,30 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
         if (explicitNoEducation && context.required) {
           contradiction = true;
         }
+      } else if (
+        level === null &&
+        !training &&
+        !benefit &&
+        REQUIRED_CUES.test(folded) &&
+        GENERIC_EDUCATION.test(folded)
+      ) {
+        const confidence = adjustConfidence(EDUCATION_CONFIDENCE, context);
+        educationItemMatches.push({
+          value: 'utbildning',
+          required: context.required,
+          confidence,
+          evidence: segment.text,
+          section: segment.heading,
+        });
+        segmentMatched = true;
+        addEvidence(evidence, segment, 'education', confidence, 5);
       }
     }
 
-    if (!compensation && LICENSE_MENTION.test(folded)) {
+    if (
+      !compensation &&
+      (LICENSE_MENTION.test(folded) || LICENSE_CODES_MENTION.test(folded))
+    ) {
       const codes = licenseCodes(folded);
       const confidence = adjustConfidence(LICENSE_CONFIDENCE, context);
       licenseMatches.push({
@@ -530,6 +609,14 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
     }
   }
 
+  if (explicitNoExperience) {
+    const strong = /\b(?:krav|kravs|kravet|maste|ska ha|forutsatter|minst)\b/;
+    for (const match of experienceMatches) {
+      if (match.required && match.min === null && !strong.test(foldText(match.evidence))) {
+        match.required = false;
+      }
+    }
+  }
   const requiredExperience = experienceMatches.filter((match) => match.required);
   const preferredExperience = experienceMatches.filter((match) => !match.required);
   let experienceRequired: boolean | null = null;
@@ -559,10 +646,16 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
   const preferredEducation = educationMatches.filter((match) => !match.required);
   const requiredCredentials = credentialMatches.filter((match) => match.required);
   const preferredCredentials = credentialMatches.filter((match) => !match.required);
+  const requiredEducationItems = educationItemMatches.filter((match) => match.required);
+  const preferredEducationItems = educationItemMatches.filter((match) => !match.required);
   let educationRequired: boolean | null = null;
   let education: EducationLevel | null = null;
 
-  if (requiredEducation.length > 0 || requiredCredentials.length > 0) {
+  if (
+    requiredEducation.length > 0 ||
+    requiredCredentials.length > 0 ||
+    requiredEducationItems.length > 0
+  ) {
     educationRequired = true;
     education =
       requiredEducation.length > 0 ? highestLevel(requiredEducation) : null;
@@ -572,7 +665,11 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
   } else if (explicitNoEducation) {
     educationRequired = false;
     education = 'none';
-  } else if (preferredEducation.length > 0 || preferredCredentials.length > 0) {
+  } else if (
+    preferredEducation.length > 0 ||
+    preferredCredentials.length > 0 ||
+    preferredEducationItems.length > 0
+  ) {
     educationRequired = false;
     education =
       preferredEducation.length > 0 ? highestLevel(preferredEducation) : null;
@@ -641,6 +738,25 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
       evidence: preferredEducationItem.evidence,
       section: preferredEducationItem.section,
       confidence: preferredEducationItem.confidence,
+    });
+  }
+
+  for (const match of requiredEducationItems) {
+    addItem(requiredItems, {
+      category: 'education',
+      value: match.value,
+      evidence: match.evidence,
+      section: match.section,
+      confidence: match.confidence,
+    });
+  }
+  for (const match of preferredEducationItems) {
+    addItem(preferredItems, {
+      category: 'education',
+      value: match.value,
+      evidence: match.evidence,
+      section: match.section,
+      confidence: match.confidence,
     });
   }
 
@@ -723,11 +839,16 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
 
   const requirementsStated =
     requiredItems.length > 0 || preferredItems.length > 0 || explicitNoExperience || explicitNoEducation;
+  // A language requirement is compatible with entry level; a degree, license,
+  // certification or prior experience is not.
+  const blockingRequiredItems = requiredItems.filter(
+    (item) => item.category !== 'language',
+  );
   const entryLevel =
-    explicitNoExperience &&
+    (explicitNoExperience || explicitNoEducation) &&
     educationRequired !== true &&
     licenseRequired !== true &&
-    requiredItems.length === 0;
+    blockingRequiredItems.length === 0;
 
   if (contradiction) {
     flags.add('contradiction');

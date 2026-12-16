@@ -177,6 +177,102 @@ void test('does not treat an offered vocational training as a credential', () =>
   assert.equal(result.requiredItems.length, 0);
 });
 
+void test('handles inga förkunskaper and earlier experience negation', () => {
+  const result = extract('Inga förkunskaper krävs. Tidigare erfarenhet är inget krav.');
+  assert.equal(result.experienceRequired, false);
+  assert.equal(result.entryLevel, true);
+  assert.ok(result.flags.includes('explicit_no_experience'));
+});
+
+void test('treats meriterande men inget krav as preferred', () => {
+  const result = extract(
+    'Krav: Körkort B.\nMeriterande: Erfarenhet av lager, meriterande men inget krav.',
+  );
+  assert.equal(result.experienceRequired, false);
+  assert.equal(result.licenseRequired, true);
+  assert.equal(result.entryLevel, false);
+});
+
+void test('reads a meriterande heading for the following bullets', () => {
+  const result = extract(
+    'Krav:\n- Gymnasieutbildning\nDet är meriterande om du:\n- Har B-körkort',
+  );
+  assert.equal(result.licenseRequired, false);
+  assert.equal(result.educationRequired, true);
+});
+
+void test('does not treat erfaren personal as a candidate requirement', () => {
+  const result = extract(
+    'Om jobbet: Du kommer att arbeta med erfaren personal som stöd.',
+  );
+  assert.equal(result.experienceRequired, null);
+  assert.equal(result.entryLevel, false);
+});
+
+void test('does not read company history as candidate experience', () => {
+  const result = extract(
+    'Om företaget: Vi är ett bemanningsföretag med över 20 års erfarenhet av att matcha kandidater.',
+  );
+  assert.equal(result.experienceRequired, null);
+});
+
+void test('keeps unnamed education requirements without a level', () => {
+  const result = extract('Krav: Utbildning inom park eller trädgård krävs.');
+  assert.equal(result.educationRequired, true);
+  assert.equal(result.educationLevel, null);
+  assert.ok(
+    result.requiredItems.some(
+      (item) => item.category === 'education' && item.value === 'utbildning',
+    ),
+  );
+});
+
+void test('marks no-education phrasing as entry level', () => {
+  const result = extract('Behöver inte vara utbildad instruktör – vi utbildar dig.');
+  assert.equal(result.educationRequired, false);
+  assert.equal(result.entryLevel, true);
+});
+
+void test('lets a language requirement coexist with entry level', () => {
+  const result = extract('Ingen erfarenhet krävs. Du talar svenska och engelska.');
+  assert.equal(result.entryLevel, true);
+  assert.ok(result.languages.some((language) => language.language === 'sv'));
+});
+
+void test('reads degree wording without a Swedish applicant cue', () => {
+  const result = extract(
+    'You are a recent university graduate in economics or a related field.',
+  );
+  assert.equal(result.educationLevel, 'degree');
+  assert.equal(result.educationRequired, true);
+});
+
+void test('extracts behörigheterna C och CE as license codes', () => {
+  const result = extract(
+    'Krav: Godkänd tung trafiklärare för behörigheterna C och CE.',
+  );
+  assert.equal(result.licenseRequired, true);
+  assert.deepEqual(result.licenseCodes, ['C', 'CE']);
+});
+
+void test('reads English and vague-year experience requirements', () => {
+  const english = extract(
+    'Significant experience in learning and development is required.',
+  );
+  assert.equal(english.experienceRequired, true);
+
+  const vague = extract('Krav: Flera års erfarenhet av lager.');
+  assert.equal(vague.experienceRequired, true);
+  assert.equal(vague.experienceMinYears, null);
+});
+
+void test('splits sentences on semicolons', () => {
+  const result = extract(
+    'Du har tidigare erfarenhet av försäljning; telefonförsäljning är meriterande.',
+  );
+  assert.equal(result.experienceRequired, true);
+});
+
 void test('flags truncated text', () => {
   const text = `${'a'.repeat(REQUIREMENTS_TEXT_CHARS)} Ingen erfarenhet krävs`;
   const result = extract(text);

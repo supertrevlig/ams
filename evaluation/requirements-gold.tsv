@@ -1,0 +1,301 @@
+ad_id	stratum	experience_required	experience_min_years	experience_max_years	education_level	education_required	license_required	license_codes	languages	entry_level	note
+0b85a86e516ebfa97256835cd0d48691	no_requirement	false	-	-	unknown	unknown	true	-	svenska:fluent	false	Djurvårdare nivå 3 eller legitimerad djursjukskötare krävs; erfarenhet meriterande
+315f09c8af99a6e370e56f4f5874a973	no_requirement	false	-	-	unknown	false	false	-	svenska:basic;engelska:basic	true	"Ingen erfarenhet krävs, vi utbildar dig"; B-körkort meriterande
+af239c2c9d9e0b51573199c9fe7b365b	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+1653d344afe51bfcba957e40fec2b8d9	no_requirement	false	-	-	unknown	unknown	false	-	svenska:fluent	true	Talar svenska flytande; ingen erfarenhet krävs, utbildning ges
+11bfa662e96d8b72f98273c0c1a5fb4a	no_requirement	true	-	-	unknown	unknown	true	-	svenska:fluent	false	Behörighet som ämneslärare krävs; aktuell lärar- och forskningserfarenhet krävs
+f3e368a097558af14190850b5e70a2c3	no_requirement	false	-	-	unknown	unknown	true	-	svenska:fluent	false	Legitimerad djursjukskötare krävs; erfarenhet av djursjukhus meriterande
+431af789543b5bad2289e742e68c7ae3	no_requirement	false	-	-	unknown	unknown	true	B	-	false	B-körkort krävs; ingen tidigare erfarenhet krävs
+d0ece964df83bce7673bb15975a7995a	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+072aa9f790350d8cd759fa2790a20d20	no_requirement	true	-	-	degree	false	true	B	svenska:fluent;engelska:fluent	false	B-körkort och flerårig IT-erfarenhet krävs; akademisk examen meriterande
+6f2d9161d8e0812171cf55f9763372b4	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	B-körkort för manuell bil krävs; ingen erfarenhet krävs
+38f117f6eef775d7a326a2bc9c657999	no_requirement	false	-	-	unknown	false	false	-	svenska:basic;engelska:basic	true	Erfarenhet eller vilja att lära; B-körkort meriterande
+313fbcd64f34f6964b94e6f72a20cbe5	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	B-körkort för manuell bil krävs; ingen erfarenhet krävs
+539ee3cad18b098c5608a0f81ac04859	no_requirement	false	-	-	unknown	unknown	false	-	-	true	"Inga tidigare erfarenheter krävs – vi utbildar dig"
+f1399ad5cf947417f66350a0c76942d5	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+cf72d47c1f1658a1974d806686a25268	no_requirement	false	-	-	none	false	false	-	-	true	"Behöver inte vara utbildad instruktör – vi utbildar dig"
+56ea0c98edd0e1d456f15a5d78edb108	no_requirement	false	-	-	unknown	unknown	false	-	svenska:fluent	true	"Ingen tidigare erfarenhet krävs"; flytande svenska krävs
+7677de8f5e1e53c68a0e7f178e865bae	no_requirement	false	-	-	unknown	unknown	true	B	svenska:fluent	false	B-körkort och flytande svenska krävs; ingen förarerfarenhet behövs
+f9ff27e0dad4653cefdfdc14d6a3145e	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+c23681a876dc164cd3a8fbb47085029e	no_requirement	false	-	-	unknown	unknown	false	-	svenska:fluent	true	"Ingen erfarenhet krävs"; obehindrad svenska i tal och skrift
+9d3ea7ba92c4cdc270762f172cf75fa7	no_requirement	false	-	-	none	false	false	-	-	true	"Ingen massörsutbildning krävs – vi utbildar dig"
+232aa5f9ac2e02d3f7b893d5efe6a115	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	Drönarkort A1/A3+A2 och B-körkort krävs; drönarerfarenhet ej krav
+0f4fdf7e6c431ca2f65f3a6cf499395c	no_requirement	true	-	-	unknown	unknown	false	-	-	false	Kräver fotbolls-/bollerfarenhet och erfarenhet av att leda barn
+3cbcb7256449ff76b45e521f5dcedb94	no_requirement	false	-	-	none	false	false	-	-	true	"Behöver inte vara utbildad instruktör – vi utbildar dig"
+c0da47a0b6f803eca682e92d63809d67	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+2c406a962318e07d776656fa88d4d326	no_requirement	false	-	-	unknown	unknown	false	-	svenska:fluent	true	Talar svenska flytande; ingen erfarenhet krävs, utbildning ges
+2ecdf63d1972c9f56994a1950dfa8047	no_requirement	false	-	-	unknown	unknown	false	-	-	true	"Erfarenhet är inget krav – vi ger dig utbildning"
+bb0162368a70bc27ffa26b97825c94cc	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	B-körkort för manuell bil krävs; ingen erfarenhet krävs
+282f9095852bab39d661de225bc5abed	no_requirement	true	-	-	degree	true	false	-	svenska:fluent	false	Högskoleutbildning och erfarenhet av målgruppen krävs; flytande svenska
+c9719110c8a051cfaa23439da4be22e6	no_requirement	false	-	-	unknown	unknown	true	C,CE	-	false	Godkänd tung trafiklärare C och CE krävs; undervisningserfarenhet önskvärd
+0e15b6d01cf3480883e73319d96a553e	no_requirement	false	-	-	unknown	unknown	true	B	-	false	B-körkort och taxiförarlegitimation krävs; ingen erfarenhet krävs
+249f21197b5481b125c89c43f4c116ba	no_requirement	false	-	-	unknown	unknown	false	-	-	true	"Tidigare erfarenhet är inget krav"; traverskort meriterande
+6d18233bcbc746e7bb0d27954486f1de	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+d5cd27e5bde9078eb4b028ee974c624e	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+5609f3f8188c8fdd2b2adb248331b1a7	no_requirement	true	-	-	unknown	unknown	false	-	-	false	Kräver fotbolls-/bollerfarenhet och erfarenhet av att leda barn
+5614a959f1173aa3c3e1ee2cab07dd13	no_requirement	false	-	-	degree	true	false	-	engelska:fluent	false	Recent university graduate krävs; full-time ordererfarenhet ej krav
+c974391a4b0ca8e87a4ea2ee865739e4	no_requirement	unknown	-	-	unknown	unknown	true	C,CE	-	false	"I första hand legitimerad yrkeslärare i fordonsämnen"
+5f85412e9820f8e49b8cc3ec73048f3c	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+7b139ca6856df41a0102d7aa54931e17	no_requirement	unknown	-	-	degree	true	false	-	-	false	"Vi söker dig som är utbildad specialpedagog"
+9c182db49e5090663e12fa90fba6d607	no_requirement	false	-	-	unknown	unknown	false	-	-	true	"Tidigare säljerfarenhet är inget krav"
+01ef867b4caf4fb9305a971c559f72f3	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+eaf14c82de6a97f64123a25110a0d4ea	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Körkort krävs för EU/EES-medborgare; erfarenhet krävs ej
+d812fe60c41851d8dc88460e3e69f9ec	no_requirement	false	-	-	unknown	unknown	true	B	svenska:fluent	false	B-körkort och flytande svenska krävs; ingen förarerfarenhet behövs
+bba4cfc30c2ea8cb3f7e5ac62a1c075f	no_requirement	false	-	-	unknown	true	true	B	-	false	B-körkort krävs; utbildning inom park/trädgård eller fastighetsteknik krävs
+05a1c089a9fdd7642aaedc1c93ea1809	no_requirement	false	-	-	unknown	false	false	-	svenska:basic;engelska:basic	true	"Ingen erfarenhet krävs, vi utbildar dig"; B-körkort meriterande
+84702e9ec368794f0112e529976fe333	no_requirement	true	-	-	degree	true	false	-	svenska:fluent	false	Högskoleutbildning och erfarenhet av målgruppen krävs; flytande svenska
+f061a96be3b5d6c177e7caddb12867d2	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+c25107e6e8f207b7c8c5901bc0934e3d	no_requirement	false	-	-	unknown	unknown	unknown	B	-	true	"Ingen erfarenhet? Vi lär dig"; B-körkort meriterande eller krav per grupp
+70cc4cfe8e097c483933f300c63feb6c	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+70e0f308ff015cc7697d54fdfcb3c423	no_requirement	false	-	-	unknown	false	false	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig; svenska i tal och skrift krävs
+a6239d0583b8881f9f345b54b0ba8049	no_requirement	true	-	-	postsecondary	true	false	-	svenska:fluent;engelska:fluent	false	Eftergymnasial utbildning och erfarenhet som lärare/kurschef krävs
+8402225e12cd5c0f0657b2ccd5500187	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Erfarenhet av mötesbokning eller försäljning är meriterande, men inget krav
+030c9872bf4dc9b028dba5b29bab0b2c	no_requirement	false	-	-	none	false	unknown	-	-	true	Du behöver inte vara utbildad instruktör sedan tidigare – vi utbildar dig
+49c8f381f671cd416b91fb1651cd8bec	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Experience or no experience; Swedish/EU driver's licence required
+5e6b47b953f00c9f95c73a2cdedf4474	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Experience or no experience; Swedish/EU driver's licence required
+e1e18ce56f3d921a4613060466565935	no_requirement	false	-	-	degree	true	true	-	-	false	Du är legitimerad barnmorska med eller utan erfarenhet (texten avkortad)
+309a47218138cbfe992d61047517f7f8	no_requirement	false	-	-	unknown	unknown	unknown	-	-	true	Tidigare erfarenhet inom sälj är meriterande men inte ett måste
+1e5effabd358545aaef9f452e7ac2802	no_requirement	true	-	-	unknown	unknown	unknown	-	-	false	Kräver erfarenhet att leda barnaktiviteter eller lång idrottserfarenhet som ledare
+133ec682df9f5a8973d4cf8bfadc97f3	no_requirement	false	-	-	unknown	unknown	true	B	svenska:fluent	false	Du måste ha körkort Klass B. Körkort klass C är meriterande
+1f5b559bddaee480cd15ac87b1d15718	no_requirement	true	-	-	degree	true	true	B	-	false	Legitimerad yrkeslärare med behörighet; B-körkort; erfarenhet av digitala hjälpmedel
+ae42d0d5bb74ac50bd1056b607ee33a3	no_requirement	false	-	-	unknown	unknown	false	-	-	true	ingen erfarenhet krävs; körkort meriterat, inga krav
+d2030e8ad44133d29eea9fa731d00de2	no_requirement	true	-	-	degree	true	unknown	-	svenska:fluent	false	Universitets-/högskoleutbildning och tidigare arbetslivserfarenhet som ledare (texten avkortad)
+004a7d6545e48d782e1c1e2849ca6258	no_requirement	false	-	-	degree	true	true	-	svenska:fluent	false	Legitimerad fysioterapeut/sjukgymnast med eller utan erfarenhet
+7366ddb14f2f6dca115f7de5ee7097b5	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Tidigare erfarenhet är inget krav; god svenska i tal och skrift
+fbe7007cdb268ccb0c025b5fb88aba5b	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+7a63a2d21e80c35a3ce18a562b47fa3c	no_requirement	false	-	-	unknown	unknown	true	B	svenska:fluent	false	B-körkort; flytande svenska; ingen erfarenhet som förare behövs
+8de067ba85b58d904a4d891f1abc9c35	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+87869ffc7bcf7ecd0af0737995e3b376	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Ingen tidigare erfarenhet av försäljning krävs – vi utbildar dig från grunden
+9d6e35f3357ecf0c79506d46b1284f48	no_requirement	false	-	-	unknown	unknown	true	-	svenska:fluent	false	Tidigare medicinsk erfarenhet är inget krav; körkort och bil krävs
+fa7fa6210beb11eab29d6e02134fee9c	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Experience or no experience; Swedish/EU driver's licence required
+79ed2f0cceac0b5de5687fc96f193909	no_requirement	false	-	-	unknown	unknown	false	-	svenska:basic;engelska:basic	true	ingen erfarenhet krävs, vi utbildar dig; B-körkort meriterande
+732dfbe117b1d7814c76bb654927e571	no_requirement	true	-	-	none	false	unknown	-	-	false	Du har kökserfarenhet; kockutbildning är inget krav
+77bbcf9e264d5f2700fa1947f831c6e7	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+4dcc3dde329340f1d495c65569f3834b	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Experience or no experience; Swedish/EU driver's licence required
+6536cc1e6812873837c9f662a1893b00	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+787b82ec202ed1311ecc2584ea04c2ad	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+8c0a2e3c740eb498728d97884eed94e4	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+32ac404974dd20dc6fa721212d0595bd	no_requirement	true	-	-	unknown	unknown	unknown	-	-	false	Kräver erfarenhet att leda barnaktiviteter eller lång idrottserfarenhet som ledare
+7fefd8e061e06ae6a1b4581f5d855864	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+5aee5796ea0effc822030f2671e8066b	no_requirement	false	-	-	unknown	unknown	unknown	-	-	true	även utan erfarenhet av dessa arbetsuppgifter med rätt inställning
+662cdfb8d7b405e55c060b6654ecc116	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+93e0ef45b32e59714d1b9fd52bfeb459	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	B-körkort för manuell bil är ett krav; Ingen erfarenhet? Vi lär dig
+d564a1e4ba32c65c75937e9c8c68e036	no_requirement	false	-	-	unknown	unknown	true	B	svenska:unspecified	false	Krav: drönarkort A1/A3 samt A2, B-körkort; drönarerfarenhet inget krav
+3f6c0e0008129b8ca4e040baa81e56d5	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+0cf6dcc020f297a70e5fba313ee6cc70	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Tidigare erfarenhet är inget krav; god svenska i tal och skrift
+845afcdc80c8f189f8f8759ff94cc34f	no_requirement	false	-	-	none	false	unknown	-	-	true	Du behöver inte vara utbildad instruktör sedan tidigare – vi utbildar dig
+66175382b3994d2257492d3483a72a8e	no_requirement	false	-	-	unknown	unknown	unknown	-	franska:fluent;engelska:fluent	true	Fluent French (main requirement); previous experience not required; text truncated
+a28b8c336297ddafb24ca7a814bb7e07	no_requirement	true	10	-	unknown	unknown	true	B	svenska:fluent;engelska:fluent	false	ECY-certifikat och minst 10 år i yrket; B-körkort
+afbafacd1f134beceba14e2ab8caaca1	no_requirement	false	-	-	unknown	unknown	unknown	-	-	true	Tidigare säljerfarenhet är inget krav
+918baa69fd5390e1e20a21a2e7d23bcc	no_requirement	false	-	-	unknown	unknown	false	-	svenska:unspecified;engelska:unspecified	true	du behöver ingen erfarenhet; B-körkort och egen bil meriterande
+50f3a33c3f354e41ce37860ee5851641	no_requirement	false	-	-	unknown	unknown	unknown	-	-	true	Ingen tidigare erfarenhet? Ingen fara!
+7e3777ac25156cdde1cb047a8758319b	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+8a732af04fc7fd1e934ade47939ae6ff	no_requirement	false	-	-	postsecondary	false	unknown	-	-	false	Relevant utbildning inom vård och omsorg ses gärna; LSS-erfarenhet meriterande
+e1d6f1a0c87a2aae8de7159f2a82176a	no_requirement	false	-	-	unknown	unknown	false	-	svenska:basic;engelska:basic	true	ingen erfarenhet krävs, vi utbildar dig; B-körkort meriterande
+e2ec83297425ea7bde279c4ee864f1be	no_requirement	true	-	-	none	false	unknown	-	-	false	Det krävs ingen utbildning; erfarenhet av barnomsorg eller relevant bakgrund efterfrågas
+e98054526c8eea422ce08b7c15e5f77e	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Tidigare erfarenhet av försäljning är inget krav – vi utbildar
+a1bcd0abf22f9c0528e91141a862f151	no_requirement	false	-	-	unknown	unknown	unknown	-	-	true	Tidigare erfarenhet är inget krav.
+16d60e6be11d32d104c97480d0c63e3e	no_requirement	false	-	-	unknown	unknown	true	-	svenska:basic;engelska:basic	false	Experience or no experience; Swedish/EU driver's licence required
+ba92e91ef0dfce6692cc29507ec3855c	no_requirement	false	-	-	unknown	unknown	false	-	svenska:basic;engelska:basic	true	ingen erfarenhet krävs, vi utbildar dig; B-körkort meriterande
+1509b7d73a104ac74c46c34dd4ed4588	no_requirement	true	2	-	degree	true	true	-	-	false	Legitimerad sjuksköterska med 2 års erfarenhet; akutvårdserfarenhet ej krav
+2f1e1baf625036995ba5599613051c6d	no_requirement	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Inga förkunskaper krävs, vi utbildar dig!
+518dfd4420d6b2676f36ee88dfb6ebea	explicit	false	-	-	secondary	true	unknown	-	svenska:fluent	false	Gymnasieutbildning krav; erfarenhet endast meriterande
+3331b94223eda10db86e0c3bec9237ec	explicit	true	-	-	unknown	unknown	unknown	-	svenska:fluent;engelska:fluent	false	Erfarenhet av resursplanering och koordinering krävs
+7e24ec499ab9d891159dd89cd28d3c60	explicit	unknown	-	-	unknown	unknown	unknown	-	-	false	Antingen utbildad frisör/barberare eller intresse; inget absolut krav
+299b2997328de87066ab804a8993b1a2	explicit	false	-	-	unknown	unknown	true	B	svenska:basic	false	Svenskt B-körkort och taxiförarlegitimation krav; erfarenhet meriterande
+85c140f8da534ec59207cf29ebb16a12	explicit	true	-	-	unknown	unknown	true	-	svenska:fluent	false	Yrkesvana som rörmokare/VVS krävs; körkort krävs
+ce93bf7a32a715a374e3aa8ba0a8b15d	explicit	true	-	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	Några års HR-erfarenhet och akademisk utbildning krävs
+82f68527f98f8a91aef0dbcbd9f71033	explicit	true	-	-	unknown	unknown	false	-	svenska:fluent	false	Lång arbetslivserfarenhet krävs; städerfarenhet inget krav; körkort ett plus
+7fe8260518e6e6db12e58e1037feac39	explicit	false	-	-	degree	true	true	B	svenska:fluent	false	Legitimation och B-körkort krav; erfarenhet meriterande
+8f0a7740b89c9680255fd31ed0f24958	explicit	true	-	-	unknown	unknown	unknown	-	-	false	Erfarenhet av CNC-arbete och riggning krävs
+92bd828d84d223a7c9a3d83a726b87c4	explicit	true	-	-	unknown	unknown	true	B	svenska:fluent	false	Några års B2B-säljerfarenhet förväntas; B-körkort och flytande svenska krav
+dac90276c1d129a33bdae189b098d6dc	explicit	true	-	-	unknown	unknown	unknown	-	-	false	Erfarenhet av projektkoordinering krävs; utbildning och/eller erfarenhet
+a3528344ef21fb0535e278a30e142cd1	explicit	false	-	-	unknown	unknown	unknown	-	-	true	Lagererfarenhet meriterande men inget krav
+84ca93351ffde7cb1e2d9e92266fa5a1	explicit	false	-	-	secondary	true	unknown	-	svenska:fluent;engelska:fluent	false	Gymnasieexamen krav; industrierfarenhet meriterande
+66184606bf71c8157b104ad70412cbf0	explicit	false	-	-	secondary	true	true	B	svenska:fluent	false	Utbildad fordonsmekaniker och B-körkort krav; erfarenhet meriterande
+58b077e53a49397615ceaa3434c69a22	explicit	false	-	-	unknown	unknown	true	B	-	false	B-körkort och bil krav; butiks-/merchandisingerfarenhet meriterande
+fedc9e66951006dd348f7247ee6af436	explicit	false	-	-	degree	true	true	B	svenska:fluent	false	Veterinärlegitimation och B-körkort krav; erfarenhet meriterande
+7bfa00d92de60413eac4f5a63a3e3f92	explicit	true	2	-	degree	true	true	-	svenska:fluent	false	Legitimation och minst 2 års erfarenhet krav; B-körkort vissa uppdrag
+e860a4c0c1a2a1ac9b784331cb343981	explicit	unknown	-	-	degree	true	unknown	-	-	false	Socionomutbildning krävs; ingen erfarenhet nämnd
+9293001aa91743b6e5b7c66365b01951	explicit	true	-	-	secondary	true	false	-	-	false	Gymnasieutbildning och bred industrierfarenhet; svetslicens önskvärd
+1746f263794838b3930d252f60cdb504	explicit	true	-	-	secondary	true	false	-	-	false	Gymnasieutbildning/motsv. erfarenhet; mekanisk erfarenhet krävs
+ebe5510ff2c701b32953fadc2e749e39	explicit	true	4	-	degree	true	unknown	-	svenska:fluent	false	Akademisk examen och minst 4 års erfarenhet krävs
+dd5a1d36036ffd60c90615a9b14d09cc	explicit	false	-	-	unknown	unknown	false	-	svenska:fluent	false	Kundmottagningserfarenhet meriterande; B-körkort meriterande
+ebf47197b5de2bab71da0c441f7dbf58	explicit	true	-	-	unknown	true	unknown	-	svenska:fluent;engelska:basic	false	Utbildning inom administration och några års erfarenhet krävs
+ab116e1befa918adb02075769b334cb2	explicit	false	-	-	degree	true	true	B	svenska:fluent	false	Legitimation och B-körkort krav; erfarenhet meriterande
+f6d44a04cbc51fae02614076217436c1	explicit	true	-	-	unknown	unknown	false	-	-	false	Erfarenhet av hundar krav; yrkeserfarenhet meriterande; körkort ej krav
+89f69ee71beaddda97eb76f3181fbd23	explicit	true	-	-	unknown	unknown	true	-	svenska:fluent;engelska:fluent	false	Elektronikerfarenhet och giltigt lödcertifikat krävs
+6ef1e481fcb547b280167d19934f46d9	explicit	false	-	-	unknown	unknown	unknown	-	-	true	Erfarenhet meriterande men inget krav; belastningsregister krävs
+b0d40f4b7850dae4393991075534facf	explicit	true	-	-	secondary	true	true	B	svenska:fluent	false	Utbildad/erfaren VVS-montör, Säker Vatten-legitimation och B-körkort krävs
+0c60d368d050598626cb6d1fdf8bbb13	explicit	true	-	-	secondary	true	false	-	-	false	Gymnasieutbildning och erfarenhet av detaljhandeln; truckkort meriterande
+dceff521e5aa3bd6370f8a76c0c11b0f	explicit	false	-	-	unknown	unknown	unknown	-	-	true	Erfarenhet av assistans/vård meriterande men inget krav
+eb00bb67f9405a7ef3544116d9b34f2a	explicit	false	-	-	secondary	false	false	-	svenska:fluent	false	Svenska krav; omvårdnadsutbildning och erfarenhet meriterande
+19b7c00f7c883936c0c3b7e43ad8e267	explicit	false	-	-	unknown	unknown	true	-	-	false	Maskinkort/förarbevis krav; maskinkörning önskvärt
+0f2334643bbd35cd0d749e262e185bb8	explicit	true	-	-	degree	true	false	-	svenska:fluent	false	Högskoleutbildning och ledarskapserfarenhet krävs
+4555b17a1920482b1343132394655858	explicit	false	-	-	secondary	true	true	-	svenska:fluent;engelska:basic	false	Komplett gymnasial utbildning och läkarintyg för sjöfolk krävs
+3e0863e09c72533862e8beebf487a224	explicit	true	-	-	unknown	unknown	false	-	-	false	Krav: kvinna 25+, ej rökare; "Ett KRAV är jobb med intellektuell funktionsnedsättning"
+95eaa5a3b0456ffcaa6e2110c38362eb	explicit	false	-	-	secondary	true	true	-	svenska:fluent	false	Gymnasienivå och körkort krav; teknisk säljerfarenhet meriterande
+6d80f2b0e9018527f2360ab4d8173ffe	explicit	true	-	-	unknown	unknown	unknown	-	svenska:fluent;engelska:fluent	false	Erfarenhet av att leda i produktionsmiljö krävs
+9200d974eece5332fa360e391ff7726d	explicit	false	-	-	secondary	true	unknown	-	svenska:fluent	false	Avslutad gymnasieexamen krav; lokalvårdserfarenhet meriterande
+8b3c912103607336edbacdde5df97217	explicit	false	-	-	degree	true	true	B	-	false	Legitimation och B-körkort krav; erfarenhet av äldre positivt
+fac49c8d778d6bfb460f68315c3c14ca	explicit	false	-	-	unknown	unknown	true	B	svenska:fluent;engelska:fluent	false	Svenska, engelska och B-körkort krav; butikserfarenhet meriterande
+3698b57375cd34daff1b93f34194fe19	explicit	true	3	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	Akademisk examen + 3 år, alternativt 5 års erfarenhet
+4cf161dcf8dca855d91730c4f473a0b3	explicit	true	2	-	unknown	unknown	unknown	-	svenska:fluent	false	Minst 2 års erfarenhet som BMA; PET/CT-erfarenhet ett krav
+a7405966da305767f0e13ade82576e57	explicit	true	-	-	postsecondary	true	true	B	svenska:fluent;engelska:fluent	false	Eftergymnasial utbildning, säkerhetserfarenhet och B-körkort krävs
+fd51b8d679e8766eb801275e1f2858e7	explicit	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Försäljningserfarenhet meriterande men inget krav
+5f4b97641e06aee893ba93fc5009f472	explicit	true	-	-	unknown	unknown	true	B	svenska:fluent;engelska:fluent	false	Erfarenhet av redovisning, B-körkort och språk krav
+ea0002355ed70af91ab6796725bcb970	explicit	true	-	-	unknown	unknown	true	B	-	false	Viss erfarenhet av bygg/VA/VVS och B-körkort krävs
+902018a404c754dcfdd4c739b542a62a	explicit	false	-	-	secondary	true	true	B	svenska:fluent	false	Gymnasiekompetens och B-körkort krävs; laborativ erfarenhet meriterande
+3ca34e4183553a726210ea4076c748cc	explicit	true	-	-	unknown	unknown	false	-	svenska:fluent	false	Yrkeserfarenhet av assistans/vård och flytande svenska krav
+1cd7133db1ff7fae11d96500173649bd	explicit	true	1	-	secondary	true	unknown	-	-	false	Gymnasieexamen/yrkesutbildning och minst 12 månaders kockerfarenhet krav
+f716602457ca836db248c44bba9ce737	explicit	true	-	-	degree	true	true	-	-	false	Lärarlegitimation i svenska och SvA-undervisningserfarenhet krav
+6b250788d98042d5e42daef5b5dccd41	explicit	false	-	-	unknown	unknown	unknown	-	engelska:fluent	true	Tidigare erfarenhet är meriterande, men inget krav. Talar flytande engelska.
+f97a8d62f3eef367fe58b2134ba69174	explicit	true	-	-	unknown	unknown	true	B	-	false	Krav: B-körkort, erfarenhet av fordonsmontering och teknisk utrustning
+a1f9292144c2fa12ed7b6afacf9fec60	explicit	true	-	-	secondary	true	unknown	-	svenska:fluent	false	Utbildad barnskötare eller motsvarande erfarenhet; svenska krävs
+7816426f3cd12b5921924e39546d1606	explicit	false	-	-	unknown	unknown	true	C	svenska:fluent	false	C-körkort, YKB och krankort krävs; erfarenhet meriterande
+88cc443308c7d572ce358cccd6132ba6	explicit	true	-	-	unknown	true	true	-	svenska:fluent	false	Krav: erfarenhet som kökschef/souschef, restaurang- och hygienutbildning, körkort
+8e551dbf5e0385386600b7a7646ae9b6	explicit	true	10	-	unknown	unknown	true	B	-	false	Krav: minst 10 års erfarenhet som snickare samt B-körkort
+833cf55a8f64c2fc511f9a2bce3bcc2d	explicit	true	2	4	degree	true	unknown	-	-	false	2-4 års erfarenhet av VVS-projektering; utbildning från YH eller högskola
+d82b670f45b20314c8e9b5dc94f93d95	explicit	false	-	-	secondary	true	true	-	-	false	Utbildad undersköterska med yrkestitel; yrkesbevis krävs; erfarenhet meriterande
+cb8323a65b28081120efd4cb5f5f6deb	explicit	true	-	-	degree	true	true	-	-	false	Legitimerad sjuksköterska; söker erfarna sjuksköterskor, inga år angivna
+af0035564be77de50145f776ff413505	explicit	true	5	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	Civil-/högskoleingenjörsexamen; minst 5 års erfarenhet av C/C++; svenska och engelska
+51e092b2a038074d062ed91eb7ccbcbd	explicit	false	-	-	unknown	unknown	false	-	-	false	"gärna tidigare erfarenhet från industrin"; travers- och truckkort meriterande
+8f6f53a6deb94ab00e71302d9fa07180	explicit	true	-	-	degree	true	true	-	svenska:fluent	false	Utbildad förskollärare med legitimation; erfarenhet av systematiskt kvalitetsarbete
+c69cf9788d67a62fb9aca678133abc96	explicit	false	-	-	degree	true	true	B	-	false	Legitimerad sjuksköterska och B-körkort krävs; primärvårdserfarenhet meriterande
+b3c1484b2f63dc97ca4dd8e4957a695f	explicit	true	-	-	unknown	unknown	true	B,C1	svenska:fluent;engelska:fluent	false	Manuellt körkort, C1 och A2 truckkort krävs; erfarenhet av lager och logistik
+6c8d5de84653880efe95fb40cd7e1142	explicit	false	-	-	postsecondary	false	true	B	svenska:fluent;engelska:fluent	false	B-körkort samt svenska och engelska obehindrat; eftergymnasial utbildning meriterande
+0491a55ecfaa1ae1c8e827633c2ad68b	explicit	false	-	-	degree	true	true	B	svenska:fluent	false	Legitimerad distriktssköterska; B-körkort är ett krav; palliativ erfarenhet meriterande
+fd0453cc9f51b1759310c03397a130c9	explicit	false	-	-	unknown	unknown	true	B	-	false	Tidigare erfarenhet från industrin är inget krav; B-körkort krävs
+a994dfc50dbf3d9698782030008bd3c3	explicit	true	-	-	secondary	true	true	-	svenska:fluent	false	Utbildning inom vård och omsorg; erfarenhet av omvårdnad och LSS; yrkesbevis
+47419ddb5929caa738dbda8f31804f9e	explicit	true	-	-	degree	true	true	B	svenska:fluent	false	Legitimerad sjuksköterska med erfarenhet av yrket; B-körkort; 3 år gäller bonus
+9c531ea472fe286e6b4f54edb3eb188d	explicit	true	4	-	unknown	unknown	false	B	svenska:fluent	false	Minst 4 års erfarenhet av kallköksarbete; talar och skriver svenska flytande
+53c8288e57998f29fc730cb44509cf70	explicit	true	-	-	secondary	true	true	B,CE	-	false	Gymnasieexamen, erfarenhet av tunga specialtransporter och körkort BECE
+5416dbe027dde65a3baf94a46f1ad773	explicit	true	-	-	unknown	unknown	unknown	-	-	false	Du har tidigare erfarenhet av försäljning; telefonförsäljning meriterande
+87c1842634f9aa4b6827a1105640a829	explicit	unknown	-	-	secondary	true	unknown	-	-	false	Examen från vård- och omsorgsprogrammet eller pågående vårdstudier
+803398fca3f71be2c2917339cdf85e2c	explicit	true	1	-	unknown	unknown	true	-	svenska:fluent;engelska:fluent	false	Minst ett års erfarenhet av digitala nätverk; CCNA; flytande svenska och engelska
+de102ef235b393411416f9583a5cc5a2	explicit	false	-	-	degree	true	true	-	-	false	Utbildad specialpedagog och legitimerad lärare; lärarerfarenhet meriterande
+e8650fdf9401809cea863a1a436d83d7	explicit	unknown	-	-	secondary	true	false	-	svenska:fluent	false	Kräver examen från stödassistent-/vård- och omsorgsprogrammet; körkort meriterande
+93d7876cf776b9072b64c7d9f61690bd	explicit	true	-	-	unknown	unknown	true	-	svenska:fluent	false	"några års erfarenhet av kantpressar"; svenska, ritningsläsning, truckkort
+01367c7adf19f5c542a9764d5f6707b0	explicit	false	-	-	unknown	unknown	unknown	-	svenska:fluent	true	Erfarenhet av försäljning eller bygg är ett plus, inget krav; svenska krävs
+857d602ff488b43e940d25685512bfa2	explicit	true	-	-	unknown	true	true	B	-	false	Erfarenhet av VS-arbete, relevant utbildning med VVS-certifikat och B-körkort
+b69291bd9e7b8f6e73522aab3ec03d5f	explicit	true	-	-	postsecondary	true	true	B	svenska:fluent;engelska:fluent	false	Eftergymnasial utbildning; erfarenhet av servo/PLC; svenska och engelska; B-körkort
+91576d403f6dbf2f9a6f834de5cdd9c9	explicit	true	-	-	unknown	unknown	true	-	svenska:fluent	false	Veteran med lång arbetslivserfarenhet; körkort och svenska krävs
+4bd0042efcf7761f28493e2f917d8b75	explicit	true	-	-	secondary	true	true	B	svenska:fluent	false	Utbildad elektriker med ECY-certifikat eller motsvarande; några års erfarenhet; B
+0604f458efe3c1ecba486e12f317ffa7	explicit	true	-	-	unknown	unknown	true	B	svenska:fluent	false	Erfarenhet alternativt utbildning i branschen; körkort B; svenska i tal och skrift
+067760c03954f8538c66e78fe8845428	explicit	true	-	-	unknown	unknown	unknown	-	engelska:fluent	false	Kunskap inom agronomi via utbildning och/eller erfarenhet; engelska i tal och text
+f73d0e32c7db9a98ca616cc30c20895b	explicit	unknown	-	-	degree	true	true	-	-	false	Optikerlegitimation krävs; DO/magisterexamen inte ett krav; ingen erfarenhet angiven
+aeb04021938aeb1fd95d4523f78789eb	explicit	true	2	-	degree	true	true	-	svenska:fluent	false	Legitimerad fysioterapeut med två års erfarenhet; erfarenhet av kommunal vård
+873ee655a4179d4fd956eeaa3fd4c00c	explicit	true	-	-	unknown	unknown	unknown	-	svenska:fluent	false	Du har erfarenhet av telefonförsäljning eller B2B-försäljning; inte för nybörjare
+9661f65f1357970cea6023166ec43ccf	explicit	true	-	-	secondary	true	true	B	svenska:fluent	false	Utbildning och gedigen erfarenhet som elektriker; AL- eller A-auktorisation; B-körkort
+cac02cd91dc47a7d4567003d55b94be4	explicit	true	-	-	unknown	unknown	unknown	-	-	false	Erfarenhet av att ha passat barn 0-6 år självständigt krävs
+c8cfad9a672eecbd37013fab9ef7e11a	explicit	false	-	-	degree	true	true	B	svenska:fluent	false	Legitimerad sjuksköterska; B-körkort är ett krav; vårderfarenhet meriterande
+afaa63d016f99f51d26012009d1bcb7f	explicit	false	-	-	degree	true	true	-	-	false	Specialistläkare i barn- och ungdomspsykiatri; specialistläkarbevis ska bifogas
+cb81db2575cb0edad02feddff59c16f3	explicit	true	5	-	postsecondary	true	unknown	-	-	false	Minst fem års erfarenhet av redovisning; eftergymnasial utbildning i ekonomi
+9faeac6212a3d2d5e967c0ae3f3c667e	explicit	true	-	-	degree	true	unknown	-	-	false	Doktorsexamen krävs; erfarenhet av forskning inom området; examen inom 3 år
+9ff9cb0fec957ab67544652e7e454c95	explicit	true	2	-	unknown	unknown	unknown	-	-	false	Minst 2 års erfarenhet av telemarketing, innesälj eller mötesbokning
+54ddc3f69674e52843723cc1ff141c6a	explicit	false	-	-	degree	true	unknown	-	svenska:fluent	false	Läkarexamen; nyexaminerad läkare välkomnas; svenska språket behärskas väl
+45ffce9ecd7f90cc528bce0e4dd62dde	explicit	true	-	-	unknown	unknown	true	B	svenska:fluent	false	Erfarenhet av administration/HR/rekrytering; svenska; B-körkort krävs
+590589784be2bfe381bc8869c637ce77	explicit	true	3	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	Civil-/högskoleingenjörsexamen; minst tre års erfarenhet inom industri; kemi
+ac02c78d9d67d31418c6020105d2d1dd	explicit	true	2	-	unknown	unknown	true	B	-	false	Minst två års erfarenhet av larm och passage; B-körkort; larmteknikercert meriterande
+15c21f9acd0697b9802016750a2fae9b	explicit	false	-	-	degree	true	true	-	-	false	Legitimerad sjuksköterska; nyexaminerade välkomnas; kirurgisk erfarenhet meriterande
+4f184871aaa4b30e61a296ca333a04a4	explicit	true	-	-	unknown	unknown	true	B	svenska:fluent;engelska:fluent	false	"erfarna städerskor" med B-körkort; ska kunna tala svenska och engelska
+9fb4cbf7f28423b1f019ecdf017737e3	no_section	true	-	-	unknown	unknown	unknown	-	-	false	proven Automotive industry experience; QNX/Embedded Linux
+87601b3f9dd70c14f6b6a8933d946410	no_section	true	-	-	degree	false	unknown	-	-	false	erfarenhet krävs; bachelor endast meriterande
+b3eed79fa60a926df21b8f7a70bad108	no_section	true	-	-	unknown	unknown	unknown	-	-	false	significant experience in Learning & Development
+163458e7eace71ea0d6b20ed7b1dcf45	no_section	true	3	5	degree	true	unknown	-	-	false	Bachelor's degree; 3-5 years B2B marketing
+dbbd90b09359e6b94a95877c29e2f307	no_section	false	-	-	unknown	unknown	unknown	-	-	true	learn the job step by step; inga krav
+91532caa5acc845227c61fe04921c1ed	no_section	false	-	-	unknown	unknown	unknown	-	-	false	CV-krav avvisas; eget bolag/F-skatt krävs
+3f67adb14b3921afb0abc2260cfbb507	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	allmän bemanningsannons; inga uttryckliga krav
+0138d083e6de2dd064c36edb755cfc10	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	mycket kort annons; inga krav angivna
+a7bfa121e6932834c87a6f3c0a5a1548	no_section	false	-	-	unknown	unknown	unknown	-	engelska:fluent	false	early-career; professional fluency in English
+c367ea0de8b0dfc15ba637124b75ac8c	no_section	true	-	-	secondary	true	unknown	-	engelska:fluent	false	upper-secondary education; erfarenhet av installation
+2950e7cab9873eeb0b4863f7d6b3ee03	no_section	false	-	-	degree	true	true	B	engelska:fluent	false	B-körkort krävs; examen förväntas
+67059933ef355f41aeb0c5a31b319ac0	no_section	unknown	-	-	unknown	unknown	unknown	-	svenska:fluent	false	god svenska krävs; inga erfarenhetskrav
+e862560606c17acea6bbe67515f78ee2	no_section	true	-	-	degree	true	unknown	-	engelska:fluent	false	MSc/PhD; hands-on LC-MS experience
+36fe00c80e442b8390ed0573c462c111	no_section	false	-	-	degree	true	unknown	-	engelska:fluent	false	second-cycle qualification; research experience merit
+714c205f9c171d1a88f908921dc2fff6	no_section	true	-	-	degree	true	unknown	-	engelska:fluent	false	PhD eller master + några års erfarenhet
+b141b325c05c41d496b901c2cfe62dbd	no_section	true	-	-	degree	true	true	-	engelska:fluent	false	specialist certification; erfarenhet av alla åldrar
+8abfa82c9cf560c8e57b8013ef578d5b	no_section	true	-	-	unknown	unknown	unknown	-	engelska:fluent	false	must have iOS development experience
+7c65c07b975d80f334284f49e380124b	no_section	true	-	-	unknown	unknown	unknown	-	-	false	bör ha erfarenhet som ledare i restaurang
+f094ba1b5f88c73d4a54c7b1017f78c9	no_section	false	-	-	unknown	unknown	unknown	-	-	false	rekryteringserfarenhet 'highly desirable'
+a61eaf467aa6a297cb7fbe87a0b3f111	no_section	true	-	-	unknown	unknown	unknown	-	-	false	kräver 'solid delivery experience'
+c5b2b8bdb65380500dd3987dbe194253	no_section	true	1	-	secondary	false	unknown	-	engelska:fluent	false	1 year manufacturing experience; high school a plus
+935038650cc4c4f83cc36b1fc0dc7ca6	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	inga krav angivna; endast arbetsuppgifter
+8fd004419542128153ffd5aa94690cf9	no_section	true	-	-	degree	true	unknown	-	-	false	Master's degree; substantial project experience (trunkerad)
+fd8eea63643c04beb10fb156e6ad6381	no_section	true	-	-	unknown	unknown	unknown	-	svenska:unspecified;engelska:unspecified	false	some dishwashing/service experience; svenska eller engelska
+4b6aedc8b8d6e3ac2155f8003c339a21	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	texten avkortad (365 tecken); inga krav synliga
+68a27e9830dd07fc3c8671a5dd60111a	no_section	false	-	-	unknown	unknown	unknown	-	-	true	learn the job step by step; inga krav
+99345cc165280b7b16ca73c9451b0614	no_section	true	-	-	unknown	unknown	unknown	-	-	false	erfarenhet av Salesforce/Power BI/Gong/Jira
+a79362cf67905450b818ceac1b870535	no_section	false	-	-	unknown	unknown	unknown	-	-	true	du behöver inte ha jobbat på restaurang; vi lär dig
+6aa13d3a9c47d0255b6e94ffd22395db	no_section	true	-	-	unknown	unknown	unknown	-	svenska:fluent;engelska:fluent	false	erfarenhet av feasibility studies; svenska och engelska
+4ce8a98b90e8fd025a7936b205e917b1	no_section	false	-	-	unknown	unknown	unknown	-	-	true	learn the job step by step; inga krav
+a0dc9da2b5a43a80f151d8fe32030138	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	inga uttryckliga krav; 'börja din karriär'
+db5010c96d3569845f32083adf5cf8b7	no_section	unknown	-	-	unknown	unknown	unknown	-	svenska:fluent	false	god svenska; utdrag ur belastningsregistret
+42c611bc28d8334c5f8c4b3a7f368915	no_section	true	8	-	degree	true	unknown	-	engelska:fluent	false	minimum 8 years; bachelor/master; fluent English
+ed68ddd2d16e490468329187748d931d	no_section	false	-	-	unknown	unknown	unknown	-	-	false	'prior experience ... not required'; texten avkortad
+2cc92988922a3c90752cdabd6e301f4d	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	inga erfarenhetskrav; matlagning ett plus
+589b26e3d2e8cc2e58cfa95ad9a21112	no_section	true	3	5	degree	true	unknown	-	engelska:fluent;franska:fluent	false	3-5 års erfarenhet; university degree; engelska+franska
+ae2324affe7eace3f6a23007c7036242	no_section	true	-	-	unknown	unknown	true	-	engelska:fluent	false	previous sales communication experience; driver's licence
+159069ed62c8ca30027204cb01515b84	no_section	unknown	-	-	degree	true	true	-	-	false	legitimerad sjuksköterska; legitimation krävs
+b26b99701ba247ba5a60c000645a999c	no_section	true	-	-	unknown	true	true	B	svenska:fluent;engelska:fluent	false	erfarenhet av snickeri; B-körkort; svenska och/eller engelska
+39fdb494bd7715e7bd00aa9617f9e854	no_section	true	2	-	unknown	true	unknown	-	-	false	at least two years; teknisk utbildning krävs
+968f611df4c7abb159dcd8890695231f	no_section	false	-	-	unknown	unknown	unknown	-	-	true	välkomnar alla erfarenhetsnivåer; vana vid dokumentverktyg
+34415883869da407c418a6d8a91bbd78	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	mycket kort annons; inga krav angivna
+4185a79d410eb69224d1531c5faf8d7c	no_section	true	5	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	at least 5 years; bachelor's degree; svenska+engelska
+8bdb188553072e6171cc8ccabfe3a56b	no_section	true	-	-	unknown	unknown	unknown	-	-	false	'erfaren mekaniker'; gedigen mekanisk grund
+091088bd26aec87274263ed52693d473	no_section	true	15	-	degree	true	true	-	engelska:fluent	false	15+ years; engineering degree; driving license
+f869bc84a56b33842bb75797b7dd3c4f	no_section	true	-	-	unknown	unknown	unknown	-	engelska:fluent	false	several years product management; fluent English
+d74614ba44b9f2e7f76a16cd1c7ebf7f	no_section	true	-	-	unknown	unknown	true	-	engelska:unspecified;svenska:unspecified	false	cleaning staff with experience; driver license; eng+svenska
+b4e8c431e5f1dd876ff70f356d8ab784	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	inga erfarenhetskrav; pälsdjur/allergi
+82cecd0ca79dff68de83b9f264a99b81	no_section	true	-	-	unknown	unknown	unknown	-	-	false	extensive experience leading industrialization
+5a86505768f5913a834c2c20612f7728	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	spontanansökan; inga krav angivna
+f62b5dc9ad1c0c1d4bb454c41c5e1fce	no_section	true	-	-	degree	true	unknown	-	engelska:fluent	false	degree required; hands-on robot experience; fluent English
+2193e2112795d97f714975202e8ce84d	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no requirements stated; seasonal planting/harvest tasks only
+be2fb799f7e155606b1106ef60037198	no_section	true	-	-	unknown	true	unknown	-	-	false	unpaid internship; must be enrolled in a programme; some game engine experience
+cd606d64fca9afd8eb0c5a99bfef76a9	no_section	unknown	-	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	underläkare role (medical degree); goda kunskaper i svenska och engelska
+8d9595cb33e4f8982b0349c1d39a3ec4	no_section	unknown	-	-	degree	true	unknown	-	engelska:fluent	false	Master's degree required; no biology background required; English proficiency
+253ac584385c471c8dae0d0d3761d784	no_section	true	-	-	unknown	unknown	unknown	-	engelska:fluent	false	professional experience in relevant positions; Drupal/CMS; excellent English
+b83816ed058d38231e243b431a997ede	no_section	true	-	-	unknown	unknown	unknown	-	-	false	extensive creator/influencer marketing experience; text truncated at 5000 chars
+6dfeb870b6b765363b19207cffb48ef2	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no requirements stated; garden maintenance task list only
+ee24d7d5392a8c4f5d3538a7eda89778	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	very short ad; seeks a proffs VD but states no requirements
+1a328ecfa3104c0ad84452cb231ef62a	no_section	true	-	-	unknown	unknown	unknown	-	-	false	Erfaren, självgående renoverare söker
+af1c5e22087518101794a516bc7b5089	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	entry requirements deferred to syllabus; expertise in Korean/Japanese studies
+f056222426bf762af0963d9d88fef890	no_section	true	-	-	degree	true	unknown	-	svenska:fluent	false	Erfaren tandhygienist; goda kunskaper i svenska i tal och skrift
+e049f3ea9b2f1d7127be6a1570b4ff08	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	seeks competent hudterapeuter; no explicit experience or education requirement
+8c6e489863faa38a3a69f4620fe98f24	no_section	false	-	-	unknown	unknown	false	-	svenska:fluent	false	lager experience and truckkort only preferred ('vi ser gärna'); Swedish required
+2e27defeb09d1a3c010ea74c842c4d5b	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no experience or licence stated; weekend availability and service required
+71324ef7dc813dff466540b66e0ac98b	no_section	unknown	-	-	degree	true	unknown	-	-	false	utbildad musiklärare required; no explicit experience requirement
+d84aedaea6d2993e4f0c540f872af351	no_section	true	-	-	none	false	false	-	-	false	experience managing technical programmes; degree/certification explicitly not needed
+1c162dd442134b8b485ffb9f0bac5877	no_section	true	3	5	degree	true	unknown	-	danska:fluent;svenska:fluent;engelska:fluent	false	Bachelor's degree; 3-5 years PV experience; fluent Danish/Swedish/English
+d32db75512f9d6a470cc04f8ed94426d	no_section	true	-	-	unknown	false	unknown	-	svenska:fluent;engelska:fluent	false	manufacturing leadership experience required; technical education meriting
+de750c288aa54a75c0191dbbecff5474	no_section	true	-	-	unknown	unknown	unknown	-	-	false	Experienced in creating high-quality VFX for games
+6b17ece65f87ca62a4d93d0a3ee3dc56	no_section	true	-	-	unknown	true	unknown	-	engelska:fluent	false	technical/vocational education required (level unspecified); sprinkler experience
+5f2012a90e9f633ae374f12866aca668	no_section	false	-	-	unknown	unknown	false	B	engelska:basic	true	'No requirements for previous experience'; B licence only appreciated
+f7ec12a4653e014458140e1940a94c8a	no_section	true	-	-	unknown	unknown	unknown	-	svenska:fluent;engelska:fluent	false	project management experience; strong Swedish and English required
+a367d8b23defbcbd8acb937487cee9b1	no_section	true	-	-	unknown	unknown	unknown	-	svenska:fluent;engelska:fluent	false	'several years' IT service desk experience; fluent Swedish required
+9ae77e497cd68a42e7f45e140bd1dade	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no requirements stated; short ad about Uber/Bolt driving
+d5aa09d73ccb8d0ca6f4fe91652b57db	no_section	false	-	-	unknown	unknown	true	B	svenska:fluent;engelska:fluent	false	B licence held 6 months required; delivery experience not required
+e4233416f8374806489de98062fa8319	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	entry requirements deferred to syllabus; areas of advantage only
+b9e7a8e74ac28ec3d08cabccdc27f5ea	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	open application; no requirements stated
+1481ba4c5b97645e9c8098dfddb78d00	no_section	true	-	-	unknown	false	true	B	-	false	pig production experience and B licence required; agricultural education meriting
+0e88f87d67c61cb6afc61c07f5926e4e	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	unpaid student internship; studies only a possibility; no explicit requirements
+3aacf81842f8443cb914cfd75ed7cc3f	no_section	false	-	-	unknown	unknown	unknown	-	-	false	'gärna erfaren hudterapeut' - experience preferred only
+8ede14d7abf0196e64d261746bfd95c6	no_section	true	-	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	engineering degree; technical PM experience; fluent Swedish and English
+18458c7cd7c9ce7c0f521cbe8827a101	no_section	true	-	-	unknown	unknown	unknown	-	-	false	expects leading ME&P engineering across major plant areas; text truncated
+edcc89be3efd4d411c412422705ed20e	no_section	true	-	-	unknown	unknown	unknown	-	-	false	early-career role; 'experience building with Claude Code' listed; no years
+c7bb77d1cc14c8e883533154ff25d583	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	short ad; no requirements stated
+453d87d7e9b06d3a77a6b7654aeaa58d	no_section	true	1	-	unknown	unknown	unknown	-	-	false	'At least 1 year of work experience as a Nail Technician'
+134424d066b10e3c8f9ce8aaa1774357	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	responsibilities only; no explicit requirements stated
+346205198b86f00f402a8ede17cc2c08	no_section	false	-	-	degree	true	unknown	-	engelska:fluent	false	Master's degree and English B/6 required; cell culture experience is a merit
+04c8295923d775f957473b6ba1229138	no_section	true	-	-	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	engineering degree; industrial instrumentation experience; fluent Swedish
+d682e0d2f2ec50a4217027d8aa960164	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	seeks a skilled florist; no explicit experience or education stated
+7a52a288188d6d50cc7c6f2ec2387d55	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	text truncated at 5000 chars; no explicit applicant requirements visible
+de923f7d8502b2689e2eef2180347aeb	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no requirements stated; intro and on-the-job training offered
+f346535a9c67590d67fb9d3031509d8d	no_section	true	-	-	unknown	unknown	unknown	-	-	false	'senior profile with experience' establishing integration capabilities; truncated
+9c3fd664b07ed3ae9455c507297535d5	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	no requirements stated; seasonal forest planting work
+e5dcb0b09f32b4f15c9804a0d3d0f20a	no_section	false	-	-	unknown	unknown	unknown	-	-	false	'Experience or strong transferable foundations' - experience optional; lead role
+965e7f2479e1147e8d7b48524511e2a0	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	personal qualities and teamwork only; no experience requirement
+f3261b2d0ee6c04ab0fdf2d3b6cf9950	no_section	true	1	3	degree	true	unknown	-	svenska:fluent;engelska:fluent	false	Law degree; 1-3 years legal experience; English and Swedish required
+8e192fcaa8828efdd8764acc3307d1a2	no_section	unknown	-	-	unknown	unknown	unknown	-	-	false	language skills only preferred ('det är bra om'); no experience stated
+0e21acee40fd46df5240caa576260de0	no_section	true	-	-	unknown	unknown	unknown	-	-	false	'passar dig som har tidigare erfarenhet' som nagelterapeut
+a2b568ce526a3f842a2702b8ac20b44e	no_section	true	2	3	unknown	unknown	unknown	-	engelska:fluent	false	2-3 years data analysis experience; effective English required

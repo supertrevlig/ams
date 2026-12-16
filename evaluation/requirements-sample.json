@@ -1,0 +1,1802 @@
+[
+  {
+    "ad_id": "0b85a86e516ebfa97256835cd0d48691",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 4121
+  },
+  {
+    "ad_id": "315f09c8af99a6e370e56f4f5874a973",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4573
+  },
+  {
+    "ad_id": "af239c2c9d9e0b51573199c9fe7b365b",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "1653d344afe51bfcba957e40fec2b8d9",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1718
+  },
+  {
+    "ad_id": "11bfa662e96d8b72f98273c0c1a5fb4a",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 3420
+  },
+  {
+    "ad_id": "f3e368a097558af14190850b5e70a2c3",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 4211
+  },
+  {
+    "ad_id": "431af789543b5bad2289e742e68c7ae3",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 1429
+  },
+  {
+    "ad_id": "d0ece964df83bce7673bb15975a7995a",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2232
+  },
+  {
+    "ad_id": "072aa9f790350d8cd759fa2790a20d20",
+    "stratum": "no_requirement",
+    "occupation_field": "Data/IT",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "6f2d9161d8e0812171cf55f9763372b4",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 3512
+  },
+  {
+    "ad_id": "38f117f6eef775d7a326a2bc9c657999",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4761
+  },
+  {
+    "ad_id": "313fbcd64f34f6964b94e6f72a20cbe5",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 3539
+  },
+  {
+    "ad_id": "539ee3cad18b098c5608a0f81ac04859",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1771
+  },
+  {
+    "ad_id": "f1399ad5cf947417f66350a0c76942d5",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "cf72d47c1f1658a1974d806686a25268",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2764
+  },
+  {
+    "ad_id": "56ea0c98edd0e1d456f15a5d78edb108",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1747
+  },
+  {
+    "ad_id": "7677de8f5e1e53c68a0e7f178e865bae",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 803
+  },
+  {
+    "ad_id": "f9ff27e0dad4653cefdfdc14d6a3145e",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "c23681a876dc164cd3a8fbb47085029e",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1530
+  },
+  {
+    "ad_id": "9d3ea7ba92c4cdc270762f172cf75fa7",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 1633
+  },
+  {
+    "ad_id": "232aa5f9ac2e02d3f7b893d5efe6a115",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 3865
+  },
+  {
+    "ad_id": "0f4fdf7e6c431ca2f65f3a6cf499395c",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2346
+  },
+  {
+    "ad_id": "3cbcb7256449ff76b45e521f5dcedb94",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2797
+  },
+  {
+    "ad_id": "c0da47a0b6f803eca682e92d63809d67",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "2c406a962318e07d776656fa88d4d326",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1718
+  },
+  {
+    "ad_id": "2ecdf63d1972c9f56994a1950dfa8047",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1982
+  },
+  {
+    "ad_id": "bb0162368a70bc27ffa26b97825c94cc",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 3325
+  },
+  {
+    "ad_id": "282f9095852bab39d661de225bc5abed",
+    "stratum": "no_requirement",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 4570
+  },
+  {
+    "ad_id": "c9719110c8a051cfaa23439da4be22e6",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2462
+  },
+  {
+    "ad_id": "0e15b6d01cf3480883e73319d96a553e",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 449
+  },
+  {
+    "ad_id": "249f21197b5481b125c89c43f4c116ba",
+    "stratum": "no_requirement",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 1831
+  },
+  {
+    "ad_id": "6d18233bcbc746e7bb0d27954486f1de",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "d5cd27e5bde9078eb4b028ee974c624e",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "5609f3f8188c8fdd2b2adb248331b1a7",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2346
+  },
+  {
+    "ad_id": "5614a959f1173aa3c3e1ee2cab07dd13",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "c974391a4b0ca8e87a4ea2ee865739e4",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "5f85412e9820f8e49b8cc3ec73048f3c",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "7b139ca6856df41a0102d7aa54931e17",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "9c182db49e5090663e12fa90fba6d607",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1888
+  },
+  {
+    "ad_id": "01ef867b4caf4fb9305a971c559f72f3",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2195
+  },
+  {
+    "ad_id": "eaf14c82de6a97f64123a25110a0d4ea",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "d812fe60c41851d8dc88460e3e69f9ec",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 811
+  },
+  {
+    "ad_id": "bba4cfc30c2ea8cb3f7e5ac62a1c075f",
+    "stratum": "no_requirement",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 4273
+  },
+  {
+    "ad_id": "05a1c089a9fdd7642aaedc1c93ea1809",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4573
+  },
+  {
+    "ad_id": "84702e9ec368794f0112e529976fe333",
+    "stratum": "no_requirement",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "f061a96be3b5d6c177e7caddb12867d2",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2232
+  },
+  {
+    "ad_id": "c25107e6e8f207b7c8c5901bc0934e3d",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2522
+  },
+  {
+    "ad_id": "70cc4cfe8e097c483933f300c63feb6c",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "70e0f308ff015cc7697d54fdfcb3c423",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "a6239d0583b8881f9f345b54b0ba8049",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 4526
+  },
+  {
+    "ad_id": "8402225e12cd5c0f0657b2ccd5500187",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1380
+  },
+  {
+    "ad_id": "030c9872bf4dc9b028dba5b29bab0b2c",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2912
+  },
+  {
+    "ad_id": "49c8f381f671cd416b91fb1651cd8bec",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "5e6b47b953f00c9f95c73a2cdedf4474",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1802
+  },
+  {
+    "ad_id": "e1e18ce56f3d921a4613060466565935",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "309a47218138cbfe992d61047517f7f8",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 754
+  },
+  {
+    "ad_id": "1e5effabd358545aaef9f452e7ac2802",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2346
+  },
+  {
+    "ad_id": "133ec682df9f5a8973d4cf8bfadc97f3",
+    "stratum": "no_requirement",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 1107
+  },
+  {
+    "ad_id": "1f5b559bddaee480cd15ac87b1d15718",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 4216
+  },
+  {
+    "ad_id": "ae42d0d5bb74ac50bd1056b607ee33a3",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 2000
+  },
+  {
+    "ad_id": "d2030e8ad44133d29eea9fa731d00de2",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "004a7d6545e48d782e1c1e2849ca6258",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3189
+  },
+  {
+    "ad_id": "7366ddb14f2f6dca115f7de5ee7097b5",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3945
+  },
+  {
+    "ad_id": "fbe7007cdb268ccb0c025b5fb88aba5b",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "7a63a2d21e80c35a3ce18a562b47fa3c",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 803
+  },
+  {
+    "ad_id": "8de067ba85b58d904a4d891f1abc9c35",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "87869ffc7bcf7ecd0af0737995e3b376",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1420
+  },
+  {
+    "ad_id": "9d6e35f3357ecf0c79506d46b1284f48",
+    "stratum": "no_requirement",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2823
+  },
+  {
+    "ad_id": "fa7fa6210beb11eab29d6e02134fee9c",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "79ed2f0cceac0b5de5687fc96f193909",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4573
+  },
+  {
+    "ad_id": "732dfbe117b1d7814c76bb654927e571",
+    "stratum": "no_requirement",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 3177
+  },
+  {
+    "ad_id": "77bbcf9e264d5f2700fa1947f831c6e7",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "4dcc3dde329340f1d495c65569f3834b",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "6536cc1e6812873837c9f662a1893b00",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2231
+  },
+  {
+    "ad_id": "787b82ec202ed1311ecc2584ea04c2ad",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "8c0a2e3c740eb498728d97884eed94e4",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2233
+  },
+  {
+    "ad_id": "32ac404974dd20dc6fa721212d0595bd",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2493
+  },
+  {
+    "ad_id": "7fefd8e061e06ae6a1b4581f5d855864",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2232
+  },
+  {
+    "ad_id": "5aee5796ea0effc822030f2671e8066b",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "662cdfb8d7b405e55c060b6654ecc116",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "93e0ef45b32e59714d1b9fd52bfeb459",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 3530
+  },
+  {
+    "ad_id": "d564a1e4ba32c65c75937e9c8c68e036",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 3839
+  },
+  {
+    "ad_id": "3f6c0e0008129b8ca4e040baa81e56d5",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2195
+  },
+  {
+    "ad_id": "0cf6dcc020f297a70e5fba313ee6cc70",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3945
+  },
+  {
+    "ad_id": "845afcdc80c8f189f8f8759ff94cc34f",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2745
+  },
+  {
+    "ad_id": "66175382b3994d2257492d3483a72a8e",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "a28b8c336297ddafb24ca7a814bb7e07",
+    "stratum": "no_requirement",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 2812
+  },
+  {
+    "ad_id": "afbafacd1f134beceba14e2ab8caaca1",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1726
+  },
+  {
+    "ad_id": "918baa69fd5390e1e20a21a2e7d23bcc",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 2343
+  },
+  {
+    "ad_id": "50f3a33c3f354e41ce37860ee5851641",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1309
+  },
+  {
+    "ad_id": "7e3777ac25156cdde1cb047a8758319b",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "8a732af04fc7fd1e934ade47939ae6ff",
+    "stratum": "no_requirement",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "e1d6f1a0c87a2aae8de7159f2a82176a",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4573
+  },
+  {
+    "ad_id": "e2ec83297425ea7bde279c4ee864f1be",
+    "stratum": "no_requirement",
+    "occupation_field": "Pedagogik",
+    "text_chars": 1711
+  },
+  {
+    "ad_id": "e98054526c8eea422ce08b7c15e5f77e",
+    "stratum": "no_requirement",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2166
+  },
+  {
+    "ad_id": "a1bcd0abf22f9c0528e91141a862f151",
+    "stratum": "no_requirement",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 1614
+  },
+  {
+    "ad_id": "16d60e6be11d32d104c97480d0c63e3e",
+    "stratum": "no_requirement",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1867
+  },
+  {
+    "ad_id": "ba92e91ef0dfce6692cc29507ec3855c",
+    "stratum": "no_requirement",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 4573
+  },
+  {
+    "ad_id": "1509b7d73a104ac74c46c34dd4ed4588",
+    "stratum": "no_requirement",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 2166
+  },
+  {
+    "ad_id": "2f1e1baf625036995ba5599613051c6d",
+    "stratum": "no_requirement",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2229
+  },
+  {
+    "ad_id": "518dfd4420d6b2676f36ee88dfb6ebea",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2182
+  },
+  {
+    "ad_id": "3331b94223eda10db86e0c3bec9237ec",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2841
+  },
+  {
+    "ad_id": "7e24ec499ab9d891159dd89cd28d3c60",
+    "stratum": "explicit",
+    "occupation_field": "Kropps- och skönhetsvård",
+    "text_chars": 1391
+  },
+  {
+    "ad_id": "299b2997328de87066ab804a8993b1a2",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1413
+  },
+  {
+    "ad_id": "85c140f8da534ec59207cf29ebb16a12",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 1845
+  },
+  {
+    "ad_id": "ce93bf7a32a715a374e3aa8ba0a8b15d",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 4627
+  },
+  {
+    "ad_id": "82f68527f98f8a91aef0dbcbd9f71033",
+    "stratum": "explicit",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 2441
+  },
+  {
+    "ad_id": "7fe8260518e6e6db12e58e1037feac39",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "8f0a7740b89c9680255fd31ed0f24958",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 2931
+  },
+  {
+    "ad_id": "92bd828d84d223a7c9a3d83a726b87c4",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "dac90276c1d129a33bdae189b098d6dc",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 4966
+  },
+  {
+    "ad_id": "a3528344ef21fb0535e278a30e142cd1",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 2716
+  },
+  {
+    "ad_id": "84ca93351ffde7cb1e2d9e92266fa5a1",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 1212
+  },
+  {
+    "ad_id": "66184606bf71c8157b104ad70412cbf0",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "58b077e53a49397615ceaa3434c69a22",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 3541
+  },
+  {
+    "ad_id": "fedc9e66951006dd348f7247ee6af436",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 4114
+  },
+  {
+    "ad_id": "7bfa00d92de60413eac4f5a63a3e3f92",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 2670
+  },
+  {
+    "ad_id": "e860a4c0c1a2a1ac9b784331cb343981",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2657
+  },
+  {
+    "ad_id": "9293001aa91743b6e5b7c66365b01951",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 1181
+  },
+  {
+    "ad_id": "1746f263794838b3930d252f60cdb504",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 4623
+  },
+  {
+    "ad_id": "ebe5510ff2c701b32953fadc2e749e39",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3328
+  },
+  {
+    "ad_id": "dd5a1d36036ffd60c90615a9b14d09cc",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1755
+  },
+  {
+    "ad_id": "ebf47197b5de2bab71da0c441f7dbf58",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 4417
+  },
+  {
+    "ad_id": "ab116e1befa918adb02075769b334cb2",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3563
+  },
+  {
+    "ad_id": "f6d44a04cbc51fae02614076217436c1",
+    "stratum": "explicit",
+    "occupation_field": "Säkerhet och bevakning",
+    "text_chars": 2802
+  },
+  {
+    "ad_id": "89f69ee71beaddda97eb76f3181fbd23",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 3316
+  },
+  {
+    "ad_id": "6ef1e481fcb547b280167d19934f46d9",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2996
+  },
+  {
+    "ad_id": "b0d40f4b7850dae4393991075534facf",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 2755
+  },
+  {
+    "ad_id": "0c60d368d050598626cb6d1fdf8bbb13",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2368
+  },
+  {
+    "ad_id": "dceff521e5aa3bd6370f8a76c0c11b0f",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2422
+  },
+  {
+    "ad_id": "eb00bb67f9405a7ef3544116d9b34f2a",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 4632
+  },
+  {
+    "ad_id": "19b7c00f7c883936c0c3b7e43ad8e267",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 1186
+  },
+  {
+    "ad_id": "0f2334643bbd35cd0d749e262e185bb8",
+    "stratum": "explicit",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "4555b17a1920482b1343132394655858",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 3677
+  },
+  {
+    "ad_id": "3e0863e09c72533862e8beebf487a224",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2588
+  },
+  {
+    "ad_id": "95eaa5a3b0456ffcaa6e2110c38362eb",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "6d80f2b0e9018527f2360ab4d8173ffe",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 3700
+  },
+  {
+    "ad_id": "9200d974eece5332fa360e391ff7726d",
+    "stratum": "explicit",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 3976
+  },
+  {
+    "ad_id": "8b3c912103607336edbacdde5df97217",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3257
+  },
+  {
+    "ad_id": "fac49c8d778d6bfb460f68315c3c14ca",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2063
+  },
+  {
+    "ad_id": "3698b57375cd34daff1b93f34194fe19",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "4cf161dcf8dca855d91730c4f473a0b3",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3249
+  },
+  {
+    "ad_id": "a7405966da305767f0e13ade82576e57",
+    "stratum": "explicit",
+    "occupation_field": "Säkerhet och bevakning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "fd51b8d679e8766eb801275e1f2858e7",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1331
+  },
+  {
+    "ad_id": "5f4b97641e06aee893ba93fc5009f472",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 1442
+  },
+  {
+    "ad_id": "ea0002355ed70af91ab6796725bcb970",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "902018a404c754dcfdd4c739b542a62a",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 3355
+  },
+  {
+    "ad_id": "3ca34e4183553a726210ea4076c748cc",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 3601
+  },
+  {
+    "ad_id": "1cd7133db1ff7fae11d96500173649bd",
+    "stratum": "explicit",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 2373
+  },
+  {
+    "ad_id": "f716602457ca836db248c44bba9ce737",
+    "stratum": "explicit",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "6b250788d98042d5e42daef5b5dccd41",
+    "stratum": "explicit",
+    "occupation_field": null,
+    "text_chars": 1560
+  },
+  {
+    "ad_id": "f97a8d62f3eef367fe58b2134ba69174",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 1458
+  },
+  {
+    "ad_id": "a1f9292144c2fa12ed7b6afacf9fec60",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 1666
+  },
+  {
+    "ad_id": "7816426f3cd12b5921924e39546d1606",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 2171
+  },
+  {
+    "ad_id": "88cc443308c7d572ce358cccd6132ba6",
+    "stratum": "explicit",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 2391
+  },
+  {
+    "ad_id": "8e551dbf5e0385386600b7a7646ae9b6",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 2269
+  },
+  {
+    "ad_id": "833cf55a8f64c2fc511f9a2bce3bcc2d",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 4535
+  },
+  {
+    "ad_id": "d82b670f45b20314c8e9b5dc94f93d95",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 2334
+  },
+  {
+    "ad_id": "cb8323a65b28081120efd4cb5f5f6deb",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 4936
+  },
+  {
+    "ad_id": "af0035564be77de50145f776ff413505",
+    "stratum": "explicit",
+    "occupation_field": "Data/IT",
+    "text_chars": 4060
+  },
+  {
+    "ad_id": "51e092b2a038074d062ed91eb7ccbcbd",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 3567
+  },
+  {
+    "ad_id": "8f6f53a6deb94ab00e71302d9fa07180",
+    "stratum": "explicit",
+    "occupation_field": "Pedagogik",
+    "text_chars": 3313
+  },
+  {
+    "ad_id": "c69cf9788d67a62fb9aca678133abc96",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3608
+  },
+  {
+    "ad_id": "b3c1484b2f63dc97ca4dd8e4957a695f",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 2908
+  },
+  {
+    "ad_id": "6c8d5de84653880efe95fb40cd7e1142",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 4153
+  },
+  {
+    "ad_id": "0491a55ecfaa1ae1c8e827633c2ad68b",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3703
+  },
+  {
+    "ad_id": "fd0453cc9f51b1759310c03397a130c9",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 3296
+  },
+  {
+    "ad_id": "a994dfc50dbf3d9698782030008bd3c3",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 4838
+  },
+  {
+    "ad_id": "47419ddb5929caa738dbda8f31804f9e",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "9c531ea472fe286e6b4f54edb3eb188d",
+    "stratum": "explicit",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 2552
+  },
+  {
+    "ad_id": "53c8288e57998f29fc730cb44509cf70",
+    "stratum": "explicit",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "5416dbe027dde65a3baf94a46f1ad773",
+    "stratum": "explicit",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1577
+  },
+  {
+    "ad_id": "87c1842634f9aa4b6827a1105640a829",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3499
+  },
+  {
+    "ad_id": "803398fca3f71be2c2917339cdf85e2c",
+    "stratum": "explicit",
+    "occupation_field": "Data/IT",
+    "text_chars": 3153
+  },
+  {
+    "ad_id": "de102ef235b393411416f9583a5cc5a2",
+    "stratum": "explicit",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "e8650fdf9401809cea863a1a436d83d7",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 4727
+  },
+  {
+    "ad_id": "93d7876cf776b9072b64c7d9f61690bd",
+    "stratum": "explicit",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 1844
+  },
+  {
+    "ad_id": "01367c7adf19f5c542a9764d5f6707b0",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 1503
+  },
+  {
+    "ad_id": "857d602ff488b43e940d25685512bfa2",
+    "stratum": "explicit",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 1881
+  },
+  {
+    "ad_id": "b69291bd9e7b8f6e73522aab3ec03d5f",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 4013
+  },
+  {
+    "ad_id": "91576d403f6dbf2f9a6f834de5cdd9c9",
+    "stratum": "explicit",
+    "occupation_field": "Naturbruk",
+    "text_chars": 2482
+  },
+  {
+    "ad_id": "4bd0042efcf7761f28493e2f917d8b75",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 3618
+  },
+  {
+    "ad_id": "0604f458efe3c1ecba486e12f317ffa7",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 1415
+  },
+  {
+    "ad_id": "067760c03954f8538c66e78fe8845428",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3958
+  },
+  {
+    "ad_id": "f73d0e32c7db9a98ca616cc30c20895b",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 2265
+  },
+  {
+    "ad_id": "aeb04021938aeb1fd95d4523f78789eb",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 1853
+  },
+  {
+    "ad_id": "873ee655a4179d4fd956eeaa3fd4c00c",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2236
+  },
+  {
+    "ad_id": "9661f65f1357970cea6023166ec43ccf",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 2601
+  },
+  {
+    "ad_id": "cac02cd91dc47a7d4567003d55b94be4",
+    "stratum": "explicit",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2740
+  },
+  {
+    "ad_id": "c8cfad9a672eecbd37013fab9ef7e11a",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "afaa63d016f99f51d26012009d1bcb7f",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "cb81db2575cb0edad02feddff59c16f3",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 4618
+  },
+  {
+    "ad_id": "9faeac6212a3d2d5e967c0ae3f3c667e",
+    "stratum": "explicit",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "9ff9cb0fec957ab67544652e7e454c95",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3067
+  },
+  {
+    "ad_id": "54ddc3f69674e52843723cc1ff141c6a",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 4528
+  },
+  {
+    "ad_id": "45ffce9ecd7f90cc528bce0e4dd62dde",
+    "stratum": "explicit",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 2744
+  },
+  {
+    "ad_id": "590589784be2bfe381bc8869c637ce77",
+    "stratum": "explicit",
+    "occupation_field": "Naturvetenskap",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "ac02c78d9d67d31418c6020105d2d1dd",
+    "stratum": "explicit",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 2853
+  },
+  {
+    "ad_id": "15c21f9acd0697b9802016750a2fae9b",
+    "stratum": "explicit",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3545
+  },
+  {
+    "ad_id": "4f184871aaa4b30e61a296ca333a04a4",
+    "stratum": "explicit",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 756
+  },
+  {
+    "ad_id": "9fb4cbf7f28423b1f019ecdf017737e3",
+    "stratum": "no_section",
+    "occupation_field": "Data/IT",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "87601b3f9dd70c14f6b6a8933d946410",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 2701
+  },
+  {
+    "ad_id": "b3eed79fa60a926df21b8f7a70bad108",
+    "stratum": "no_section",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 3969
+  },
+  {
+    "ad_id": "163458e7eace71ea0d6b20ed7b1dcf45",
+    "stratum": "no_section",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "dbbd90b09359e6b94a95877c29e2f307",
+    "stratum": "no_section",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 3048
+  },
+  {
+    "ad_id": "91532caa5acc845227c61fe04921c1ed",
+    "stratum": "no_section",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 2091
+  },
+  {
+    "ad_id": "3f67adb14b3921afb0abc2260cfbb507",
+    "stratum": "no_section",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3385
+  },
+  {
+    "ad_id": "0138d083e6de2dd064c36edb755cfc10",
+    "stratum": "no_section",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 184
+  },
+  {
+    "ad_id": "a7bfa121e6932834c87a6f3c0a5a1548",
+    "stratum": "no_section",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "c367ea0de8b0dfc15ba637124b75ac8c",
+    "stratum": "no_section",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 2900
+  },
+  {
+    "ad_id": "2950e7cab9873eeb0b4863f7d6b3ee03",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 3460
+  },
+  {
+    "ad_id": "67059933ef355f41aeb0c5a31b319ac0",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 3033
+  },
+  {
+    "ad_id": "e862560606c17acea6bbe67515f78ee2",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 4503
+  },
+  {
+    "ad_id": "36fe00c80e442b8390ed0573c462c111",
+    "stratum": "no_section",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "714c205f9c171d1a88f908921dc2fff6",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "b141b325c05c41d496b901c2cfe62dbd",
+    "stratum": "no_section",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 3386
+  },
+  {
+    "ad_id": "8abfa82c9cf560c8e57b8013ef578d5b",
+    "stratum": "no_section",
+    "occupation_field": "Data/IT",
+    "text_chars": 781
+  },
+  {
+    "ad_id": "7c65c07b975d80f334284f49e380124b",
+    "stratum": "no_section",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 968
+  },
+  {
+    "ad_id": "f094ba1b5f88c73d4a54c7b1017f78c9",
+    "stratum": "no_section",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 1621
+  },
+  {
+    "ad_id": "a61eaf467aa6a297cb7fbe87a0b3f111",
+    "stratum": "no_section",
+    "occupation_field": "Data/IT",
+    "text_chars": 4239
+  },
+  {
+    "ad_id": "c5b2b8bdb65380500dd3987dbe194253",
+    "stratum": "no_section",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 4652
+  },
+  {
+    "ad_id": "935038650cc4c4f83cc36b1fc0dc7ca6",
+    "stratum": "no_section",
+    "occupation_field": "Data/IT",
+    "text_chars": 1535
+  },
+  {
+    "ad_id": "8fd004419542128153ffd5aa94690cf9",
+    "stratum": "no_section",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "fd8eea63643c04beb10fb156e6ad6381",
+    "stratum": "no_section",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 2556
+  },
+  {
+    "ad_id": "4b6aedc8b8d6e3ac2155f8003c339a21",
+    "stratum": "no_section",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 365
+  },
+  {
+    "ad_id": "68a27e9830dd07fc3c8671a5dd60111a",
+    "stratum": "no_section",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 3048
+  },
+  {
+    "ad_id": "99345cc165280b7b16ca73c9451b0614",
+    "stratum": "no_section",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "a79362cf67905450b818ceac1b870535",
+    "stratum": "no_section",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 942
+  },
+  {
+    "ad_id": "6aa13d3a9c47d0255b6e94ffd22395db",
+    "stratum": "no_section",
+    "occupation_field": "Data/IT",
+    "text_chars": 2452
+  },
+  {
+    "ad_id": "4ce8a98b90e8fd025a7936b205e917b1",
+    "stratum": "no_section",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 3048
+  },
+  {
+    "ad_id": "a0dc9da2b5a43a80f151d8fe32030138",
+    "stratum": "no_section",
+    "occupation_field": "Försäljning, inköp, marknadsföring",
+    "text_chars": 1914
+  },
+  {
+    "ad_id": "db5010c96d3569845f32083adf5cf8b7",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 2103
+  },
+  {
+    "ad_id": "42c611bc28d8334c5f8c4b3a7f368915",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med teknisk inriktning",
+    "text_chars": 4363
+  },
+  {
+    "ad_id": "ed68ddd2d16e490468329187748d931d",
+    "stratum": "no_section",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "2cc92988922a3c90752cdabd6e301f4d",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 1503
+  },
+  {
+    "ad_id": "589b26e3d2e8cc2e58cfa95ad9a21112",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "ae2324affe7eace3f6a23007c7036242",
+    "stratum": "no_section",
+    "occupation_field": null,
+    "text_chars": 3517
+  },
+  {
+    "ad_id": "159069ed62c8ca30027204cb01515b84",
+    "stratum": "no_section",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 965
+  },
+  {
+    "ad_id": "b26b99701ba247ba5a60c000645a999c",
+    "stratum": "no_section",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 4561
+  },
+  {
+    "ad_id": "39fdb494bd7715e7bd00aa9617f9e854",
+    "stratum": "no_section",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 4612
+  },
+  {
+    "ad_id": "968f611df4c7abb159dcd8890695231f",
+    "stratum": "no_section",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 3087
+  },
+  {
+    "ad_id": "34415883869da407c418a6d8a91bbd78",
+    "stratum": "no_section",
+    "occupation_field": "Hotell, restaurang, storhushåll",
+    "text_chars": 243
+  },
+  {
+    "ad_id": "4185a79d410eb69224d1531c5faf8d7c",
+    "stratum": "no_section",
+    "occupation_field": "Administration, ekonomi, juridik",
+    "text_chars": 5003
+  },
+  {
+    "ad_id": "8bdb188553072e6171cc8ccabfe3a56b",
+    "stratum": "no_section",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 3483
+  },
+  {
+    "ad_id": "091088bd26aec87274263ed52693d473",
+    "stratum": "no_section",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 4451
+  },
+  {
+    "ad_id": "f869bc84a56b33842bb75797b7dd3c4f",
+    "stratum": "no_section",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 4891
+  },
+  {
+    "ad_id": "d74614ba44b9f2e7f76a16cd1c7ebf7f",
+    "stratum": "no_section",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 178
+  },
+  {
+    "ad_id": "b4e8c431e5f1dd876ff70f356d8ab784",
+    "stratum": "no_section",
+    "occupation_field": "Yrken med social inriktning",
+    "text_chars": 1811
+  },
+  {
+    "ad_id": "82cecd0ca79dff68de83b9f264a99b81",
+    "stratum": "no_section",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "5a86505768f5913a834c2c20612f7728",
+    "stratum": "no_section",
+    "occupation_field": null,
+    "text_chars": 177
+  },
+  {
+    "ad_id": "f62b5dc9ad1c0c1d4bb454c41c5e1fce",
+    "stratum": "no_section",
+    "occupation_field": "Militära yrken",
+    "text_chars": 1732
+  },
+  {
+    "ad_id": "2193e2112795d97f714975202e8ce84d",
+    "stratum": "no_section",
+    "occupation_field": "Naturbruk",
+    "text_chars": 165
+  },
+  {
+    "ad_id": "be2fb799f7e155606b1106ef60037198",
+    "stratum": "no_section",
+    "occupation_field": "Militära yrken",
+    "text_chars": 2708
+  },
+  {
+    "ad_id": "cd606d64fca9afd8eb0c5a99bfef76a9",
+    "stratum": "no_section",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 1660
+  },
+  {
+    "ad_id": "8d9595cb33e4f8982b0349c1d39a3ec4",
+    "stratum": "no_section",
+    "occupation_field": "Pedagogik",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "253ac584385c471c8dae0d0d3761d784",
+    "stratum": "no_section",
+    "occupation_field": "Kultur, media, design",
+    "text_chars": 1176
+  },
+  {
+    "ad_id": "b83816ed058d38231e243b431a997ede",
+    "stratum": "no_section",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "6dfeb870b6b765363b19207cffb48ef2",
+    "stratum": "no_section",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 396
+  },
+  {
+    "ad_id": "ee24d7d5392a8c4f5d3538a7eda89778",
+    "stratum": "no_section",
+    "occupation_field": "Chefer och verksamhetsledare",
+    "text_chars": 187
+  },
+  {
+    "ad_id": "1a328ecfa3104c0ad84452cb231ef62a",
+    "stratum": "no_section",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 103
+  },
+  {
+    "ad_id": "af1c5e22087518101794a516bc7b5089",
+    "stratum": "no_section",
+    "occupation_field": "Pedagogik",
+    "text_chars": 3479
+  },
+  {
+    "ad_id": "f056222426bf762af0963d9d88fef890",
+    "stratum": "no_section",
+    "occupation_field": "Hälso- och sjukvård",
+    "text_chars": 301
+  },
+  {
+    "ad_id": "e049f3ea9b2f1d7127be6a1570b4ff08",
+    "stratum": "no_section",
+    "occupation_field": "Kropps- och skönhetsvård",
+    "text_chars": 281
+  },
+  {
+    "ad_id": "8c6e489863faa38a3a69f4620fe98f24",
+    "stratum": "no_section",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 2069
+  },
+  {
+    "ad_id": "2e27defeb09d1a3c010ea74c842c4d5b",
+    "stratum": "no_section",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 425
+  },
+  {
+    "ad_id": "71324ef7dc813dff466540b66e0ac98b",
+    "stratum": "no_section",
+    "occupation_field": "Pedagogik",
+    "text_chars": 2201
+  },
+  {
+    "ad_id": "d84aedaea6d2993e4f0c540f872af351",
+    "stratum": "no_section",
+    "occupation_field": "Kultur, media, design",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "1c162dd442134b8b485ffb9f0bac5877",
+    "stratum": "no_section",
+    "occupation_field": "Naturvetenskap",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "d32db75512f9d6a470cc04f8ed94426d",
+    "stratum": "no_section",
+    "occupation_field": "Industriell tillverkning",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "de750c288aa54a75c0191dbbecff5474",
+    "stratum": "no_section",
+    "occupation_field": "Kultur, media, design",
+    "text_chars": 1043
+  },
+  {
+    "ad_id": "6b17ece65f87ca62a4d93d0a3ee3dc56",
+    "stratum": "no_section",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 4382
+  },
+  {
+    "ad_id": "5f2012a90e9f633ae374f12866aca668",
+    "stratum": "no_section",
+    "occupation_field": "Bygg och anläggning",
+    "text_chars": 1919
+  },
+  {
+    "ad_id": "f7ec12a4653e014458140e1940a94c8a",
+    "stratum": "no_section",
+    "occupation_field": "Kultur, media, design",
+    "text_chars": 3425
+  },
+  {
+    "ad_id": "a367d8b23defbcbd8acb937487cee9b1",
+    "stratum": "no_section",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 2217
+  },
+  {
+    "ad_id": "9ae77e497cd68a42e7f45e140bd1dade",
+    "stratum": "no_section",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 161
+  },
+  {
+    "ad_id": "d5aa09d73ccb8d0ca6f4fe91652b57db",
+    "stratum": "no_section",
+    "occupation_field": "Transport, distribution, lager",
+    "text_chars": 1856
+  },
+  {
+    "ad_id": "e4233416f8374806489de98062fa8319",
+    "stratum": "no_section",
+    "occupation_field": "Pedagogik",
+    "text_chars": 3526
+  },
+  {
+    "ad_id": "b9e7a8e74ac28ec3d08cabccdc27f5ea",
+    "stratum": "no_section",
+    "occupation_field": null,
+    "text_chars": 1346
+  },
+  {
+    "ad_id": "1481ba4c5b97645e9c8098dfddb78d00",
+    "stratum": "no_section",
+    "occupation_field": "Naturbruk",
+    "text_chars": 1368
+  },
+  {
+    "ad_id": "0e88f87d67c61cb6afc61c07f5926e4e",
+    "stratum": "no_section",
+    "occupation_field": null,
+    "text_chars": 4146
+  },
+  {
+    "ad_id": "3aacf81842f8443cb914cfd75ed7cc3f",
+    "stratum": "no_section",
+    "occupation_field": "Kropps- och skönhetsvård",
+    "text_chars": 280
+  },
+  {
+    "ad_id": "8ede14d7abf0196e64d261746bfd95c6",
+    "stratum": "no_section",
+    "occupation_field": "Installation, drift, underhåll",
+    "text_chars": 2697
+  },
+  {
+    "ad_id": "18458c7cd7c9ce7c0f521cbe8827a101",
+    "stratum": "no_section",
+    "occupation_field": "Kultur, media, design",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "edcc89be3efd4d411c412422705ed20e",
+    "stratum": "no_section",
+    "occupation_field": "Hantverk",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "c7bb77d1cc14c8e883533154ff25d583",
+    "stratum": "no_section",
+    "occupation_field": null,
+    "text_chars": 260
+  },
+  {
+    "ad_id": "453d87d7e9b06d3a77a6b7654aeaa58d",
+    "stratum": "no_section",
+    "occupation_field": "Kropps- och skönhetsvård",
+    "text_chars": 2138
+  },
+  {
+    "ad_id": "134424d066b10e3c8f9ce8aaa1774357",
+    "stratum": "no_section",
+    "occupation_field": "Säkerhet och bevakning",
+    "text_chars": 1592
+  },
+  {
+    "ad_id": "346205198b86f00f402a8ede17cc2c08",
+    "stratum": "no_section",
+    "occupation_field": "Naturvetenskap",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "04c8295923d775f957473b6ba1229138",
+    "stratum": "no_section",
+    "occupation_field": "Säkerhet och bevakning",
+    "text_chars": 2968
+  },
+  {
+    "ad_id": "d682e0d2f2ec50a4217027d8aa960164",
+    "stratum": "no_section",
+    "occupation_field": "Hantverk",
+    "text_chars": 100
+  },
+  {
+    "ad_id": "7a52a288188d6d50cc7c6f2ec2387d55",
+    "stratum": "no_section",
+    "occupation_field": "Naturvetenskap",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "de923f7d8502b2689e2eef2180347aeb",
+    "stratum": "no_section",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 1319
+  },
+  {
+    "ad_id": "f346535a9c67590d67fb9d3031509d8d",
+    "stratum": "no_section",
+    "occupation_field": "Militära yrken",
+    "text_chars": 5000
+  },
+  {
+    "ad_id": "9c3fd664b07ed3ae9455c507297535d5",
+    "stratum": "no_section",
+    "occupation_field": "Naturbruk",
+    "text_chars": 390
+  },
+  {
+    "ad_id": "e5dcb0b09f32b4f15c9804a0d3d0f20a",
+    "stratum": "no_section",
+    "occupation_field": "Säkerhet och bevakning",
+    "text_chars": 4305
+  },
+  {
+    "ad_id": "965e7f2479e1147e8d7b48524511e2a0",
+    "stratum": "no_section",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 154
+  },
+  {
+    "ad_id": "f3261b2d0ee6c04ab0fdf2d3b6cf9950",
+    "stratum": "no_section",
+    "occupation_field": "Militära yrken",
+    "text_chars": 3047
+  },
+  {
+    "ad_id": "8e192fcaa8828efdd8764acc3307d1a2",
+    "stratum": "no_section",
+    "occupation_field": "Sanering och renhållning",
+    "text_chars": 659
+  },
+  {
+    "ad_id": "0e21acee40fd46df5240caa576260de0",
+    "stratum": "no_section",
+    "occupation_field": "Kropps- och skönhetsvård",
+    "text_chars": 476
+  },
+  {
+    "ad_id": "a2b568ce526a3f842a2702b8ac20b44e",
+    "stratum": "no_section",
+    "occupation_field": "Naturvetenskap",
+    "text_chars": 4829
+  }
+]

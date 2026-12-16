@@ -1,0 +1,1401 @@
+[
+  {
+    "ad_id": "11bfa662e96d8b72f98273c0c1a5fb4a",
+    "stratum": "no_requirement",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Behörighet som ämneslärare krävs; aktuell lärar- och forskningserfarenhet krävs"
+  },
+  {
+    "ad_id": "c9719110c8a051cfaa23439da4be22e6",
+    "stratum": "no_requirement",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Godkänd tung trafiklärare C och CE krävs; undervisningserfarenhet önskvärd"
+  },
+  {
+    "ad_id": "0e15b6d01cf3480883e73319d96a553e",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "B-körkort och taxiförarlegitimation krävs; ingen erfarenhet krävs"
+  },
+  {
+    "ad_id": "c974391a4b0ca8e87a4ea2ee865739e4",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "\"I första hand legitimerad yrkeslärare i fordonsämnen\""
+  },
+  {
+    "ad_id": "c974391a4b0ca8e87a4ea2ee865739e4",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "secondary",
+    "note": "\"I första hand legitimerad yrkeslärare i fordonsämnen\""
+  },
+  {
+    "ad_id": "7b139ca6856df41a0102d7aa54931e17",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "secondary",
+    "note": "\"Vi söker dig som är utbildad specialpedagog\""
+  },
+  {
+    "ad_id": "bba4cfc30c2ea8cb3f7e5ac62a1c075f",
+    "stratum": "no_requirement",
+    "field": "experience_required",
+    "gold": false,
+    "predicted": true,
+    "note": "B-körkort krävs; utbildning inom park/trädgård eller fastighetsteknik krävs"
+  },
+  {
+    "ad_id": "bba4cfc30c2ea8cb3f7e5ac62a1c075f",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": true,
+    "predicted": false,
+    "note": "B-körkort krävs; utbildning inom park/trädgård eller fastighetsteknik krävs"
+  },
+  {
+    "ad_id": "bba4cfc30c2ea8cb3f7e5ac62a1c075f",
+    "stratum": "no_requirement",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "B-körkort krävs; utbildning inom park/trädgård eller fastighetsteknik krävs"
+  },
+  {
+    "ad_id": "bba4cfc30c2ea8cb3f7e5ac62a1c075f",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "none",
+    "note": "B-körkort krävs; utbildning inom park/trädgård eller fastighetsteknik krävs"
+  },
+  {
+    "ad_id": "e1e18ce56f3d921a4613060466565935",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Du är legitimerad barnmorska med eller utan erfarenhet (texten avkortad)"
+  },
+  {
+    "ad_id": "e1e18ce56f3d921a4613060466565935",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Du är legitimerad barnmorska med eller utan erfarenhet (texten avkortad)"
+  },
+  {
+    "ad_id": "1f5b559bddaee480cd15ac87b1d15718",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad yrkeslärare med behörighet; B-körkort; erfarenhet av digitala hjälpmedel"
+  },
+  {
+    "ad_id": "1f5b559bddaee480cd15ac87b1d15718",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad yrkeslärare med behörighet; B-körkort; erfarenhet av digitala hjälpmedel"
+  },
+  {
+    "ad_id": "004a7d6545e48d782e1c1e2849ca6258",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad fysioterapeut/sjukgymnast med eller utan erfarenhet"
+  },
+  {
+    "ad_id": "004a7d6545e48d782e1c1e2849ca6258",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad fysioterapeut/sjukgymnast med eller utan erfarenhet"
+  },
+  {
+    "ad_id": "732dfbe117b1d7814c76bb654927e571",
+    "stratum": "no_requirement",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Du har kökserfarenhet; kockutbildning är inget krav"
+  },
+  {
+    "ad_id": "732dfbe117b1d7814c76bb654927e571",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Du har kökserfarenhet; kockutbildning är inget krav"
+  },
+  {
+    "ad_id": "732dfbe117b1d7814c76bb654927e571",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "none",
+    "predicted": "unknown",
+    "note": "Du har kökserfarenhet; kockutbildning är inget krav"
+  },
+  {
+    "ad_id": "8a732af04fc7fd1e934ade47939ae6ff",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "postsecondary",
+    "predicted": "unknown",
+    "note": "Relevant utbildning inom vård och omsorg ses gärna; LSS-erfarenhet meriterande"
+  },
+  {
+    "ad_id": "1509b7d73a104ac74c46c34dd4ed4588",
+    "stratum": "no_requirement",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad sjuksköterska med 2 års erfarenhet; akutvårdserfarenhet ej krav"
+  },
+  {
+    "ad_id": "1509b7d73a104ac74c46c34dd4ed4588",
+    "stratum": "no_requirement",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska med 2 års erfarenhet; akutvårdserfarenhet ej krav"
+  },
+  {
+    "ad_id": "7e24ec499ab9d891159dd89cd28d3c60",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": null,
+    "predicted": true,
+    "note": "Antingen utbildad frisör/barberare eller intresse; inget absolut krav"
+  },
+  {
+    "ad_id": "299b2997328de87066ab804a8993b1a2",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "Svenskt B-körkort och taxiförarlegitimation krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "85c140f8da534ec59207cf29ebb16a12",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Yrkesvana som rörmokare/VVS krävs; körkort krävs"
+  },
+  {
+    "ad_id": "82f68527f98f8a91aef0dbcbd9f71033",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Lång arbetslivserfarenhet krävs; städerfarenhet inget krav; körkort ett plus"
+  },
+  {
+    "ad_id": "82f68527f98f8a91aef0dbcbd9f71033",
+    "stratum": "explicit",
+    "field": "entry_level",
+    "gold": false,
+    "predicted": true,
+    "note": "Lång arbetslivserfarenhet krävs; städerfarenhet inget krav; körkort ett plus"
+  },
+  {
+    "ad_id": "7fe8260518e6e6db12e58e1037feac39",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimation och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "7fe8260518e6e6db12e58e1037feac39",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimation och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "66184606bf71c8157b104ad70412cbf0",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Utbildad fordonsmekaniker och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "66184606bf71c8157b104ad70412cbf0",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildad fordonsmekaniker och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "66184606bf71c8157b104ad70412cbf0",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildad fordonsmekaniker och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "fedc9e66951006dd348f7247ee6af436",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Veterinärlegitimation och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "7bfa00d92de60413eac4f5a63a3e3f92",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimation och minst 2 års erfarenhet krav; B-körkort vissa uppdrag"
+  },
+  {
+    "ad_id": "7bfa00d92de60413eac4f5a63a3e3f92",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimation och minst 2 års erfarenhet krav; B-körkort vissa uppdrag"
+  },
+  {
+    "ad_id": "e860a4c0c1a2a1ac9b784331cb343981",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Socionomutbildning krävs; ingen erfarenhet nämnd"
+  },
+  {
+    "ad_id": "e860a4c0c1a2a1ac9b784331cb343981",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Socionomutbildning krävs; ingen erfarenhet nämnd"
+  },
+  {
+    "ad_id": "9293001aa91743b6e5b7c66365b01951",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": [
+      "certifikat"
+    ],
+    "note": "Gymnasieutbildning och bred industrierfarenhet; svetslicens önskvärd"
+  },
+  {
+    "ad_id": "1746f263794838b3930d252f60cdb504",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": [
+      "truckkort"
+    ],
+    "note": "Gymnasieutbildning/motsv. erfarenhet; mekanisk erfarenhet krävs"
+  },
+  {
+    "ad_id": "ebe5510ff2c701b32953fadc2e749e39",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Akademisk examen och minst 4 års erfarenhet krävs"
+  },
+  {
+    "ad_id": "ebe5510ff2c701b32953fadc2e749e39",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 4,
+    "predicted": null,
+    "note": "Akademisk examen och minst 4 års erfarenhet krävs"
+  },
+  {
+    "ad_id": "ebf47197b5de2bab71da0c441f7dbf58",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildning inom administration och några års erfarenhet krävs"
+  },
+  {
+    "ad_id": "ab116e1befa918adb02075769b334cb2",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Legitimation och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "ab116e1befa918adb02075769b334cb2",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimation och B-körkort krav; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "f6d44a04cbc51fae02614076217436c1",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Erfarenhet av hundar krav; yrkeserfarenhet meriterande; körkort ej krav"
+  },
+  {
+    "ad_id": "f6d44a04cbc51fae02614076217436c1",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Erfarenhet av hundar krav; yrkeserfarenhet meriterande; körkort ej krav"
+  },
+  {
+    "ad_id": "89f69ee71beaddda97eb76f3181fbd23",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Elektronikerfarenhet och giltigt lödcertifikat krävs"
+  },
+  {
+    "ad_id": "b0d40f4b7850dae4393991075534facf",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildad/erfaren VVS-montör, Säker Vatten-legitimation och B-körkort krävs"
+  },
+  {
+    "ad_id": "0c60d368d050598626cb6d1fdf8bbb13",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": [
+      "truckkort"
+    ],
+    "note": "Gymnasieutbildning och erfarenhet av detaljhandeln; truckkort meriterande"
+  },
+  {
+    "ad_id": "eb00bb67f9405a7ef3544116d9b34f2a",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Svenska krav; omvårdnadsutbildning och erfarenhet meriterande"
+  },
+  {
+    "ad_id": "0f2334643bbd35cd0d749e262e185bb8",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Högskoleutbildning och ledarskapserfarenhet krävs"
+  },
+  {
+    "ad_id": "3e0863e09c72533862e8beebf487a224",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Krav: kvinna 25+, ej rökare; \"Ett KRAV är jobb med intellektuell funktionsnedsättning\""
+  },
+  {
+    "ad_id": "3e0863e09c72533862e8beebf487a224",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Krav: kvinna 25+, ej rökare; \"Ett KRAV är jobb med intellektuell funktionsnedsättning\""
+  },
+  {
+    "ad_id": "8b3c912103607336edbacdde5df97217",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimation och B-körkort krav; erfarenhet av äldre positivt"
+  },
+  {
+    "ad_id": "8b3c912103607336edbacdde5df97217",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimation och B-körkort krav; erfarenhet av äldre positivt"
+  },
+  {
+    "ad_id": "3698b57375cd34daff1b93f34194fe19",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 3,
+    "predicted": null,
+    "note": "Akademisk examen + 3 år, alternativt 5 års erfarenhet"
+  },
+  {
+    "ad_id": "4cf161dcf8dca855d91730c4f473a0b3",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 2,
+    "predicted": null,
+    "note": "Minst 2 års erfarenhet som BMA; PET/CT-erfarenhet ett krav"
+  },
+  {
+    "ad_id": "ea0002355ed70af91ab6796725bcb970",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Viss erfarenhet av bygg/VA/VVS och B-körkort krävs"
+  },
+  {
+    "ad_id": "902018a404c754dcfdd4c739b542a62a",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Gymnasiekompetens och B-körkort krävs; laborativ erfarenhet meriterande"
+  },
+  {
+    "ad_id": "3ca34e4183553a726210ea4076c748cc",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": true,
+    "note": "Yrkeserfarenhet av assistans/vård och flytande svenska krav"
+  },
+  {
+    "ad_id": "1cd7133db1ff7fae11d96500173649bd",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 1,
+    "predicted": null,
+    "note": "Gymnasieexamen/yrkesutbildning och minst 12 månaders kockerfarenhet krav"
+  },
+  {
+    "ad_id": "f716602457ca836db248c44bba9ce737",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Lärarlegitimation i svenska och SvA-undervisningserfarenhet krav"
+  },
+  {
+    "ad_id": "f716602457ca836db248c44bba9ce737",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Lärarlegitimation i svenska och SvA-undervisningserfarenhet krav"
+  },
+  {
+    "ad_id": "a1f9292144c2fa12ed7b6afacf9fec60",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildad barnskötare eller motsvarande erfarenhet; svenska krävs"
+  },
+  {
+    "ad_id": "a1f9292144c2fa12ed7b6afacf9fec60",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildad barnskötare eller motsvarande erfarenhet; svenska krävs"
+  },
+  {
+    "ad_id": "88cc443308c7d572ce358cccd6132ba6",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Krav: erfarenhet som kökschef/souschef, restaurang- och hygienutbildning, körkort"
+  },
+  {
+    "ad_id": "88cc443308c7d572ce358cccd6132ba6",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Krav: erfarenhet som kökschef/souschef, restaurang- och hygienutbildning, körkort"
+  },
+  {
+    "ad_id": "833cf55a8f64c2fc511f9a2bce3bcc2d",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "postsecondary",
+    "note": "2-4 års erfarenhet av VVS-projektering; utbildning från YH eller högskola"
+  },
+  {
+    "ad_id": "d82b670f45b20314c8e9b5dc94f93d95",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildad undersköterska med yrkestitel; yrkesbevis krävs; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "d82b670f45b20314c8e9b5dc94f93d95",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Utbildad undersköterska med yrkestitel; yrkesbevis krävs; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "d82b670f45b20314c8e9b5dc94f93d95",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildad undersköterska med yrkestitel; yrkesbevis krävs; erfarenhet meriterande"
+  },
+  {
+    "ad_id": "cb8323a65b28081120efd4cb5f5f6deb",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad sjuksköterska; söker erfarna sjuksköterskor, inga år angivna"
+  },
+  {
+    "ad_id": "cb8323a65b28081120efd4cb5f5f6deb",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska; söker erfarna sjuksköterskor, inga år angivna"
+  },
+  {
+    "ad_id": "51e092b2a038074d062ed91eb7ccbcbd",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": false,
+    "predicted": [
+      "truckkort"
+    ],
+    "note": "\"gärna tidigare erfarenhet från industrin\"; travers- och truckkort meriterande"
+  },
+  {
+    "ad_id": "8f6f53a6deb94ab00e71302d9fa07180",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Utbildad förskollärare med legitimation; erfarenhet av systematiskt kvalitetsarbete"
+  },
+  {
+    "ad_id": "8f6f53a6deb94ab00e71302d9fa07180",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Utbildad förskollärare med legitimation; erfarenhet av systematiskt kvalitetsarbete"
+  },
+  {
+    "ad_id": "c69cf9788d67a62fb9aca678133abc96",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad sjuksköterska och B-körkort krävs; primärvårdserfarenhet meriterande"
+  },
+  {
+    "ad_id": "c69cf9788d67a62fb9aca678133abc96",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska och B-körkort krävs; primärvårdserfarenhet meriterande"
+  },
+  {
+    "ad_id": "0491a55ecfaa1ae1c8e827633c2ad68b",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad distriktssköterska; B-körkort är ett krav; palliativ erfarenhet meriterande"
+  },
+  {
+    "ad_id": "0491a55ecfaa1ae1c8e827633c2ad68b",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad distriktssköterska; B-körkort är ett krav; palliativ erfarenhet meriterande"
+  },
+  {
+    "ad_id": "a994dfc50dbf3d9698782030008bd3c3",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildning inom vård och omsorg; erfarenhet av omvårdnad och LSS; yrkesbevis"
+  },
+  {
+    "ad_id": "a994dfc50dbf3d9698782030008bd3c3",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Utbildning inom vård och omsorg; erfarenhet av omvårdnad och LSS; yrkesbevis"
+  },
+  {
+    "ad_id": "a994dfc50dbf3d9698782030008bd3c3",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildning inom vård och omsorg; erfarenhet av omvårdnad och LSS; yrkesbevis"
+  },
+  {
+    "ad_id": "47419ddb5929caa738dbda8f31804f9e",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Legitimerad sjuksköterska med erfarenhet av yrket; B-körkort; 3 år gäller bonus"
+  },
+  {
+    "ad_id": "47419ddb5929caa738dbda8f31804f9e",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska med erfarenhet av yrket; B-körkort; 3 år gäller bonus"
+  },
+  {
+    "ad_id": "5416dbe027dde65a3baf94a46f1ad773",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Du har tidigare erfarenhet av försäljning; telefonförsäljning meriterande"
+  },
+  {
+    "ad_id": "5416dbe027dde65a3baf94a46f1ad773",
+    "stratum": "explicit",
+    "field": "entry_level",
+    "gold": false,
+    "predicted": true,
+    "note": "Du har tidigare erfarenhet av försäljning; telefonförsäljning meriterande"
+  },
+  {
+    "ad_id": "87c1842634f9aa4b6827a1105640a829",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "degree",
+    "note": "Examen från vård- och omsorgsprogrammet eller pågående vårdstudier"
+  },
+  {
+    "ad_id": "803398fca3f71be2c2917339cdf85e2c",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 1,
+    "predicted": null,
+    "note": "Minst ett års erfarenhet av digitala nätverk; CCNA; flytande svenska och engelska"
+  },
+  {
+    "ad_id": "803398fca3f71be2c2917339cdf85e2c",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Minst ett års erfarenhet av digitala nätverk; CCNA; flytande svenska och engelska"
+  },
+  {
+    "ad_id": "de102ef235b393411416f9583a5cc5a2",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "primary",
+    "note": "Utbildad specialpedagog och legitimerad lärare; lärarerfarenhet meriterande"
+  },
+  {
+    "ad_id": "e8650fdf9401809cea863a1a436d83d7",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": null,
+    "predicted": true,
+    "note": "Kräver examen från stödassistent-/vård- och omsorgsprogrammet; körkort meriterande"
+  },
+  {
+    "ad_id": "e8650fdf9401809cea863a1a436d83d7",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "degree",
+    "note": "Kräver examen från stödassistent-/vård- och omsorgsprogrammet; körkort meriterande"
+  },
+  {
+    "ad_id": "857d602ff488b43e940d25685512bfa2",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Erfarenhet av VS-arbete, relevant utbildning med VVS-certifikat och B-körkort"
+  },
+  {
+    "ad_id": "91576d403f6dbf2f9a6f834de5cdd9c9",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Veteran med lång arbetslivserfarenhet; körkort och svenska krävs"
+  },
+  {
+    "ad_id": "4bd0042efcf7761f28493e2f917d8b75",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Utbildad elektriker med ECY-certifikat eller motsvarande; några års erfarenhet; B"
+  },
+  {
+    "ad_id": "4bd0042efcf7761f28493e2f917d8b75",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildad elektriker med ECY-certifikat eller motsvarande; några års erfarenhet; B"
+  },
+  {
+    "ad_id": "4bd0042efcf7761f28493e2f917d8b75",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildad elektriker med ECY-certifikat eller motsvarande; några års erfarenhet; B"
+  },
+  {
+    "ad_id": "f73d0e32c7db9a98ca616cc30c20895b",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Optikerlegitimation krävs; DO/magisterexamen inte ett krav; ingen erfarenhet angiven"
+  },
+  {
+    "ad_id": "aeb04021938aeb1fd95d4523f78789eb",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 2,
+    "predicted": null,
+    "note": "Legitimerad fysioterapeut med två års erfarenhet; erfarenhet av kommunal vård"
+  },
+  {
+    "ad_id": "aeb04021938aeb1fd95d4523f78789eb",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad fysioterapeut med två års erfarenhet; erfarenhet av kommunal vård"
+  },
+  {
+    "ad_id": "aeb04021938aeb1fd95d4523f78789eb",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad fysioterapeut med två års erfarenhet; erfarenhet av kommunal vård"
+  },
+  {
+    "ad_id": "873ee655a4179d4fd956eeaa3fd4c00c",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Du har erfarenhet av telefonförsäljning eller B2B-försäljning; inte för nybörjare"
+  },
+  {
+    "ad_id": "873ee655a4179d4fd956eeaa3fd4c00c",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "Du har erfarenhet av telefonförsäljning eller B2B-försäljning; inte för nybörjare"
+  },
+  {
+    "ad_id": "873ee655a4179d4fd956eeaa3fd4c00c",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": null,
+    "predicted": [
+      "behorighet"
+    ],
+    "note": "Du har erfarenhet av telefonförsäljning eller B2B-försäljning; inte för nybörjare"
+  },
+  {
+    "ad_id": "9661f65f1357970cea6023166ec43ccf",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Utbildning och gedigen erfarenhet som elektriker; AL- eller A-auktorisation; B-körkort"
+  },
+  {
+    "ad_id": "9661f65f1357970cea6023166ec43ccf",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "Utbildning och gedigen erfarenhet som elektriker; AL- eller A-auktorisation; B-körkort"
+  },
+  {
+    "ad_id": "cac02cd91dc47a7d4567003d55b94be4",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Erfarenhet av att ha passat barn 0-6 år självständigt krävs"
+  },
+  {
+    "ad_id": "c8cfad9a672eecbd37013fab9ef7e11a",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": false,
+    "note": "Legitimerad sjuksköterska; B-körkort är ett krav; vårderfarenhet meriterande"
+  },
+  {
+    "ad_id": "c8cfad9a672eecbd37013fab9ef7e11a",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska; B-körkort är ett krav; vårderfarenhet meriterande"
+  },
+  {
+    "ad_id": "afaa63d016f99f51d26012009d1bcb7f",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "Specialistläkare i barn- och ungdomspsykiatri; specialistläkarbevis ska bifogas"
+  },
+  {
+    "ad_id": "cb81db2575cb0edad02feddff59c16f3",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 5,
+    "predicted": null,
+    "note": "Minst fem års erfarenhet av redovisning; eftergymnasial utbildning i ekonomi"
+  },
+  {
+    "ad_id": "9faeac6212a3d2d5e967c0ae3f3c667e",
+    "stratum": "explicit",
+    "field": "license_required",
+    "gold": null,
+    "predicted": [
+      "behorighet"
+    ],
+    "note": "Doktorsexamen krävs; erfarenhet av forskning inom området; examen inom 3 år"
+  },
+  {
+    "ad_id": "590589784be2bfe381bc8869c637ce77",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 3,
+    "predicted": null,
+    "note": "Civil-/högskoleingenjörsexamen; minst tre års erfarenhet inom industri; kemi"
+  },
+  {
+    "ad_id": "ac02c78d9d67d31418c6020105d2d1dd",
+    "stratum": "explicit",
+    "field": "experience_min_years",
+    "gold": 2,
+    "predicted": null,
+    "note": "Minst två års erfarenhet av larm och passage; B-körkort; larmteknikercert meriterande"
+  },
+  {
+    "ad_id": "15c21f9acd0697b9802016750a2fae9b",
+    "stratum": "explicit",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Legitimerad sjuksköterska; nyexaminerade välkomnas; kirurgisk erfarenhet meriterande"
+  },
+  {
+    "ad_id": "15c21f9acd0697b9802016750a2fae9b",
+    "stratum": "explicit",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Legitimerad sjuksköterska; nyexaminerade välkomnas; kirurgisk erfarenhet meriterande"
+  },
+  {
+    "ad_id": "4f184871aaa4b30e61a296ca333a04a4",
+    "stratum": "explicit",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "\"erfarna städerskor\" med B-körkort; ska kunna tala svenska och engelska"
+  },
+  {
+    "ad_id": "87601b3f9dd70c14f6b6a8933d946410",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": false,
+    "predicted": true,
+    "note": "erfarenhet krävs; bachelor endast meriterande"
+  },
+  {
+    "ad_id": "dbbd90b09359e6b94a95877c29e2f307",
+    "stratum": "no_section",
+    "field": "entry_level",
+    "gold": true,
+    "predicted": false,
+    "note": "learn the job step by step; inga krav"
+  },
+  {
+    "ad_id": "3f67adb14b3921afb0abc2260cfbb507",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": null,
+    "predicted": true,
+    "note": "allmän bemanningsannons; inga uttryckliga krav"
+  },
+  {
+    "ad_id": "c367ea0de8b0dfc15ba637124b75ac8c",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "upper-secondary education; erfarenhet av installation"
+  },
+  {
+    "ad_id": "c367ea0de8b0dfc15ba637124b75ac8c",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "secondary",
+    "predicted": "unknown",
+    "note": "upper-secondary education; erfarenhet av installation"
+  },
+  {
+    "ad_id": "2950e7cab9873eeb0b4863f7d6b3ee03",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": false,
+    "predicted": true,
+    "note": "B-körkort krävs; examen förväntas"
+  },
+  {
+    "ad_id": "e862560606c17acea6bbe67515f78ee2",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "MSc/PhD; hands-on LC-MS experience"
+  },
+  {
+    "ad_id": "e862560606c17acea6bbe67515f78ee2",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "MSc/PhD; hands-on LC-MS experience"
+  },
+  {
+    "ad_id": "714c205f9c171d1a88f908921dc2fff6",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": false,
+    "note": "PhD eller master + några års erfarenhet"
+  },
+  {
+    "ad_id": "b141b325c05c41d496b901c2cfe62dbd",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "specialist certification; erfarenhet av alla åldrar"
+  },
+  {
+    "ad_id": "b141b325c05c41d496b901c2cfe62dbd",
+    "stratum": "no_section",
+    "field": "license_required",
+    "gold": true,
+    "predicted": [],
+    "note": "specialist certification; erfarenhet av alla åldrar"
+  },
+  {
+    "ad_id": "b141b325c05c41d496b901c2cfe62dbd",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "specialist certification; erfarenhet av alla åldrar"
+  },
+  {
+    "ad_id": "7c65c07b975d80f334284f49e380124b",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "bör ha erfarenhet som ledare i restaurang"
+  },
+  {
+    "ad_id": "c5b2b8bdb65380500dd3987dbe194253",
+    "stratum": "no_section",
+    "field": "experience_min_years",
+    "gold": 1,
+    "predicted": null,
+    "note": "1 year manufacturing experience; high school a plus"
+  },
+  {
+    "ad_id": "8fd004419542128153ffd5aa94690cf9",
+    "stratum": "no_section",
+    "field": "license_required",
+    "gold": null,
+    "predicted": true,
+    "note": "Master's degree; substantial project experience (trunkerad)"
+  },
+  {
+    "ad_id": "68a27e9830dd07fc3c8671a5dd60111a",
+    "stratum": "no_section",
+    "field": "entry_level",
+    "gold": true,
+    "predicted": false,
+    "note": "learn the job step by step; inga krav"
+  },
+  {
+    "ad_id": "99345cc165280b7b16ca73c9451b0614",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "erfarenhet av Salesforce/Power BI/Gong/Jira"
+  },
+  {
+    "ad_id": "4ce8a98b90e8fd025a7936b205e917b1",
+    "stratum": "no_section",
+    "field": "entry_level",
+    "gold": true,
+    "predicted": false,
+    "note": "learn the job step by step; inga krav"
+  },
+  {
+    "ad_id": "ed68ddd2d16e490468329187748d931d",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "'prior experience ... not required'; texten avkortad"
+  },
+  {
+    "ad_id": "ed68ddd2d16e490468329187748d931d",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "degree",
+    "note": "'prior experience ... not required'; texten avkortad"
+  },
+  {
+    "ad_id": "589b26e3d2e8cc2e58cfa95ad9a21112",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "3-5 års erfarenhet; university degree; engelska+franska"
+  },
+  {
+    "ad_id": "589b26e3d2e8cc2e58cfa95ad9a21112",
+    "stratum": "no_section",
+    "field": "experience_min_years",
+    "gold": 3,
+    "predicted": null,
+    "note": "3-5 års erfarenhet; university degree; engelska+franska"
+  },
+  {
+    "ad_id": "ae2324affe7eace3f6a23007c7036242",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "previous sales communication experience; driver's licence"
+  },
+  {
+    "ad_id": "159069ed62c8ca30027204cb01515b84",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "legitimerad sjuksköterska; legitimation krävs"
+  },
+  {
+    "ad_id": "159069ed62c8ca30027204cb01515b84",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "legitimerad sjuksköterska; legitimation krävs"
+  },
+  {
+    "ad_id": "b26b99701ba247ba5a60c000645a999c",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "erfarenhet av snickeri; B-körkort; svenska och/eller engelska"
+  },
+  {
+    "ad_id": "39fdb494bd7715e7bd00aa9617f9e854",
+    "stratum": "no_section",
+    "field": "experience_min_years",
+    "gold": 2,
+    "predicted": null,
+    "note": "at least two years; teknisk utbildning krävs"
+  },
+  {
+    "ad_id": "39fdb494bd7715e7bd00aa9617f9e854",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "at least two years; teknisk utbildning krävs"
+  },
+  {
+    "ad_id": "d74614ba44b9f2e7f76a16cd1c7ebf7f",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "cleaning staff with experience; driver license; eng+svenska"
+  },
+  {
+    "ad_id": "be2fb799f7e155606b1106ef60037198",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "unpaid internship; must be enrolled in a programme; some game engine experience"
+  },
+  {
+    "ad_id": "be2fb799f7e155606b1106ef60037198",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "unpaid internship; must be enrolled in a programme; some game engine experience"
+  },
+  {
+    "ad_id": "cd606d64fca9afd8eb0c5a99bfef76a9",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "underläkare role (medical degree); goda kunskaper i svenska och engelska"
+  },
+  {
+    "ad_id": "cd606d64fca9afd8eb0c5a99bfef76a9",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "underläkare role (medical degree); goda kunskaper i svenska och engelska"
+  },
+  {
+    "ad_id": "1a328ecfa3104c0ad84452cb231ef62a",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Erfaren, självgående renoverare söker"
+  },
+  {
+    "ad_id": "af1c5e22087518101794a516bc7b5089",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "entry requirements deferred to syllabus; expertise in Korean/Japanese studies"
+  },
+  {
+    "ad_id": "af1c5e22087518101794a516bc7b5089",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "degree",
+    "note": "entry requirements deferred to syllabus; expertise in Korean/Japanese studies"
+  },
+  {
+    "ad_id": "f056222426bf762af0963d9d88fef890",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Erfaren tandhygienist; goda kunskaper i svenska i tal och skrift"
+  },
+  {
+    "ad_id": "f056222426bf762af0963d9d88fef890",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Erfaren tandhygienist; goda kunskaper i svenska i tal och skrift"
+  },
+  {
+    "ad_id": "f056222426bf762af0963d9d88fef890",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "Erfaren tandhygienist; goda kunskaper i svenska i tal och skrift"
+  },
+  {
+    "ad_id": "8c6e489863faa38a3a69f4620fe98f24",
+    "stratum": "no_section",
+    "field": "license_required",
+    "gold": false,
+    "predicted": [
+      "truckkort",
+      "behorighet"
+    ],
+    "note": "lager experience and truckkort only preferred ('vi ser gärna'); Swedish required"
+  },
+  {
+    "ad_id": "71324ef7dc813dff466540b66e0ac98b",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "utbildad musiklärare required; no explicit experience requirement"
+  },
+  {
+    "ad_id": "71324ef7dc813dff466540b66e0ac98b",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "degree",
+    "predicted": "unknown",
+    "note": "utbildad musiklärare required; no explicit experience requirement"
+  },
+  {
+    "ad_id": "d84aedaea6d2993e4f0c540f872af351",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": false,
+    "predicted": true,
+    "note": "experience managing technical programmes; degree/certification explicitly not needed"
+  },
+  {
+    "ad_id": "d84aedaea6d2993e4f0c540f872af351",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "none",
+    "predicted": "degree",
+    "note": "experience managing technical programmes; degree/certification explicitly not needed"
+  },
+  {
+    "ad_id": "d32db75512f9d6a470cc04f8ed94426d",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "manufacturing leadership experience required; technical education meriting"
+  },
+  {
+    "ad_id": "de750c288aa54a75c0191dbbecff5474",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "Experienced in creating high-quality VFX for games"
+  },
+  {
+    "ad_id": "6b17ece65f87ca62a4d93d0a3ee3dc56",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": true,
+    "predicted": null,
+    "note": "technical/vocational education required (level unspecified); sprinkler experience"
+  },
+  {
+    "ad_id": "5f2012a90e9f633ae374f12866aca668",
+    "stratum": "no_section",
+    "field": "license_required",
+    "gold": false,
+    "predicted": true,
+    "note": "'No requirements for previous experience'; B licence only appreciated"
+  },
+  {
+    "ad_id": "5f2012a90e9f633ae374f12866aca668",
+    "stratum": "no_section",
+    "field": "entry_level",
+    "gold": true,
+    "predicted": false,
+    "note": "'No requirements for previous experience'; B licence only appreciated"
+  },
+  {
+    "ad_id": "e4233416f8374806489de98062fa8319",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "entry requirements deferred to syllabus; areas of advantage only"
+  },
+  {
+    "ad_id": "e4233416f8374806489de98062fa8319",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "degree",
+    "note": "entry requirements deferred to syllabus; areas of advantage only"
+  },
+  {
+    "ad_id": "18458c7cd7c9ce7c0f521cbe8827a101",
+    "stratum": "no_section",
+    "field": "experience_required",
+    "gold": true,
+    "predicted": null,
+    "note": "expects leading ME&P engineering across major plant areas; text truncated"
+  },
+  {
+    "ad_id": "453d87d7e9b06d3a77a6b7654aeaa58d",
+    "stratum": "no_section",
+    "field": "experience_min_years",
+    "gold": 1,
+    "predicted": null,
+    "note": "'At least 1 year of work experience as a Nail Technician'"
+  },
+  {
+    "ad_id": "7a52a288188d6d50cc7c6f2ec2387d55",
+    "stratum": "no_section",
+    "field": "education_required",
+    "gold": null,
+    "predicted": true,
+    "note": "text truncated at 5000 chars; no explicit applicant requirements visible"
+  },
+  {
+    "ad_id": "7a52a288188d6d50cc7c6f2ec2387d55",
+    "stratum": "no_section",
+    "field": "education_level",
+    "gold": "unknown",
+    "predicted": "degree",
+    "note": "text truncated at 5000 chars; no explicit applicant requirements visible"
+  }
+]
