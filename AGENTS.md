@@ -16,8 +16,8 @@ changing a table or view.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
   `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"` and
-  `status` are read-only commands with their own flags, not stages. Dates are
-  Europe/Stockholm.
+  `status` are read-only commands; `update` advances one snapshot through the
+  stages. They have their own flags, not stages. Dates are Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
@@ -195,6 +195,22 @@ changing a table or view.
   filters or reorders.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
+
+## Update semantics
+
+- `update` advances exactly one snapshot per run. It is a command, not a stage.
+- The current snapshot is the latest successful `stage='ingest'` run_date. No
+  new tracking table.
+- If fulltext or occupations finished before the latest ingest, run them first
+  for that snapshot, then continue. This repairs a partial earlier update.
+- HEAD the next date before ingest. A 404 is "not available yet": exit 0 and
+  write no failed `stage_runs` row.
+- `--date` bootstraps an empty database only. With an existing snapshot it is
+  rejected; the command always advances from the recorded snapshot.
+- After a successful ingest, run fulltext and occupations with the snapshot
+  date, then HEAD the following date and report whether another step is
+  waiting.
+- No scheduler and no multi-day catch-up; run the command again.
 
 ## Status semantics
 

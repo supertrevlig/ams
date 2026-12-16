@@ -5,6 +5,7 @@ import { runStatus } from './status/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
 import { run as runOccupations } from './stages/occupations/index.ts';
+import { runUpdate } from './update/index.ts';
 
 // One line per stage. Adding a stage means adding its folder and this entry.
 const stages: Record<string, Stage> = {
@@ -43,6 +44,7 @@ ${list}
 Commands:
   search "query"      semantic ad search (node src/cli.ts search --help)
   status              database snapshot and pipeline summary
+  update              advance one snapshot (node src/cli.ts update --help)
 
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
@@ -61,6 +63,9 @@ async function main(): Promise<number> {
   }
   if (argv[0] === 'status') {
     return runStatus(argv.slice(1));
+  }
+  if (argv[0] === 'update') {
+    return runUpdate(argv.slice(1));
   }
 
   let parsed;

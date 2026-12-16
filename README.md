@@ -41,6 +41,11 @@ node src/cli.ts search "Stockholm"              # newest live ads in a municipal
 node src/cli.ts search "utvecklare" --json
 node src/cli.ts search "utvecklare" --explain
 
+node src/cli.ts update                     # advance one snapshot
+node src/cli.ts update --date 2026-12-15   # first run on an empty database
+node src/cli.ts update --dry-run
+node src/cli.ts update --json
+
 node src/cli.ts status                     # last ingest and database summary
 node src/cli.ts status --json
 
@@ -110,6 +115,27 @@ and `snippet`.
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 006 publishes `occupation_concept_embeddings`; any write-open stage applies it.
+
+## Update
+
+`update` advances exactly one snapshot per run:
+
+```
+node src/cli.ts update
+node src/cli.ts update --date 2026-12-15   # first run only
+node src/cli.ts update --dry-run
+node src/cli.ts update --json
+```
+
+It reads the latest successful ingest date from `stage_runs`, repairs full text
+and occupations if they are older than that ingest, then HEADs the next date.
+A 404 means "not available yet" and is not recorded as a failed stage. If the
+file exists, it runs `ingest`, `fulltext` and `occupations` for that date. It
+then HEADs the following date and reports whether another snapshot is waiting.
+
+On an empty database, pass `--date` once to bootstrap. With an existing
+snapshot, `--date` is rejected. Run the command again to advance another day;
+there is no scheduler.
 
 ## Status
 
@@ -222,9 +248,10 @@ Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `occupation_concept_embeddings`), never the `ingest_*`, `fulltext_*` or
 `occupations_*` tables.
 
-`search` and `status` are commands, not stages. `node src/cli.ts search
-"<query>"` and `node src/cli.ts status` write nothing and read the published
-views only.
+`search` and `status` are read-only commands, not stages. `update` is a
+command that calls the three stages in order; it writes only through them.
+`node src/cli.ts search "<query>"` and `node src/cli.ts status` write nothing
+and read the published views only.
 
 ## Data contracts
 

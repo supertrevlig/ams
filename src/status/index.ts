@@ -310,8 +310,8 @@ export function renderText(report: StatusReport): string {
   return lines.join('\n');
 }
 
-export function renderJson(report: StatusReport): string {
-  const payload = {
+export function statusPayload(report: StatusReport): Record<string, unknown> {
+  return {
     now: report.now,
     ingest:
       report.ingest === null
@@ -347,7 +347,10 @@ export function renderJson(report: StatusReport): string {
       finished_at: report.occupations.finishedAt,
     },
   };
-  return JSON.stringify(payload, null, 2);
+}
+
+export function renderJson(report: StatusReport): string {
+  return JSON.stringify(statusPayload(report), null, 2);
 }
 
 function parseStatusArgs(argv: string[]): StatusArgs {
