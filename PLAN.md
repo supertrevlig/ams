@@ -126,7 +126,20 @@ CREATE TABLE requirements_meta (
   key VARCHAR PRIMARY KEY,
   value VARCHAR NOT NULL
 );
+
+-- An ad may have zero skill rows, so a state row distinguishes "extracted,
+-- no matches" from "not extracted yet" and tracks the catalog hash.
+CREATE TABLE requirements_skill_state (
+  ad_id VARCHAR PRIMARY KEY,
+  source_hash VARCHAR NOT NULL,
+  extractor_version VARCHAR NOT NULL,
+  catalog_hash VARCHAR NOT NULL,
+  extracted_at TIMESTAMP NOT NULL
+);
 ```
+
+Migration `010_requirements_skill_state.sql` adds the state table after
+`009_requirements.sql`.
 
 Published views:
 
@@ -282,8 +295,12 @@ index.test.ts
 
 - Command: `node src/cli.ts requirements`.
 - Flags: `--limit N`, `--refresh`, `--refresh-skills`, `--dry-run`.
-- Candidates: missing row, text revision changed, `extractor_version` changed,
-  or skill catalog hash changed.
+- Candidates: requirements are stale when the extraction row is missing, the
+  text revision changed or `extractor_version` changed. Skills are stale when
+  the state row is missing, the text revision changed, `extractor_version`
+  changed or the catalog hash changed. A candidate can need only one side.
+- Requirements and skills are written independently; a skills-only catalog
+  refresh does not rewrite requirements.
 - Batch 500 ads; delete + insert per batch; never row-wise updates.
 - Prune requirements and skills for ads no longer in `ads`.
 - Write a `stage_runs` row per run; failed runs roll back data and record a

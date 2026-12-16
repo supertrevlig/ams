@@ -6,6 +6,7 @@ import { runStatus } from './status/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
 import { run as runOccupations } from './stages/occupations/index.ts';
+import { run as runRequirements } from './stages/requirements/index.ts';
 import { runUpdate } from './update/index.ts';
 
 // One line per stage. Adding a stage means adding its folder and this entry.
@@ -13,6 +14,7 @@ const stages: Record<string, Stage> = {
   fulltext: runFulltext,
   ingest: runIngest,
   occupations: runOccupations,
+  requirements: runRequirements,
 };
 
 const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
@@ -51,10 +53,11 @@ Commands:
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
   --dry-run           report only, write nothing
-  --limit N           stop after N documents or ads (fulltext, occupations)
+  --limit N           stop after N documents or ads (fulltext, occupations, requirements)
   --refresh           refetch documents or reassign ads (fulltext, occupations)
   --refresh-taxonomy  refetch the JobTech Taxonomy (occupations)
   --refresh-embeddings  re-embed every ad and concept (occupations)
+  --refresh-skills    refetch the skill catalog (requirements)
   -h, --help          show this help`);
 }
 
@@ -85,6 +88,7 @@ async function main(): Promise<number> {
         refresh: { type: 'boolean', default: false },
         'refresh-taxonomy': { type: 'boolean', default: false },
         'refresh-embeddings': { type: 'boolean', default: false },
+        'refresh-skills': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -139,6 +143,7 @@ async function main(): Promise<number> {
     refresh: values.refresh,
     refreshTaxonomy: values['refresh-taxonomy'],
     refreshEmbeddings: values['refresh-embeddings'],
+    refreshSkills: values['refresh-skills'],
   });
   printReport(report);
   return 0;

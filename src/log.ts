@@ -5,6 +5,7 @@ export interface StageOptions {
   refresh?: boolean;
   refreshTaxonomy?: boolean;
   refreshEmbeddings?: boolean;
+  refreshSkills?: boolean;
 }
 
 export interface StageReport {
@@ -50,7 +51,7 @@ export const log = {
 const numbers = new Intl.NumberFormat('en-US');
 
 function row(label: string, value: string): string {
-  return `${label.padEnd(11)}${value}`;
+  return `${label.padEnd(13)}${value}`;
 }
 
 export function printReport(report: StageReport): void {
