@@ -15,51 +15,55 @@ Data is CC0. Everything runs locally; there is no scheduler and no retry loop.
 - Node 26 (runs TypeScript directly via type stripping, no build step)
 - `tar`
 - `npm install`
+- `npm link` once in the repository to install the `ams` command
 - Optional NVIDIA GPU with cuDNN 9 and CUDA/cuBLAS 13 for BGE-M3 embeddings.
   Without it, `AMS_EMBED_DEVICE=cpu` works at about 1.66 s/ad.
+
+`npm link` symlinks the global `ams` binary to `src/cli.ts` in this checkout.
+`node src/cli.ts ...` still works for development.
 
 ## Usage
 
 ```
-node src/cli.ts ingest                     # today, Europe/Stockholm
-node src/cli.ts ingest --date 2026-12-14
-node src/cli.ts ingest --dry-run           # stage + delta, then roll back
+ams ingest                     # today, Europe/Stockholm
+ams ingest --date 2026-12-14
+ams ingest --dry-run           # stage + delta, then roll back
 
-node src/cli.ts fulltext                   # resolve outstanding full text
-node src/cli.ts fulltext --limit 500       # bounded batch
-node src/cli.ts fulltext --dry-run         # report only, no network
-node src/cli.ts fulltext --refresh         # refetch unchanged documents
+ams fulltext                   # resolve outstanding full text
+ams fulltext --limit 500       # bounded batch
+ams fulltext --dry-run         # report only, no network
+ams fulltext --refresh         # refetch unchanged documents
 
-node src/cli.ts occupations                # taxonomy, assignments, embeddings
-node src/cli.ts occupations --limit 500    # bounded assignment + embedding batch
-node src/cli.ts occupations --dry-run      # report only, no model
-node src/cli.ts occupations --refresh-taxonomy
-node src/cli.ts occupations --refresh-embeddings
+ams occupations                # taxonomy, assignments, embeddings
+ams occupations --limit 500    # bounded assignment + embedding batch
+ams occupations --dry-run      # report only, no model
+ams occupations --refresh-taxonomy
+ams occupations --refresh-embeddings
 
-node src/cli.ts requirements                # requirements and skills
-node src/cli.ts requirements --limit 500    # bounded batch
-node src/cli.ts requirements --dry-run      # report only, no writes
-node src/cli.ts requirements --refresh      # re-extract requirements
-node src/cli.ts requirements --refresh-skills
+ams requirements                # requirements and skills
+ams requirements --limit 500    # bounded batch
+ams requirements --dry-run      # report only, no writes
+ams requirements --refresh      # re-extract requirements
+ams requirements --refresh-skills
 
-node src/cli.ts search "utvecklare i Stockholm"
-node src/cli.ts search "developer jobs in Stockholm" --limit 20
-node src/cli.ts search "Stockholm"              # newest live ads in a municipality
-node src/cli.ts search "utvecklare" --json
-node src/cli.ts search "utvecklare" --explain
-node src/cli.ts search "utvecklare" --skill Java --skill Python
-node src/cli.ts search "lager" --entry-level --max-experience 0
+ams search "utvecklare i Stockholm"
+ams search "developer jobs in Stockholm" --limit 20
+ams search "Stockholm"              # newest live ads in a municipality
+ams search "utvecklare" --json
+ams search "utvecklare" --explain
+ams search "utvecklare" --skill Java --skill Python
+ams search "lager" --entry-level --max-experience 0
 
-node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
-node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
+ams show 5e4c2e89e89581a53e3d80c5e77660be
+ams show 5e4c2e89e89581a53e3d80c5e77660be --json
 
-node src/cli.ts update                     # advance one snapshot
-node src/cli.ts update --date 2026-12-15   # first run on an empty database
-node src/cli.ts update --dry-run
-node src/cli.ts update --json
+ams update                     # advance one snapshot
+ams update --date 2026-12-15   # first run on an empty database
+ams update --dry-run
+ams update --json
 
-node src/cli.ts status                     # last ingest and database summary
-node src/cli.ts status --json
+ams status                     # last ingest and database summary
+ams status --json
 
 npx tsc --noEmit
 node --test
@@ -81,7 +85,7 @@ The explicit evaluation check is separate from `node --test`. Its default mode
 uses only synthetic requirements, skill and occupation fixtures; it needs no
 database, network access or model download. The separate TypeScript project
 checks the scripts under `evaluation/`. With `--gold`, the check also reads the
-local `data/jobad.duckdb` and existing LLM-annotated gold sets, runs the three
+local database at the resolved data root and existing LLM-annotated gold sets, runs the three
 scorers, and checks the sample sizes and scorer gates. Scorer outputs go to a
 temporary directory, not the published metrics or error files. The database is
 opened read-only. Run `--gold` after updating the local pipeline data; it is
@@ -129,14 +133,14 @@ similarity between a BGE-M3 query vector and `ad_embeddings`, with location as
 a structured filter.
 
 ```
-node src/cli.ts search "utvecklare i Stockholm"
-node src/cli.ts search "developer jobs in Stockholm" --limit 20
-node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
-node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
-node src/cli.ts search "sjuksköterska natt" --location Göteborg
-node src/cli.ts search "Stockholm"              # newest ads in a municipality
-node src/cli.ts search "utvecklare" --json
-node src/cli.ts search "utvecklare" --explain
+ams search "utvecklare i Stockholm"
+ams search "developer jobs in Stockholm" --limit 20
+ams search "utvecklare i Stockholm" --limit 10 --offset 10
+ams search "utvecklare i Stockholm" --limit 10 --urls
+ams search "sjuksköterska natt" --location Göteborg
+ams search "Stockholm"              # newest ads in a municipality
+ams search "utvecklare" --json
+ams search "utvecklare" --explain
 ```
 
 Query parsing: municipality and region names from `workplace_addresses` are
@@ -214,8 +218,8 @@ occupation assignment, requirements, skills, document status and the extracted
 full text. The id is the `ads.id` printed by `search`.
 
 ```
-node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be
-node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
+ams show 5e4c2e89e89581a53e3d80c5e77660be
+ams show 5e4c2e89e89581a53e3d80c5e77660be --json
 ```
 
 `--json` emits `{ found, ad, occupation, document, requirements, skills }`.
@@ -236,15 +240,15 @@ To open application URLs one at a time, let the agent list them and open each
 with its own browser tool:
 
 ```
-node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
+ams search "utvecklare i Stockholm" --limit 10 --urls
 # open one url, wait for the user, then the next
 ```
 
 When ad ids or the apply/ad distinction are needed:
 
 ```
-node src/cli.ts search "utvecklare i Stockholm" --limit 10 --json
-node src/cli.ts show <ad-id>
+ams search "utvecklare i Stockholm" --limit 10 --json
+ams show <ad-id>
 ```
 
 There is no `open` command; the CLI does not launch a browser.
@@ -254,10 +258,10 @@ There is no `open` command; the CLI does not launch a browser.
 `update` advances exactly one snapshot per run:
 
 ```
-node src/cli.ts update
-node src/cli.ts update --date 2026-12-15   # first run only
-node src/cli.ts update --dry-run
-node src/cli.ts update --json
+ams update
+ams update --date 2026-12-15   # first run only
+ams update --dry-run
+ams update --json
 ```
 
 It reads the latest successful ingest date from `stage_runs`, repairs full
@@ -280,6 +284,7 @@ coverage, entry-level count, ads with skills, occupation coverage, vector count
 and the last successful fulltext/requirements/occupations runs.
 
 ```
+database    /home/user/.local/share/ams/jobad.duckdb
 snapshot    2026-12-16
 ingested    2026-12-16 09:24 UTC  (1h ago)
 update      11m 29s
@@ -297,7 +302,7 @@ occupations  42,549 assigned (99.6%) · 153 unresolved · 42,702 vectors
 The update duration runs from the latest ingest `started_at` to the latest
 successful enrichment `finished_at`, and only when fulltext, requirements and
 occupations all finished after the ingest. Until then it prints `pending`. It does not decide
-whether the database is "behind"; you read the snapshot date. `--json` emits `now`, `ingest`, `last_attempt`, `ads`, `documents`,
+whether the database is "behind"; you read the snapshot date. `--json` emits `database`, `now`, `ingest`, `last_attempt`, `ads`, `documents`,
 `fulltext`, `requirements` and `occupations`. The default delta omits `updated`, which is
 dominated by canonical-hash churn; JSON includes it. No new tracking is
 needed: `stage_runs` already records the last ingested snapshot.
@@ -313,7 +318,7 @@ https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz
 - ~38 MB gzipped; member `jobtechdev/minio/arkiv/output.json`, ~307 MB of JSONL.
 - Licence CC0, no key or registration.
 - The 2026-12-14 file had 41,532 records, all `isValid = true`, unique `id`s.
-- Tarballs are kept in `data/raw/` (~14 GB/year); nothing deletes them today.
+- Tarballs are kept in `<data>/raw/` (~14 GB/year); nothing deletes them today.
 - The bucket-root `output.json` is stale (2023). Only the dated tarballs are current.
 
 Properties that shape downstream work:
@@ -441,10 +446,10 @@ hard filter, not a ranking boost, and `--required-skill` is not available yet.
 
 | Stage | Command | Writes | Publishes |
 | --- | --- | --- | --- |
-| `ingest` | `node src/cli.ts ingest` | `ingest_ads`, `ingest_ad_events`, `stage_runs` | `ads`, `ad_events`, `jobs_deduped` |
-| `fulltext` | `node src/cli.ts fulltext` | `fulltext_*`, `stage_runs` | `ad_documents` |
-| `occupations` | `node src/cli.ts occupations` | `occupations_*`, `stage_runs` | `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings` |
-| `requirements` | `node src/cli.ts requirements` | `requirements_*`, `stage_runs` | `ad_requirements`, `ad_skills`, `skill_concepts`, `skill_terms` |
+| `ingest` | `ams ingest` | `ingest_ads`, `ingest_ad_events`, `stage_runs` | `ads`, `ad_events`, `jobs_deduped` |
+| `fulltext` | `ams fulltext` | `fulltext_*`, `stage_runs` | `ad_documents` |
+| `occupations` | `ams occupations` | `occupations_*`, `stage_runs` | `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings` |
+| `requirements` | `ams requirements` | `requirements_*`, `stage_runs` | `ad_requirements`, `ad_skills`, `skill_concepts`, `skill_terms` |
 
 Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings`,
@@ -454,13 +459,16 @@ Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 
 `search`, `show` and `status` are read-only commands, not stages. `update` is
 a command that calls the four stages in order; it writes only through them.
-`node src/cli.ts search "<query>"`, `node src/cli.ts show <ad-id>` and
-`node src/cli.ts status` write nothing and read the published views only.
+`ams search "<query>"`, `ams show <ad-id>` and
+`ams status` write nothing and read the published views only.
 
 ## Data contracts
 
-The database is a single DuckDB file at `data/jobad.duckdb`. Raw tarballs are
-kept in `data/raw/`. Both are gitignored. Migrations live in `migrations/`,
+The database is a single DuckDB file at `<data>/jobad.duckdb`, where `<data>`
+is `$AMS_DATA_DIR` if set, else `$XDG_DATA_HOME/ams` (default
+`~/.local/share/ams`). Raw tarballs live in `<data>/raw/`, temporary files in
+`<data>/tmp/` and the model cache in `<data>/models/`. The old repository-local
+`data/` directory is gitignored and no longer used by default. Migrations live in `migrations/`,
 are numbered, and are never edited after they run. Migration 009 adds the
 requirements and skills tables/views; migration 010 adds
 `requirements_skill_state`; migration 011 adds its enrichment hash, causing

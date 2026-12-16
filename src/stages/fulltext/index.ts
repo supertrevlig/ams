@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import path from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
 import { log, type Stage, type StageOptions, type StageReport } from '../../log.ts';
+import { dbPath, tmpDir } from '../../paths.ts';
 import {
   createApiClient,
   DEFAULT_API_BASE,
@@ -15,9 +15,8 @@ import { createRobotsStore } from './robots.ts';
 import { urlDocKey } from './resolve.ts';
 import { selectTargets, type CandidateRow, type SelectedAd, type CrawlAd, type DocumentGroup } from './selection-phase.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
-const TMP_DIR = path.join(DATA_DIR, 'tmp');
+const DB_PATH = dbPath();
+const TMP_DIR = tmpDir();
 const STAGE = 'fulltext';
 const BATCH_DOCUMENTS = 500;
 const API_CONCURRENCY = 4;

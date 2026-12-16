@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
 import { log, type Stage, type StageOptions, type StageReport } from '../../log.ts';
+import { dbPath, modelDir, tmpDir } from '../../paths.ts';
 import {
   buildTaxonomyIndex,
   type AssignmentMethod,
@@ -31,10 +32,9 @@ import {
   type KnnScores,
 } from './validate.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
-const TMP_DIR = path.join(DATA_DIR, 'tmp');
-const MODEL_DIR = path.join(DATA_DIR, 'models');
+const DB_PATH = dbPath();
+const TMP_DIR = tmpDir();
+const MODEL_DIR = modelDir();
 const STAGE = 'occupations';
 const BATCH_SIZE = 500;
 const TEXT_CHARS = 2_000;

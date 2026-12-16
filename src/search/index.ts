@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { openDb, type Db } from '../db.ts';
 import { createEmbedder } from '../embedding.ts';
 import { log } from '../log.ts';
+import { dbPath, modelDir } from '../paths.ts';
 import {
   loadGazetteer,
   parseQuery,
@@ -27,9 +27,8 @@ import {
   type SearchResult,
 } from './render.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
-const MODEL_DIR = path.join(DATA_DIR, 'models');
+const DB_PATH = dbPath();
+const MODEL_DIR = modelDir();
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

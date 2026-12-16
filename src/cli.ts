@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
 import { runSearch } from './search/index.ts';
@@ -39,16 +40,16 @@ function isIsoDate(value: string): boolean {
 function printUsage(): void {
   const names = Object.keys(stages).sort();
   const list = names.length === 0 ? '  (none yet)' : names.map((name) => `  ${name}`).join('\n');
-  console.log(`Usage: node src/cli.ts <stage> [options]
+  console.log(`Usage: ams <stage> [options]
 
 Stages:
 ${list}
 
 Commands:
-  search "query"      semantic ad search (node src/cli.ts search --help)
-  show <ad-id>        full ad details (node src/cli.ts show --help)
+  search "query"      semantic ad search (ams search --help)
+  show <ad-id>        full ad details (ams show --help)
   status              database snapshot and pipeline summary
-  update              advance one snapshot (node src/cli.ts update --help)
+  update              advance one snapshot (ams update --help)
 
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)

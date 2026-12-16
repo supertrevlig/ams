@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { openDb } from '../src/db.ts';
+import { dbPath } from '../src/paths.ts';
 import { extractRequirements } from '../src/stages/requirements/requirements.ts';
 
 interface SampleRow {
@@ -24,7 +25,7 @@ const samples: SampleRow[] = JSON.parse(
 );
 const ids = samples.map((sample) => `'${sample.ad_id}'`).join(', ');
 const db = await openDb({
-  path: path.join(process.cwd(), 'data', 'jobad.duckdb'),
+  path: dbPath(),
   readOnly: true,
 });
 const texts = new Map<string, AdText>();

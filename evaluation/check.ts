@@ -8,6 +8,7 @@ import type { AssignmentMethod } from '../src/stages/occupations/assign.ts';
 import { extractRequirements } from '../src/stages/requirements/requirements.ts';
 import { buildSkillIndex, extractSkills } from '../src/stages/requirements/skills.ts';
 import { normalizeSkillTerm, skillCatalogHash, type SkillCatalog } from '../src/stages/requirements/taxonomy.ts';
+import { dbPath } from '../src/paths.ts';
 
 const EVAL_DIR = import.meta.dirname;
 const ROOT = path.dirname(EVAL_DIR);
@@ -99,9 +100,9 @@ interface GoldMetrics {
 }
 
 async function checkGold(): Promise<void> {
-  const dbPath = path.join(ROOT, 'data', 'jobad.duckdb');
-  await stat(dbPath).catch(() => {
-    throw new Error(`gold check requires a local database at ${dbPath}`);
+  const database = dbPath();
+  await stat(database).catch(() => {
+    throw new Error(`gold check requires a local database at ${database}`);
   });
   const output = await mkdtemp('/tmp/opencode/ams-evaluation-');
   try {

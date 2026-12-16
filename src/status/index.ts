@@ -1,12 +1,11 @@
 import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb, type Db } from '../db.ts';
 import { log } from '../log.ts';
+import { dbPath } from '../paths.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
+const DB_PATH = dbPath();
 const LABEL_WIDTH = 13;
 const numbers = new Intl.NumberFormat('en-US');
 
@@ -43,6 +42,7 @@ interface FailedAttempt {
 }
 
 export interface StatusReport {
+  database: string;
   now: string;
   ingest: IngestInfo | null;
   update: UpdateInfo | null;
@@ -200,6 +200,7 @@ async function lastSuccess(
 export async function collectStatus(
   connection: DuckDBConnection,
   now: Date = new Date(),
+  database: string = dbPath(),
 ): Promise<StatusReport> {
   const ingest = await latestIngest(connection);
   const lastAttempt = await latestFailedAttempt(connection);
@@ -270,6 +271,7 @@ export async function collectStatus(
       : null;
 
   return {
+    database,
     now: now.toISOString(),
     ingest:
       ingest === null
@@ -325,11 +327,12 @@ function timestamp(value: string | null): string {
 
 export function renderText(report: StatusReport): string {
   const lines: string[] = [];
+  lines.push(label('database', report.database));
   if (report.ingest === null) {
     lines.push(label('snapshot', 'none'));
     lines.push(label('ads', numbers.format(report.ads.total)));
     lines.push('');
-    lines.push(label('run', 'node src/cli.ts ingest'));
+    lines.push(label('run', 'ams ingest'));
   } else {
     lines.push(label('snapshot', report.ingest.snapshot));
     lines.push(
@@ -410,6 +413,7 @@ export function renderText(report: StatusReport): string {
 
 export function statusPayload(report: StatusReport): Record<string, unknown> {
   return {
+    database: report.database,
     now: report.now,
     ingest:
       report.ingest === null
@@ -486,7 +490,7 @@ function parseStatusArgs(argv: string[]): StatusArgs {
 }
 
 export function statusUsage(): string {
-  return `Usage: node src/cli.ts status [options]
+  return `Usage: ams status [options]
 
 Read-only summary of the last ingest and the current database.
 
@@ -528,7 +532,7 @@ export async function runStatus(argv: string[]): Promise<number> {
   }
 
   try {
-    const report = await collectStatus(db.connection);
+    const report = await collectStatus(db.connection, new Date(), DB_PATH);
     console.log(args.json ? renderJson(report) : renderText(report));
     return 0;
   } catch (error) {

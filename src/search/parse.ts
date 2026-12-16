@@ -486,7 +486,7 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
 }
 
 export function searchUsage(): string {
-  return `Usage: node src/cli.ts search <query> [options]
+  return `Usage: ams search <query> [options]
 
 Semantic search over live job ads. Location is parsed from the query and
 filtered on workplace addresses; remaining words are embedded and ranked.
@@ -512,11 +512,11 @@ Options:
   -h, --help                   show this help
 
 Examples:
-  node src/cli.ts search "utvecklare i Stockholm"
-  node src/cli.ts search "developer jobs in Stockholm" --limit 20
-  node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
-  node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
-  node src/cli.ts search "sjuksköterska natt" --location Göteborg
-  node src/cli.ts search "utvecklare" --skill Java --skill Python
-  node src/cli.ts search "lager" --entry-level --max-experience 0`;
+  ams search "utvecklare i Stockholm"
+  ams search "developer jobs in Stockholm" --limit 20
+  ams search "utvecklare i Stockholm" --limit 10 --offset 10
+  ams search "utvecklare i Stockholm" --limit 10 --urls
+  ams search "sjuksköterska natt" --location Göteborg
+  ams search "utvecklare" --skill Java --skill Python
+  ams search "lager" --entry-level --max-experience 0`;
 }

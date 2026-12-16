@@ -406,7 +406,7 @@ export async function assertSearchSchema(connection: DuckDBConnection): Promise<
   `);
   if (view.getRows().length === 0) {
     throw new Error(
-      'missing view occupation_concept_embeddings; run `node src/cli.ts occupations --dry-run` once to apply migration 006',
+      'missing view occupation_concept_embeddings; run `ams occupations --dry-run` once to apply migration 006',
     );
   }
 
@@ -418,12 +418,12 @@ export async function assertSearchSchema(connection: DuckDBConnection): Promise<
   ] as const) {
     if (models.length === 0) {
       throw new Error(
-        `no ${label} embeddings; run \`node src/cli.ts occupations\` to build them`,
+        `no ${label} embeddings; run \`ams occupations\` to build them`,
       );
     }
     if (models.length !== 1 || models[0] !== EMBEDDING_MODEL) {
       throw new Error(
-        `${label} embeddings use ${models.join(', ')}; expected ${EMBEDDING_MODEL}. Run \`node src/cli.ts occupations --refresh-embeddings\``,
+        `${label} embeddings use ${models.join(', ')}; expected ${EMBEDDING_MODEL}. Run \`ams occupations --refresh-embeddings\``,
       );
     }
   }

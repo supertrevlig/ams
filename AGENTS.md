@@ -12,8 +12,10 @@ locally. README.md holds usage and the published data contracts; read it before
 changing a table or view.
 
 - TypeScript on Node 26 (type stripping, no build). DuckDB via
-  `@duckdb/node-api`, single file `data/jobad.duckdb`.
-- Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
+  `@duckdb/node-api`, single file `<data>/jobad.duckdb`. The data root is
+  `AMS_DATA_DIR`, else `$XDG_DATA_HOME/ams`, else `~/.local/share/ams`.
+- Installed with `npm link` as `ams`; `node src/cli.ts` remains the development
+  form. Manual runs only: `ams <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
   `--refresh-taxonomy` and `--refresh-embeddings`; `requirements` takes
   `--limit N`, `--refresh` and `--refresh-skills`. `search "<query>"`,
@@ -23,8 +25,8 @@ changing a table or view.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
-  published ~17:15 UTC. A 404 means "not published yet". Tarballs in `data/raw/`
-  are kept. No bulk dataset ingestion through the search APIs. Full text uses
+  published ~17:15 UTC. A 404 means "not published yet". Tarballs in
+  `<data>/raw/` are kept. No bulk dataset ingestion through the search APIs. Full text uses
   the per-ad endpoint `https://jobsearch.api.jobtechdev.se/ad/<id>`, one ad per
   request.
 
@@ -39,7 +41,7 @@ changing a table or view.
   `occupations_*` or `requirements_*` tables.
 - Each stage owns a table-name prefix and never writes outside it.
 - No imports between stage folders. Shared code only through `db.ts`, `log.ts`,
-  `embedding.ts` and `url.ts`; a helper used by one stage stays in that stage.
+  `embedding.ts`, `url.ts` and `paths.ts`; a helper used by one stage stays in that stage.
 - One DuckDB file. Runs are manual and sequential.
 - Stage SQL lives in the stage folder and may be rewritten. `migrations/` is
   append-only and numbered; never edit a migration that has run.
@@ -65,10 +67,12 @@ changing a table or view.
   for change events only.
 - Embeddings use BGE-M3 through `@huggingface/transformers`, 1024 dimensions,
   fp16 on CUDA (`AMS_EMBED_DEVICE=cpu` fallback). Model cache lives in
-  `data/models` (gitignored); the model name is stored per vector, so changing
-  it re-embeds.
-- `data/` is gitignored. Never commit `.duckdb` files, tarballs, or extracted
-  JSONL. Fixtures must be synthetic; commit no real ad text or personal data.
+  `<data>/models`; the model name is stored per vector, so changing it re-embeds.
+- Resolve database, raw, tmp and model paths through `src/paths.ts`; never
+  hardcode `data/` or `process.cwd()`. `data/` remains gitignored if
+  `AMS_DATA_DIR` points there. Never commit `.duckdb` files, tarballs, or
+  extracted JSONL. Fixtures must be synthetic; commit no real ad text or
+  personal data.
 - Tests: `node --test`, colocated `*.test.ts`, fixtures under the stage.
 - Verify with `npx tsc --noEmit` and `node --test` before declaring work done.
 
@@ -257,7 +261,7 @@ changing a table or view.
 
 ## Search semantics
 
-- `search` is a read-only command (`node src/cli.ts search "<query>"`), not a
+- `search` is a read-only command (`ams search "<query>"`), not a
   stage: no `stage_runs` row, no writes, database opened read-only.
 - It reads only published views, including `occupation_concept_embeddings`.
 - Location is a structured filter on `workplace_addresses`, never part of the
@@ -313,7 +317,7 @@ changing a table or view.
 
 ## Show semantics
 
-- `show <ad-id>` is a read-only command (`node src/cli.ts show <ad-id>
+- `show <ad-id>` is a read-only command (`ams show <ad-id>
   [--json]`), not a stage: no `stage_runs` row, no writes, read-only database.
 - The id is `ads.id`, printed by `search` in text and JSON.
 - It reads `ads`, `ad_occupations`, `ad_documents`, `ad_events`,
@@ -329,7 +333,7 @@ changing a table or view.
 
 ## Status semantics
 
-- `status` is a read-only command (`node src/cli.ts status [--json]`), not a
+- `status` is a read-only command (`ams status [--json]`), not a
   stage: no `stage_runs` row, no writes, database opened read-only.
 - The snapshot date is the latest `stage_runs` row with `stage = 'ingest'` and
   `status = 'success'`. Never infer it from `ads` or from fulltext/occupations

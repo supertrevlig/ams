@@ -1,6 +1,6 @@
 import os from 'node:os';
-import path from 'node:path';
 import { env, pipeline } from '@huggingface/transformers';
+import { modelDir } from './paths.ts';
 
 // BGE-M3 on the CUDA provider measures 51-62 ms/ad at 3,000 characters
 // (about 45 minutes for the corpus). CPU is 1.66 s/ad, kept as an escape hatch
@@ -43,7 +43,7 @@ export function createEmbedder(options: EmbedderOptions = {}): Embedder {
   const model = options.model ?? EMBEDDING_MODEL;
   const dimensions = options.dimensions ?? EMBEDDING_DIMENSIONS;
   const batchSize = options.batchSize ?? DEFAULT_BATCH_SIZE;
-  const cacheDir = options.cacheDir ?? path.join(process.cwd(), 'data', 'models');
+  const cacheDir = options.cacheDir ?? modelDir();
   const device: EmbeddingDevice =
     options.device ?? (process.env.AMS_EMBED_DEVICE === 'cpu' ? 'cpu' : 'cuda');
   const dtype = options.dtype ?? (device === 'cuda' ? 'fp16' : 'q8');

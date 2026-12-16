@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openDb } from '../db.ts';
 import { log, type StageOptions, type StageReport } from '../log.ts';
+import { dbPath } from '../paths.ts';
 import { headSnapshot, type SnapshotHead } from '../stages/ingest/fetch.ts';
 import { run as runIngest } from '../stages/ingest/index.ts';
 import { run as runFulltext } from '../stages/fulltext/index.ts';
@@ -15,8 +15,7 @@ import {
   type StatusReport,
 } from '../status/index.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
+const DB_PATH = dbPath();
 const LABEL_WIDTH = 12;
 
 export interface UpdateDeps {
@@ -131,7 +130,7 @@ async function readStatus(dbPath: string): Promise<StatusReport | null> {
   }
   const db = await openDb({ path: dbPath, readOnly: true });
   try {
-    return await collectStatus(db.connection);
+    return await collectStatus(db.connection, new Date(), dbPath);
   } finally {
     db.close();
   }
@@ -222,13 +221,13 @@ function emit(args: UpdateArgs, payload: UpdatePayload, text: string): void {
 function noIngest(args: UpdateArgs): number {
   const text = [
     'no snapshot ingested yet',
-    'run: node src/cli.ts update --date YYYY-MM-DD',
+    'run: ams update --date YYYY-MM-DD',
   ].join('\n');
   emit(
     args,
     {
       ...basePayload('no_ingest', null, null),
-      message: 'no snapshot ingested yet; run node src/cli.ts update --date YYYY-MM-DD',
+      message: 'no snapshot ingested yet; run ams update --date YYYY-MM-DD',
     },
     text,
   );
@@ -238,7 +237,7 @@ function noIngest(args: UpdateArgs): number {
 function dateConflict(args: UpdateArgs, snapshot: string, status: StatusReport): number {
   const text = [
     `database already has snapshot ${snapshot}`,
-    'run: node src/cli.ts update',
+    'run: ams update',
   ].join('\n');
   emit(
     args,
@@ -330,7 +329,7 @@ function ingested(
   let nextText: string;
   let nextAvailable: boolean | null;
   if (nextAvailability.kind === 'available') {
-    nextText = `${next} is available; run \`node src/cli.ts update\` again`;
+    nextText = `${next} is available; run \`ams update\` again`;
     nextAvailable = true;
   } else if (nextAvailability.kind === 'missing') {
     nextText = `up to date through ${to}`;
@@ -372,7 +371,7 @@ function failed(
   const failedStage = stages.find((stage) => !stage.ok);
   const detail = failedStage === undefined ? error : `${failedStage.stage} failed: ${failedStage.error}`;
   const body = status === null ? '' : renderText(status);
-  const stoppedLine = label('stopped', `${detail}; run \`node src/cli.ts update\` again`);
+  const stoppedLine = label('stopped', `${detail}; run \`ams update\` again`);
   const text = body === '' ? stoppedLine : `${body}\n\n${stoppedLine}`;
   emit(
     args,
@@ -418,7 +417,7 @@ function parseUpdateArgs(argv: string[]): UpdateArgs {
 }
 
 export function updateUsage(): string {
-  return `Usage: node src/cli.ts update [options]
+  return `Usage: ams update [options]
 
 Advance the database by one snapshot: check the next date, run ingest,
 full text, requirements and occupations, then report whether another

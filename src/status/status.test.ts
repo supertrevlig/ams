@@ -127,8 +127,10 @@ void test('collects the last ingest and database state', async () => {
     const report = await collectStatus(
       connection,
       new Date('2026-12-16T08:00:00Z'),
+      '/tmp/test.duckdb',
     );
 
+    assert.equal(report.database, '/tmp/test.duckdb');
     assert.equal(report.ingest?.snapshot, '2026-12-15');
     assert.equal(report.ingest?.finishedAt, '2026-12-16T00:32:00Z');
     assert.equal(report.ingest?.ageMs, 7 * 60 * 60_000 + 28 * 60_000);
@@ -158,6 +160,7 @@ void test('collects the last ingest and database state', async () => {
     assert.equal(report.update?.finishedAt, '2026-12-16T02:00:00Z');
 
     const text = renderText(report);
+    assert.match(text, /database\s+\/tmp\/test\.duckdb/);
     assert.match(text, /snapshot\s+2026-12-15/);
     assert.match(text, /update\s+1h 29m/);
     assert.match(text, /\+4 inserted · 1 deleted/);
@@ -166,6 +169,7 @@ void test('collects the last ingest and database state', async () => {
     assert.match(text, /last try\s+2026-12-16 17:30 UTC\s+failed: not published yet/);
 
     const json = JSON.parse(renderJson(report)) as Record<string, unknown>;
+    assert.equal(json.database, '/tmp/test.duckdb');
     assert.equal(json.now, '2026-12-16T08:00:00.000Z');
     const ingest = json.ingest as Record<string, unknown>;
     assert.equal(ingest.finished_at, '2026-12-16T00:32:00Z');
@@ -192,7 +196,7 @@ void test('reports an empty database', async () => {
     assert.equal(report.documents.missing, 0);
     const text = renderText(report);
     assert.match(text, /snapshot\s+none/);
-    assert.match(text, /run\s+node src\/cli\.ts ingest/);
+    assert.match(text, /run\s+ams ingest/);
   });
 });
 

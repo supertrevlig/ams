@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { openDb } from '../src/db.ts';
+import { dbPath } from '../src/paths.ts';
 import {
   buildTaxonomyIndex,
   matchText,
@@ -54,7 +55,7 @@ function nullable(value: unknown): string | null {
   return value === null || value === undefined ? null : String(value);
 }
 
-const db = await openDb({ path: path.join(process.cwd(), 'data', 'jobad.duckdb'), readOnly: true });
+const db = await openDb({ path: dbPath(), readOnly: true });
 try {
   const sampleReader = await db.connection.runAndReadAll(`
     WITH base AS (

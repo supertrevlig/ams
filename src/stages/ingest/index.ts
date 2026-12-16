@@ -3,13 +3,13 @@ import path from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { openDb } from '../../db.ts';
 import { log, type Stage, type StageOptions, type StageReport } from '../../log.ts';
+import { dbPath, rawDir, tmpDir } from '../../paths.ts';
 import { extractSnapshot } from './extract.ts';
 import { fetchSnapshot } from './fetch.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
-const RAW_DIR = path.join(DATA_DIR, 'raw');
-const TMP_DIR = path.join(DATA_DIR, 'tmp');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
+const DB_PATH = dbPath();
+const RAW_DIR = rawDir();
+const TMP_DIR = tmpDir();
 const STAGE = 'ingest';
 
 export interface ApplyResult {

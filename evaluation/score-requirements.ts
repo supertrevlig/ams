@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { openDb } from '../src/db.ts';
+import { dbPath } from '../src/paths.ts';
 
 const EVAL_DIR = path.join(process.cwd(), 'evaluation');
 const OUTPUT_DIR = process.env.EVAL_OUTPUT_DIR ?? EVAL_DIR;
@@ -180,7 +181,7 @@ if (predictionsPath !== undefined) {
   }
 } else {
 const db = await openDb({
-  path: path.join(process.cwd(), 'data', 'jobad.duckdb'),
+  path: dbPath(),
   readOnly: true,
 });
 try {

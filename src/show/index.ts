@@ -1,12 +1,11 @@
 import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openDb, type Db } from '../db.ts';
 import { log } from '../log.ts';
+import { dbPath } from '../paths.ts';
 import { displayLinks, normalizeHttpUrl } from '../url.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
+const DB_PATH = dbPath();
 const LABEL_WIDTH = 13;
 
 export interface ShowDeps {
@@ -785,7 +784,7 @@ function parseShowArgs(argv: string[]): ShowArgs {
 }
 
 export function showUsage(): string {
-  return `Usage: node src/cli.ts show <ad-id> [options]
+  return `Usage: ams show <ad-id> [options]
 
 Print the full record for one ad: source metadata, occupation assignment,
 requirements, skills, document status and extracted full text.

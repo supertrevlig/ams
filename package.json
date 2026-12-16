@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "ams": "src/cli.ts"
+  },
+  "files": [
+    "src",
+    "migrations",
+    "README.md"
+  ],
   "engines": {
     "node": ">=26"
   },

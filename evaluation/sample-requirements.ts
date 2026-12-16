@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { openDb } from '../src/db.ts';
+import { dbPath } from '../src/paths.ts';
 
 const OUT_DIR = '/tmp/opencode/requirements-gold';
 const BATCH_SIZE = 50;
@@ -28,7 +29,7 @@ function nullable(value: unknown): string | null {
 }
 
 const db = await openDb({
-  path: path.join(process.cwd(), 'data', 'jobad.duckdb'),
+  path: dbPath(),
   readOnly: true,
 });
 

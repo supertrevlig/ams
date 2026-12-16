@@ -9,6 +9,7 @@ import {
   type StageOptions,
   type StageReport,
 } from '../../log.ts';
+import { dbPath, tmpDir } from '../../paths.ts';
 import { type RequirementExtraction } from './requirements.ts';
 import {
   buildSkillIndex,
@@ -22,9 +23,8 @@ import {
   type SkillCatalog,
 } from './taxonomy.ts';
 
-const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
-const TMP_DIR = path.join(DATA_DIR, 'tmp');
+const DB_PATH = dbPath();
+const TMP_DIR = tmpDir();
 const STAGE = 'requirements';
 const REQUIREMENTS_VERSION = 'requirements-5';
 const SKILLS_VERSION = 'skills-4';
