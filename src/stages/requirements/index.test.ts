@@ -239,6 +239,81 @@ void test('reprocesses changed text and refreshes skills on catalog change', asy
   }
 });
 
+void test('re-extracts skills on enrichment-only changes without rewriting requirements', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const deps: RequirementsDeps = {
+      dbPath: env.dbPath,
+      tmpDir: env.tmpDir,
+      fetchCatalog: async () => catalog(true),
+    };
+    await execute({ date: '2026-12-16', dryRun: false }, deps);
+
+    const db = await openDb({ path: env.dbPath });
+    let requirementAt: unknown;
+    let sourceHash: unknown;
+    try {
+      const initial = await db.connection.runAndReadAll(`
+        SELECT extracted_at, source_hash FROM requirements_extractions WHERE ad_id = 'ad-entry'
+      `);
+      [requirementAt, sourceHash] = initial.getRows()[0];
+      await db.connection.run(`
+        UPDATE ingest_ads
+        SET text_enrichments_results = '{"enriched_result":{"enriched_candidates":{"competencies":[{"term":"Python","prediction":0.9}]}}}'::JSON
+        WHERE id = 'ad-entry'
+      `);
+    } finally {
+      db.close();
+    }
+
+    const changed = await execute({ date: '2026-12-16', dryRun: false }, deps);
+    assert.equal(changed.records, 1);
+    assert.equal(metric(changed, 'requirements'), '0');
+    assert.equal(metric(changed, 'skills'), '1');
+
+    const check = await openDb({ path: env.dbPath });
+    try {
+      const requirements = await check.connection.runAndReadAll(`
+        SELECT extracted_at, source_hash FROM requirements_extractions WHERE ad_id = 'ad-entry'
+      `);
+      assert.deepEqual(requirements.getRows()[0], [requirementAt, sourceHash]);
+      const skills = await check.connection.runAndReadAll(`
+        SELECT skill_id, source FROM ad_skills WHERE ad_id = 'ad-entry'
+      `);
+      assert.deepEqual(skills.getRows(), [['python', 'enrichment']]);
+      const state = await check.connection.runAndReadAll(`
+        SELECT source_hash, enrichment_hash FROM requirements_skill_state WHERE ad_id = 'ad-entry'
+      `);
+      assert.equal(state.getRows()[0][0], sourceHash);
+      assert.match(String(state.getRows()[0][1]), /^[a-f0-9]{32}$/);
+
+      await check.connection.run(`
+        UPDATE ingest_ads SET text_enrichments_results = NULL WHERE id = 'ad-entry'
+      `);
+    } finally {
+      check.close();
+    }
+
+    const removed = await execute({ date: '2026-12-16', dryRun: false }, deps);
+    assert.equal(metric(removed, 'requirements'), '0');
+    assert.equal(metric(removed, 'skills'), '1');
+    const final = await openDb({ path: env.dbPath });
+    try {
+      const skills = await final.connection.runAndReadAll(`
+        SELECT count(*) FROM ad_skills WHERE ad_id = 'ad-entry'
+      `);
+      assert.equal(Number(skills.getRows()[0][0]), 0);
+    } finally {
+      final.close();
+    }
+    const cached = await execute({ date: '2026-12-16', dryRun: false }, deps);
+    assert.equal(cached.records, 0);
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
 void test('respects refresh and limit', async () => {
   const env = await makeEnv();
   try {
@@ -343,7 +418,8 @@ void test('prunes requirements, skills and state for deleted ads', async () => {
                source_hash, extractor_version, extracted_at
         FROM requirements_skills LIMIT 1;
         INSERT INTO requirements_skill_state
-        SELECT 'orphan', source_hash, extractor_version, catalog_hash, extracted_at
+          (ad_id, source_hash, enrichment_hash, extractor_version, catalog_hash, extracted_at)
+        SELECT 'orphan', source_hash, enrichment_hash, extractor_version, catalog_hash, extracted_at
         FROM requirements_skill_state LIMIT 1;
       `);
     } finally {

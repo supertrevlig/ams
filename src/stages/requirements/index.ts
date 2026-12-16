@@ -48,6 +48,7 @@ interface Candidate {
   documentText: string | null;
   enrichment: unknown;
   revision: string;
+  enrichmentHash: string;
   reqAdId: string | null;
   needsRequirements: boolean;
   needsSkills: boolean;
@@ -93,6 +94,7 @@ interface SkillRow {
 interface SkillStateRow {
   ad_id: string;
   source_hash: string;
+  enrichment_hash: string;
   extractor_version: string;
   catalog_hash: string;
   extracted_at: string;
@@ -144,6 +146,7 @@ const SKILL_COLUMNS = `{
 const STATE_COLUMNS = `{
   ad_id: 'VARCHAR',
   source_hash: 'VARCHAR',
+  enrichment_hash: 'VARCHAR',
   extractor_version: 'VARCHAR',
   catalog_hash: 'VARCHAR',
   extracted_at: 'TIMESTAMP'
@@ -160,11 +163,13 @@ function candidateSql(limit: number | undefined): string {
         left(d.text, ${TEXT_CHARS}) AS document_text,
         a.text_enrichments_results AS enrichment,
         md5(coalesce(a.text_hash, '') || chr(31) || coalesce(d.content_hash, '')) AS revision,
+        md5(coalesce(a.text_enrichments_results::VARCHAR, '')) AS enrichment_hash,
         e.ad_id AS req_ad_id,
         e.source_hash AS req_hash,
         e.extractor_version AS req_version,
         s.ad_id AS skill_ad_id,
         s.source_hash AS skill_hash,
+        s.enrichment_hash AS skill_enrichment_hash,
         s.extractor_version AS skill_version,
         s.catalog_hash AS skill_catalog_hash,
         a.valid_through
@@ -179,8 +184,9 @@ function candidateSql(limit: number | undefined): string {
          OR req_hash IS DISTINCT FROM revision
          OR req_version IS DISTINCT FROM $requirement_version) AS needs_requirements,
         (skill_ad_id IS NULL
-         OR skill_hash IS DISTINCT FROM revision
-         OR skill_version IS DISTINCT FROM $skill_version
+          OR skill_hash IS DISTINCT FROM revision
+          OR skill_enrichment_hash IS DISTINCT FROM enrichment_hash
+          OR skill_version IS DISTINCT FROM $skill_version
          OR skill_catalog_hash IS DISTINCT FROM $catalog_hash) AS needs_skills
       FROM base
     )
@@ -339,8 +345,8 @@ async function flushBatch(
         `);
         await connection.run(`
           INSERT INTO requirements_skill_state
-            (ad_id, source_hash, extractor_version, catalog_hash, extracted_at)
-          SELECT ad_id, source_hash, extractor_version, catalog_hash, extracted_at
+            (ad_id, source_hash, enrichment_hash, extractor_version, catalog_hash, extracted_at)
+          SELECT ad_id, source_hash, enrichment_hash, extractor_version, catalog_hash, extracted_at
           FROM requirements_state_batch
         `);
       }
@@ -507,6 +513,7 @@ export async function execute(
       documentText: nullable(row.document_text),
       enrichment: row.enrichment,
       revision: String(row.revision),
+      enrichmentHash: String(row.enrichment_hash),
       reqAdId: nullable(row.req_ad_id),
       needsRequirements:
         options.refresh === true || row.needs_requirements === true,
@@ -580,6 +587,7 @@ export async function execute(
           stateBatch.push({
             ad_id: candidate.id,
             source_hash: candidate.revision,
+            enrichment_hash: candidate.enrichmentHash,
             extractor_version: SKILLS_VERSION,
             catalog_hash: catalog.hash,
             extracted_at: at,

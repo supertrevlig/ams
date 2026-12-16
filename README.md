@@ -77,6 +77,7 @@ slow step.
 
 Stage 5 runs after `fulltext` and before `occupations`. Requirements and skills
 are incremental independently: a skill catalog refresh does not rewrite
+requirements, and an enrichment-only change re-extracts skills without rewriting
 requirements. `--limit` caps the candidate set; `--refresh` forces
 requirements, `--refresh-skills` forces skills. Every run writes a
 `stage_runs` row.
@@ -343,9 +344,11 @@ Full text sources:
 The `requirements` stage runs after full text and before occupations. It reads
 `ads.headline`, `ads.brief_description` and `ad_documents.text`, caps text at
 100,000 characters and flags `truncated_text`. The text revision is MD5 over
-`text_hash` and the document `content_hash`, so rows refresh on text changes,
-extractor versions or skill catalog changes, not on date, JSON-key or
-link-order churn.
+`text_hash` and the document `content_hash`, so requirements refresh on text
+changes or extractor version changes, not on date, JSON-key or link-order
+churn. Skill catalog changes re-extract skills only. Skills additionally track
+a separate MD5 of `text_enrichments_results`, so enrichment-only changes refresh
+skills but not requirements.
 
 Required headings include `krav`, `kvalifikationer`, `din profil`, `vi söker`,
 `du har` and `requirements`; preferred headings include `meriterande`,
@@ -379,7 +382,7 @@ The catalog cache lives in `requirements_meta` under `skills_fetched_at` and
 `skills_catalog_hash`, refreshes after 30 days or with `--refresh-skills`, and
 re-extracts skills only when the hash changes. Current versions are
 `requirements-5` and `skills-4`. `requirements_skill_state` distinguishes
-"extracted, zero skills" from "not extracted".
+"extracted, zero skills" from "not extracted" and stores the enrichment hash.
 
 Limits: extraction is catalog-bound, so unknown vendor tools are missed;
 ambiguous context is heuristic; enrichment is model output; and skill status
@@ -413,7 +416,8 @@ The database is a single DuckDB file at `data/jobad.duckdb`. Raw tarballs are
 kept in `data/raw/`. Both are gitignored. Migrations live in `migrations/`,
 are numbered, and are never edited after they run. Migration 009 adds the
 requirements and skills tables/views; migration 010 adds
-`requirements_skill_state`.
+`requirements_skill_state`; migration 011 adds its enrichment hash, causing
+existing skill rows to refresh on the next requirements run.
 
 ### `ads` (view over `ingest_ads`)
 

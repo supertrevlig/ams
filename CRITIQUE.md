@@ -29,7 +29,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 ## Status
 
 1. **Addressed** — The crawler follows redirects manually, checking each destination's robots policy and host delay before requesting its page. Two-server tests cover blocked and allowed cross-host redirects. Typecheck and all 194 tests pass.
-2. **Pending**
+2. **Addressed** — Skills now track a separate enrichment hash in `requirements_skill_state` (migration 011), so enrichment-only updates re-extract skills without rewriting requirements. A database-backed test covers adding and removing an enrichment-only skill and the unchanged rerun.
 3. **Pending**
 4. **Pending**
 5. **Pending**
