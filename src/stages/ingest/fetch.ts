@@ -18,13 +18,13 @@ export interface SnapshotHead {
   contentLength: number | null;
 }
 
-function snapshotUrl(date: string): string {
-  return `${SNAPSHOT_BASE}/${date}.tar.gz`;
+function snapshotUrl(date: string, baseUrl: string): string {
+  return `${baseUrl}/${date}.tar.gz`;
 }
 
 /** HEAD only. A 404 is returned, not thrown; the caller decides what it means. */
-export async function headSnapshot(date: string): Promise<SnapshotHead> {
-  const response = await fetch(snapshotUrl(date), { method: 'HEAD' });
+export async function headSnapshot(date: string, baseUrl = SNAPSHOT_BASE): Promise<SnapshotHead> {
+  const response = await fetch(snapshotUrl(date, baseUrl), { method: 'HEAD' });
   const value = response.headers.get('content-length');
   return {
     status: response.status,
@@ -32,9 +32,13 @@ export async function headSnapshot(date: string): Promise<SnapshotHead> {
   };
 }
 
-export async function fetchSnapshot(date: string, rawDir: string): Promise<FetchResult> {
-  const url = snapshotUrl(date);
-  const head = await headSnapshot(date);
+export async function fetchSnapshot(
+  date: string,
+  rawDir: string,
+  baseUrl = SNAPSHOT_BASE,
+): Promise<FetchResult> {
+  const url = snapshotUrl(date, baseUrl);
+  const head = await headSnapshot(date, baseUrl);
   if (head.status === 404) {
     throw new Error(`${date} snapshot not published yet (expected after ~17:15 UTC)`);
   }

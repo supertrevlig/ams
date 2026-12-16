@@ -65,6 +65,10 @@ npx tsc --noEmit
 node --test
 ```
 
+Ingest boundary tests use a local HTTP server and synthetic tarballs to cover
+HEAD/GET failures, short downloads, hashes, missing archive members and
+partial-file cleanup without downloading real snapshots.
+
 Stage 2 is incremental and resumable. It processes ads that are new, changed,
 or missing a document; rerunning it only retries documents that failed.
 `--limit` caps API documents and crawled pages separately. Stage 1 must run
