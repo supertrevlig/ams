@@ -15,8 +15,9 @@ changing a table or view.
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
-  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"` is a
-  read-only command with its own flags, not a stage. Dates are Europe/Stockholm.
+  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"` and
+  `status` are read-only commands with their own flags, not stages. Dates are
+  Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
@@ -194,3 +195,17 @@ changing a table or view.
   filters or reorders.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
+
+## Status semantics
+
+- `status` is a read-only command (`node src/cli.ts status [--json]`), not a
+  stage: no `stage_runs` row, no writes, database opened read-only.
+- The snapshot date is the latest `stage_runs` row with `stage = 'ingest'` and
+  `status = 'success'`. Never infer it from `ads` or from fulltext/occupations
+  `run_date`; those stages use the run date.
+- It reports facts only. It does not compute an expected publication date and
+  must not claim the database is "behind".
+- `last_attempt` is a failed ingest row newer than the latest successful
+  ingest, if one exists.
+- The text delta shows inserted and deleted, not updated: canonical-hash churn
+  makes updated meaningless. JSON includes `updated`.

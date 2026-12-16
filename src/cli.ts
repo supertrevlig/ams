@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
 import { runSearch } from './search/index.ts';
+import { runStatus } from './status/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
 import { run as runOccupations } from './stages/occupations/index.ts';
@@ -41,6 +42,7 @@ ${list}
 
 Commands:
   search "query"      semantic ad search (node src/cli.ts search --help)
+  status              database snapshot and pipeline summary
 
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
@@ -56,6 +58,9 @@ async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv[0] === 'search') {
     return runSearch(argv.slice(1));
+  }
+  if (argv[0] === 'status') {
+    return runStatus(argv.slice(1));
   }
 
   let parsed;

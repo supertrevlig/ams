@@ -41,6 +41,9 @@ node src/cli.ts search "Stockholm"              # newest live ads in a municipal
 node src/cli.ts search "utvecklare" --json
 node src/cli.ts search "utvecklare" --explain
 
+node src/cli.ts status                     # last ingest and database summary
+node src/cli.ts status --json
+
 npx tsc --noEmit
 node --test
 ```
@@ -107,6 +110,31 @@ and `snippet`.
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 006 publishes `occupation_concept_embeddings`; any write-open stage applies it.
+
+## Status
+
+`status` is read-only and reports the last successful ingest from
+`stage_runs`: snapshot date, UTC finish time and age, inserted/deleted counts,
+ads total, document status counts, occupation coverage, vector count and the
+last successful fulltext/occupations runs.
+
+```
+snapshot    2026-12-15
+ingested    2026-12-16 00:32 UTC  (8h ago)
+delta       +2,661 inserted · 2,258 deleted
+ads         41,935
+
+fulltext    ok 40,459 · removed 1,444 · failed 11 · missing 21
+            last success 2026-12-16 08:44 UTC
+occupations 41,779 assigned (99.6%) · 156 unresolved · 41,935 vectors
+            last success 2026-12-16 08:42 UTC
+```
+
+It does not decide whether the database is "behind"; you read the snapshot
+date. `--json` emits `now`, `ingest`, `last_attempt`, `ads`, `documents`,
+`fulltext` and `occupations`. The default delta omits `updated`, which is
+dominated by canonical-hash churn; JSON includes it. No new tracking is
+needed: `stage_runs` already records the last ingested snapshot.
 
 ## Dataset
 
@@ -194,8 +222,9 @@ Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `occupation_concept_embeddings`), never the `ingest_*`, `fulltext_*` or
 `occupations_*` tables.
 
-`search` is a command, not a stage: `node src/cli.ts search "<query>"`. It
-writes nothing and reads the published views only.
+`search` and `status` are commands, not stages. `node src/cli.ts search
+"<query>"` and `node src/cli.ts status` write nothing and read the published
+views only.
 
 ## Data contracts
 
