@@ -139,6 +139,44 @@ void test('does not turn "no degree" into a degree requirement', () => {
   assert.equal(result.educationLevel, 'none');
 });
 
+void test('preserves specific credentials as requirement items', () => {
+  const result = extract('Krav: Socionomexamen.');
+  assert.equal(result.educationRequired, true);
+  assert.equal(result.educationLevel, 'degree');
+  assert.ok(
+    result.requiredItems.some(
+      (item) => item.category === 'credential' && item.value === 'socionomexamen',
+    ),
+  );
+  assert.equal(result.entryLevel, false);
+});
+
+void test('maps gymnasieexamen to secondary and keeps the credential', () => {
+  const result = extract('Krav: Gymnasieexamen eller motsvarande.');
+  assert.equal(result.educationLevel, 'secondary');
+  assert.equal(result.educationRequired, true);
+  assert.ok(
+    result.requiredItems.some(
+      (item) => item.category === 'credential' && item.value === 'gymnasieexamen',
+    ),
+  );
+});
+
+void test('does not treat education administration as a credential', () => {
+  const result = extract('Krav: Utbildningsadministration.');
+  assert.equal(result.educationRequired, null);
+  assert.equal(
+    result.requiredItems.some((item) => item.category === 'credential'),
+    false,
+  );
+});
+
+void test('does not treat an offered vocational training as a credential', () => {
+  const result = extract('Vi erbjuder yrkesutbildning.');
+  assert.equal(result.requirementsStated, false);
+  assert.equal(result.requiredItems.length, 0);
+});
+
 void test('flags truncated text', () => {
   const text = `${'a'.repeat(REQUIREMENTS_TEXT_CHARS)} Ingen erfarenhet krävs`;
   const result = extract(text);

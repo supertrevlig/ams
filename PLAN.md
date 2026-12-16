@@ -207,6 +207,8 @@ Education:
 - `gymnasie`, `gymnasial` → `secondary`
 - `yrkeshögskola`, `eftergymnasial` → `postsecondary`
 - `högskola`, `universitet`, `kandidatexamen`, `masterexamen` → `degree`
+- `gymnasieexamen` is secondary and keeps a `credential` item; it is not
+  `degree`
 
 License and certification:
 
@@ -268,6 +270,34 @@ but noisy (`not`, `client`, `ifn` appear as terms).
 - Add matches not found by the lexicon with `source='enrichment'` and
   confidence derived from the prediction.
 - Lexicon evidence wins on conflict; enrichment never lowers a status.
+
+### Catalog policy
+
+The user classified the broad catalog entries on 2026-12-16:
+
+- Block as non-skills: employment terms/benefits (`Kollektivavtal`,
+  `Avtalsförsäkringar`, `Lönestatistik`), generic words (`Verktyg`,
+  `Dokumentation`, `Utvecklingsarbete`, `Webb`, `Research`), broad domains and
+  care settings (`Logistik`, `Marknadsföring`, `Omvårdnad`, `Primärvård`,
+  `Äldreomsorg`, `Vårdcentral`, `Vårdavdelning`, `Hemsjukvård`, `Habilitering`)
+  and the ambiguous acronyms (`RAD`, `LAR/MSA`, `LAN`, `CAN`, `MOST`, `D`,
+  `Mark/infrastruktur...`, `Smart...`, `ITS`, `FaR`).
+- Credentials (`*examen`, `*utbildning`, `Lärarlegitimation`) are hard
+  requirements. They are excluded from `ad_skills` and preserved as
+  `credential` items in `ad_requirements.required_items`, alongside the
+  education level.
+- Broad work descriptions (`Programmering`, `Redovisning`, `Coaching`,
+  `Kvalitetskontroll`, `GDPR`, `Produktutveckling`, `Ritningsläsning`,
+  `Övervakning`, `Teknisk dokumentation`, `Läkemedel`, `Personalansvar`,
+  `Lean`) stay in `ad_skills` with status `mentioned` only; they are never
+  required or preferred.
+- Requirements and skills have separate policy versions:
+  `requirements-3` and `skills-3`, so a skill policy change re-extracts only
+  skills. Version 3 also fixed the stage writing JSON columns as JSON strings
+  instead of parsed arrays/objects.
+- The NDJSON batch rows carry `languages`, `required_items`, `preferred_items`,
+  `evidence` and skill `evidence` as parsed values, never pre-stringified, so
+  `read_json` stores real JSON arrays and objects.
 
 ### Status from sections
 

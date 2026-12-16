@@ -83,6 +83,11 @@ const index: SkillIndex = buildSkillIndex(
     { concept: concept('docker', 'Docker'), aliases: ['Docker'] },
     { concept: concept('excel', 'Microsoft Excel'), aliases: ['Excel'] },
     { concept: concept('vi', 'Vi, texteditor'), aliases: ['Vi'] },
+    { concept: concept('z7wE_9xb_3jX', 'Kollektivavtal') },
+    { concept: concept('socionomexamen', 'Socionomexamen') },
+    { concept: concept('gymnasieutbildning', 'Gymnasieutbildning') },
+    { concept: concept('utbildningsadministration', 'Utbildningsadministration') },
+    { concept: concept('iUew_moc_BRk', 'Programmering') },
     { concept: concept('ar', 'Augmented reality/AR'), aliases: ['AR'] },
     { concept: concept('can', 'CAN, kommunikationsprotokoll'), aliases: ['CAN'] },
     {
@@ -233,6 +238,22 @@ void test('blocks common-word aliases but keeps full labels', () => {
   assert.deepEqual(labels(extract('Balans, redovisningssystem')), [
     'Balans, redovisningssystem',
   ]);
+});
+
+void test('blocks credentials, employment terms and work contexts', () => {
+  assert.equal(index.byTerm.has('kollektivavtal'), false);
+  assert.equal(index.byTerm.has('socionomexamen'), false);
+  assert.equal(index.byTerm.has('gymnasieutbildning'), false);
+  assert.deepEqual(labels(extract('Kollektivavtal Socionomexamen Gymnasieutbildning')), []);
+
+  const administration = extract('Krav: Utbildningsadministration');
+  assert.ok(labels(administration).includes('Utbildningsadministration'));
+
+  const programming = extract('Krav: Programmering');
+  assert.equal(
+    programming.skills.find((skill) => skill.label === 'Programmering')?.status,
+    'mentioned',
+  );
 });
 
 void test('excludes deprecated skill concepts', () => {

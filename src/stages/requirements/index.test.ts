@@ -141,6 +141,16 @@ void test('extracts requirements and skills incrementally', async () => {
         ['ad-entry', true, false, null, []],
         ['ad-java', false, true, true, ['B']],
       ]);
+      const shapes = await db.connection.runAndReadAll(`
+        SELECT json_type(required_items), json_type(preferred_items),
+               json_type(evidence), json_type(languages)
+        FROM ad_requirements WHERE ad_id = 'ad-java'
+      `);
+      assert.deepEqual(shapes.getRowsJS(), [['ARRAY', 'ARRAY', 'ARRAY', 'ARRAY']]);
+      const skillEvidence = await db.connection.runAndReadAll(`
+        SELECT json_type(evidence) FROM ad_skills
+      `);
+      assert.deepEqual(skillEvidence.getRowsJS(), [['OBJECT']]);
       const skills = await db.connection.runAndReadAll(`
         SELECT ad_id, skill_label, status FROM ad_skills ORDER BY ad_id
       `);

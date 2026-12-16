@@ -1,5 +1,6 @@
 import {
   CERTIFICATION_PATTERNS,
+  CREDENTIAL_TOKEN,
   EDUCATION_PATTERNS,
   COMPENSATION_CONTEXT,
   EXPERIENCE_ADJECTIVE,
@@ -136,6 +137,14 @@ interface LicenseMatch {
 }
 
 interface CertificationMatch {
+  value: string;
+  required: boolean;
+  confidence: number;
+  evidence: string;
+  section: string | null;
+}
+
+interface CredentialMatch {
   value: string;
   required: boolean;
   confidence: number;
@@ -355,6 +364,7 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
   const educationMatches: EducationMatch[] = [];
   const licenseMatches: LicenseMatch[] = [];
   const certificationMatches: CertificationMatch[] = [];
+  const credentialMatches: CredentialMatch[] = [];
   const languageMatches: LanguageMatch[] = [];
   const evidence: EvidenceSnippet[] = [];
   const flags = new Set<string>();
@@ -426,6 +436,26 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
           segmentMatched = true;
           addEvidence(evidence, segment, 'experience', confidence, 5);
         }
+      }
+    }
+
+    if (
+      !compensation &&
+      !noEducation &&
+      (!training || REQUIRED_CUES.test(folded))
+    ) {
+      const values = folded.match(CREDENTIAL_TOKEN) ?? [];
+      for (const value of new Set(values)) {
+        const confidence = adjustConfidence(EDUCATION_CONFIDENCE, context);
+        credentialMatches.push({
+          value,
+          required: context.required,
+          confidence,
+          evidence: segment.text,
+          section: segment.heading,
+        });
+        segmentMatched = true;
+        addEvidence(evidence, segment, 'credential', confidence, 5);
       }
     }
 
@@ -527,21 +557,25 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
 
   const requiredEducation = educationMatches.filter((match) => match.required);
   const preferredEducation = educationMatches.filter((match) => !match.required);
+  const requiredCredentials = credentialMatches.filter((match) => match.required);
+  const preferredCredentials = credentialMatches.filter((match) => !match.required);
   let educationRequired: boolean | null = null;
   let education: EducationLevel | null = null;
 
-  if (requiredEducation.length > 0) {
+  if (requiredEducation.length > 0 || requiredCredentials.length > 0) {
     educationRequired = true;
-    education = highestLevel(requiredEducation);
+    education =
+      requiredEducation.length > 0 ? highestLevel(requiredEducation) : null;
     if (explicitNoEducation) {
       contradiction = true;
     }
   } else if (explicitNoEducation) {
     educationRequired = false;
     education = 'none';
-  } else if (preferredEducation.length > 0) {
+  } else if (preferredEducation.length > 0 || preferredCredentials.length > 0) {
     educationRequired = false;
-    education = highestLevel(preferredEducation);
+    education =
+      preferredEducation.length > 0 ? highestLevel(preferredEducation) : null;
   }
 
   const requiredLicense = licenseMatches.filter((match) => match.required);
@@ -607,6 +641,25 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
       evidence: preferredEducationItem.evidence,
       section: preferredEducationItem.section,
       confidence: preferredEducationItem.confidence,
+    });
+  }
+
+  for (const match of requiredCredentials) {
+    addItem(requiredItems, {
+      category: 'credential',
+      value: match.value,
+      evidence: match.evidence,
+      section: match.section,
+      confidence: match.confidence,
+    });
+  }
+  for (const match of preferredCredentials) {
+    addItem(preferredItems, {
+      category: 'credential',
+      value: match.value,
+      evidence: match.evidence,
+      section: match.section,
+      confidence: match.confidence,
     });
   }
 

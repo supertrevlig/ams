@@ -2,6 +2,7 @@ export type SectionKind = 'required' | 'preferred';
 export type RequirementCategory =
   | 'experience'
   | 'education'
+  | 'credential'
   | 'license'
   | 'language'
   | 'certification';
@@ -120,6 +121,10 @@ export const EXPERIENCE_ADJECTIVE = /\b(?:erfaren|experienced)\b/;
 export const COMPENSATION_CONTEXT =
   /\b(?:ingangslon\w*|lon\w*|salar\w*|ersattning\w*|forman\w*|ob\w*|tillagg\w*)\b/;
 
+// Words ending in examen/utbildning/legitimation are specific credentials,
+// not generic education levels.
+export const CREDENTIAL_TOKEN = /\b[a-z0-9]+(?:examen|utbildning|legitimation)\b/g;
+
 export const NO_EDUCATION_PATTERNS = [
   /\bingen\s+utbildning\b/,
   /\butan\s+utbildning\b/,
@@ -137,7 +142,7 @@ export const EDUCATION_PATTERNS: Array<{
   {
     level: 'degree',
     pattern:
-      /\b(?:kandidatexamen|masterexamen|magisterexamen|civilingenjor|universitet|hogskol\w*|examen|bachelor|master|degree|university)\b/,
+      /\b(?![a-z0-9]*gymnasie[a-z0-9]*examen\b)(?:[a-z0-9]*examen|civilingenjor|universitet|hogskol\w*|bachelor|master|degree|university)\b/,
   },
   {
     level: 'postsecondary',
@@ -154,7 +159,7 @@ export const EDUCATION_PATTERNS: Array<{
 ];
 
 export const TRAINING_OFFERED_PATTERNS = [
-  /\bvi\s+(?:erbjuder|ger|tillhandahaller)\b.*\butbildning\b/,
+  /\bvi\s+(?:erbjuder|ger|tillhandahaller)\b.*\w*utbildning\b/,
   /\butbildning\s+(?:ingar|erbjuds)\b/,
   /\bintern\s+utbildning\b/,
   /\bvi\s+utbildar\b/,

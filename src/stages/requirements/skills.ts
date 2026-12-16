@@ -52,6 +52,64 @@ export interface SkillIndex {
   maxTokens: number;
 }
 
+// Concepts the user classified as employment terms, benefits, generic words,
+// work contexts or acronym false positives. They are not skills.
+const BLOCKED_CONCEPT_IDS = new Set([
+  'AzJi_3Dp_Sm9', // Avtalsförsäkringar
+  'z7wE_9xb_3jX', // Kollektivavtal
+  'pxZi_bWS_MSr', // Lönestatistik
+  'GWNh_Qjt_vK8', // Dokumentation
+  'LsGo_Kh2_3kH', // Utvecklingsarbete
+  'KG9j_WxP_ym2', // Verktyg
+  'KKQV_aGF_bWq', // Webb
+  'FGhF_q98_YE8', // Research
+  'yXmf_iKi_7ci', // Logistik
+  'DXNc_cU4_j4N', // Marknadsföring/Marknadskommunikation
+  'MR4H_FFT_mTj', // Omvårdnad
+  'TuUX_3Jo_wyq', // Vårdavdelning/Mottagning
+  '73kE_uFW_vvT', // Primärvård
+  'Yt2Z_1pY_MNz', // Äldreomsorg
+  'FJjr_4pF_LEY', // Vårdcentral
+  'NbjJ_WBY_FoA', // Hemsjukvård
+  'YU6v_SsT_UBm', // Habilitering
+  'PZVW_mPQ_Dem', // RAD, systemutvecklingsmetod
+  'EuQB_NY1_ua2', // LAR/MSA
+  'MTxX_S7e_dpp', // LAN
+  'nTdr_FJz_ioy', // CAN, kommunikationsprotokoll
+  'ob2k_Bcp_XHY', // MOST, kommunikationsprotokoll
+  'KMuF_kLt_gbJ', // D, programmeringsspråk
+  'c1VR_Sgw_DZ6', // Mark/infrastruktur-Autodesk MapGuide Enterprise
+  'oMEe_671_WrH', // Smart, resebokningssystem
+  'ePzH_pgt_BsZ', // ITS (internationell spedition)
+  'mpL2_UvN_LnK', // FaR (Fysisk aktivitet på recept)
+]);
+
+// Broad descriptions of the work itself. They stay searchable as skills but
+// are never required or preferred.
+const WORK_DESCRIPTION_CONCEPTS = new Set([
+  '91Ef_58Y_jX4', // Coaching/Coachning
+  'xKTb_Ger_HCf', // Dataskyddsförordningen/GDPR
+  '4y7C_Lsh_EPM', // Kvalitetskontroll
+  'vVXb_pYT_E1z', // Läkemedel/Sjukvårdsprodukter
+  'ZzN5_m7B_5CY', // Personalansvar
+  'uwev_L2n_fpz', // Produktutveckling
+  'iUew_moc_BRk', // Programmering
+  'FYk9_RXp_7c5', // Redovisning
+  'aHCV_VsV_LiD', // Ritningsläsning
+  '74Mw_JUN_VKx', // Ständiga förbättringar/Lean
+  'AEgv_4gP_ndv', // Teknisk dokumentation
+  'QNZ3_uWX_JmZ', // Övervakning
+]);
+
+const CREDENTIAL_LABEL = /(?:examen|utbildning\b|lärarlegitimation)/i;
+
+function blockedConcept(concept: SkillConceptRow): boolean {
+  return (
+    BLOCKED_CONCEPT_IDS.has(concept.concept_id) ||
+    CREDENTIAL_LABEL.test(concept.preferred_label)
+  );
+}
+
 const BLOCKED_SINGLE_TERMS = new Set([
   'vi',
   'ar',
@@ -136,7 +194,7 @@ function bodyText(input: SkillInput): { text: string; truncated: boolean } {
 export function buildSkillIndex(catalog: SkillCatalog): SkillIndex {
   const active = new Map<string, SkillConceptRow>();
   for (const concept of catalog.concepts) {
-    if (!concept.deprecated) {
+    if (!concept.deprecated && !blockedConcept(concept)) {
       active.set(concept.concept_id, concept);
     }
   }
@@ -256,7 +314,9 @@ function matchSegment(
         continue;
       }
       const entry = resolveEntries(entries, normalized, key);
-      const status = statusFor(segment.section, normalized);
+      const status = WORK_DESCRIPTION_CONCEPTS.has(entry.concept.concept_id)
+        ? 'mentioned'
+        : statusFor(segment.section, normalized);
       matches.push({
         skillId: entry.concept.concept_id,
         label: entry.concept.preferred_label,

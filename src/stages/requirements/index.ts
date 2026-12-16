@@ -29,7 +29,8 @@ const DATA_DIR = path.join(import.meta.dirname, '..', '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
 const TMP_DIR = path.join(DATA_DIR, 'tmp');
 const STAGE = 'requirements';
-const EXTRACTOR_VERSION = 'requirements-1';
+const REQUIREMENTS_VERSION = 'requirements-3';
+const SKILLS_VERSION = 'skills-3';
 const BATCH_SIZE = 500;
 const TEXT_CHARS = 100_000;
 const numbers = new Intl.NumberFormat('en-US');
@@ -66,11 +67,11 @@ interface RequirementRow {
   education_required: boolean | null;
   license_required: boolean | null;
   license_codes: string[];
-  languages: string;
+  languages: unknown;
   certifications: string[];
-  required_items: string;
-  preferred_items: string;
-  evidence: string;
+  required_items: unknown;
+  preferred_items: unknown;
+  evidence: unknown;
   method: string;
   confidence: number | null;
   flags: string[];
@@ -83,7 +84,7 @@ interface SkillRow {
   status: string;
   confidence: number;
   source: string;
-  evidence: string;
+  evidence: unknown;
   source_hash: string;
   extractor_version: string;
   extracted_at: string;
@@ -176,10 +177,10 @@ function candidateSql(limit: number | undefined): string {
       SELECT *,
         (req_ad_id IS NULL
          OR req_hash IS DISTINCT FROM revision
-         OR req_version IS DISTINCT FROM $version) AS needs_requirements,
+         OR req_version IS DISTINCT FROM $requirement_version) AS needs_requirements,
         (skill_ad_id IS NULL
          OR skill_hash IS DISTINCT FROM revision
-         OR skill_version IS DISTINCT FROM $version
+         OR skill_version IS DISTINCT FROM $skill_version
          OR skill_catalog_hash IS DISTINCT FROM $catalog_hash) AS needs_skills
       FROM base
     )
@@ -206,7 +207,7 @@ function toRequirementRow(
   return {
     ad_id: candidate.id,
     source_hash: candidate.revision,
-    extractor_version: EXTRACTOR_VERSION,
+    extractor_version: REQUIREMENTS_VERSION,
     requirements_stated: extraction.requirementsStated,
     entry_level: extraction.entryLevel,
     entry_level_confidence: extraction.entryLevelConfidence,
@@ -217,11 +218,11 @@ function toRequirementRow(
     education_required: extraction.educationRequired,
     license_required: extraction.licenseRequired,
     license_codes: extraction.licenseCodes,
-    languages: JSON.stringify(extraction.languages),
+    languages: extraction.languages,
     certifications: extraction.certifications,
-    required_items: JSON.stringify(extraction.requiredItems),
-    preferred_items: JSON.stringify(extraction.preferredItems),
-    evidence: JSON.stringify(extraction.evidence),
+    required_items: extraction.requiredItems,
+    preferred_items: extraction.preferredItems,
+    evidence: extraction.evidence,
     method: extraction.method,
     confidence: extraction.confidence,
     flags: extraction.flags,
@@ -240,9 +241,9 @@ function toSkillRow(
     status: match.status,
     confidence: match.confidence,
     source: match.source,
-    evidence: JSON.stringify({ text: match.evidence, section: match.section }),
+    evidence: { text: match.evidence, section: match.section },
     source_hash: candidate.revision,
-    extractor_version: EXTRACTOR_VERSION,
+    extractor_version: SKILLS_VERSION,
     extracted_at: at,
   };
 }
@@ -494,7 +495,8 @@ export async function execute(
 
     const index: SkillIndex = buildSkillIndex(catalog);
     const reader = await db.connection.runAndReadAll(candidateSql(options.limit), {
-      version: EXTRACTOR_VERSION,
+      requirement_version: REQUIREMENTS_VERSION,
+      skill_version: SKILLS_VERSION,
       catalog_hash: catalog.hash,
       refresh: options.refresh === true,
     });
@@ -578,7 +580,7 @@ export async function execute(
           stateBatch.push({
             ad_id: candidate.id,
             source_hash: candidate.revision,
-            extractor_version: EXTRACTOR_VERSION,
+            extractor_version: SKILLS_VERSION,
             catalog_hash: catalog.hash,
             extracted_at: at,
           });
