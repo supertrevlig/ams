@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  HINT_MIN_SCORE,
+  renderJson,
+  renderText,
+  truncateSnippet,
+  type SearchResult,
+} from './render.ts';
+
+function result(overrides: Partial<SearchResult> = {}): SearchResult {
+  return {
+    raw: 'utvecklare i Stockholm',
+    parsed: {
+      raw: 'utvecklare i Stockholm',
+      semantic: 'utvecklare',
+      location: {
+        kind: 'municipality',
+        name: 'Stockholm',
+        region: 'Stockholms län',
+      },
+      textLocations: [
+        { kind: 'municipality', name: 'Stockholm', region: 'Stockholms län' },
+      ],
+    },
+    candidates: 3394,
+    results: [
+      {
+        rank: 1,
+        score: 0.712,
+        ad_id: 'a',
+        headline: 'Backend-utvecklare',
+        employer_name: 'Acme AB',
+        municipality: 'Stockholm',
+        region: 'Stockholms län',
+        address_count: 1,
+        occupation: {
+          concept_id: 'c1',
+          name: 'Systemutvecklare',
+          ssyk_lvl4: '2512',
+        },
+        employment_type: 'Vanlig anställning',
+        date_posted: '2026-12-10',
+        deadline: '2027-01-09',
+        url: 'https://example.test/a',
+        snippet: 'Bygg API:er i TypeScript.',
+      },
+      {
+        rank: 2,
+        score: 0.645,
+        ad_id: 'b',
+        headline: 'Systemutvecklare',
+        employer_name: 'Beta AB',
+        municipality: 'Stockholm',
+        region: 'Stockholms län',
+        address_count: 1,
+        occupation: {
+          concept_id: 'c1',
+          name: 'Systemutvecklare',
+          ssyk_lvl4: '2512',
+        },
+        employment_type: 'Vanlig anställning',
+        date_posted: '2026-12-09',
+        deadline: '2027-01-09',
+        url: 'https://example.test/b',
+        snippet: 'Systemutvecklare sökes.',
+      },
+    ],
+    hint: {
+      concept_id: 'c1',
+      name: 'Systemutvecklare',
+      ssyk_lvl4: '2512',
+      score: 0.61,
+    },
+    timings: { model_ms: 2100, embed_ms: 84, query_ms: 310 },
+    device: 'cuda',
+    includeExpired: false,
+    dedupe: true,
+    includeUnknownLocation: false,
+    minScore: null,
+    ...overrides,
+  };
+}
+
+test('hides the score and shows the hint in normal output', () => {
+  const text = renderText(result(), { explain: false });
+  assert.match(text, /Backend-utvecklare/);
+  assert.match(text, /Acme AB/);
+  assert.match(text, /https:\/\/example\.test\/a/);
+  assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
+  assert.doesNotMatch(text, /0\.712/);
+});
+
+test('shows scores, model and timings under --explain', () => {
+  const text = renderText(result(), { explain: true });
+  assert.match(text, /0\.712/);
+  assert.match(text, /Xenova\/bge-m3 · 1024d · cuda/);
+  assert.match(text, /timing   model 2\.1 s/);
+  assert.match(text, /0\.61/);
+});
+
+test('suppresses a weak hint outside --explain', () => {
+  const weak = result({
+    hint: {
+      concept_id: 'c1',
+      name: 'Systemutvecklare',
+      ssyk_lvl4: '2512',
+      score: HINT_MIN_SCORE - 0.01,
+    },
+  });
+  assert.doesNotMatch(renderText(weak, { explain: false }), /hint/);
+  assert.match(renderText(weak, { explain: true }), /hint/);
+});
+
+test('requires result agreement for a moderate hint', () => {
+  const hint = { ...result().hint!, score: 0.6 };
+  const moderate = result({ hint });
+  assert.match(renderText(moderate, { explain: false }), /hint/);
+
+  const single = result({ results: [result().results[0]], hint });
+  assert.doesNotMatch(renderText(single, { explain: false }), /hint/);
+  assert.match(renderText(single, { explain: true }), /hint/);
+});
+
+test('reports an empty result set', () => {
+  const text = renderText(result({ candidates: 0, results: [], hint: null }), {
+    explain: false,
+  });
+  assert.match(text, /0 candidates · 0 shown/);
+  assert.match(text, /no results/);
+});
+
+test('renders a stable JSON payload without the internal address count', () => {
+  const payload = JSON.parse(renderJson(result())) as Record<string, unknown>;
+  assert.deepEqual(Object.keys(payload), [
+    'query',
+    'candidates',
+    'hint',
+    'timings',
+    'results',
+  ]);
+  const query = payload.query as Record<string, unknown>;
+  assert.equal(query.semantic, 'utvecklare');
+  assert.equal(query.live, true);
+  assert.equal(query.deduped, true);
+  const results = payload.results as Array<Record<string, unknown>>;
+  assert.equal(results[0].score, 0.712);
+  assert.equal('address_count' in results[0], false);
+});
+
+test('truncates snippets at a word boundary', () => {
+  assert.equal(truncateSnippet('  a\n\n b  '), 'a b');
+  assert.equal(truncateSnippet(null), null);
+  const long = 'word '.repeat(100);
+  const cut = truncateSnippet(long, 20);
+  assert.ok(cut !== null && cut.endsWith('…'));
+  assert.ok(cut !== null && cut.length <= 21);
+  assert.ok(cut !== null && !cut.startsWith(' word'));
+});

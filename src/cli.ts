@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
+import { runSearch } from './search/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
 import { run as runIngest } from './stages/ingest/index.ts';
 import { run as runOccupations } from './stages/occupations/index.ts';
@@ -38,6 +39,9 @@ function printUsage(): void {
 Stages:
 ${list}
 
+Commands:
+  search "query"      semantic ad search (node src/cli.ts search --help)
+
 Options:
   --date YYYY-MM-DD   snapshot date (default: today, Europe/Stockholm)
   --dry-run           report only, write nothing
@@ -49,6 +53,11 @@ Options:
 }
 
 async function main(): Promise<number> {
+  const argv = process.argv.slice(2);
+  if (argv[0] === 'search') {
+    return runSearch(argv.slice(1));
+  }
+
   let parsed;
   try {
     parsed = parseArgs({

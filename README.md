@@ -4,8 +4,8 @@ Local, multi-stage pipeline over the daily JobAd Links snapshot from
 Arbetsförmedlingen. Stage 1 downloads the daily tarball, loads it into DuckDB,
 and records day-over-day changes. Stage 2 resolves the full text of every ad.
 Stage 3 assigns a canonical occupation from the JobTech Taxonomy and stores ad
-embeddings for later search. Requirements extraction and the search interface
-are later stages.
+embeddings. The `search` command ranks live ads semantically and filters by
+location. Requirements extraction is later work.
 
 Data is CC0. Everything runs locally; there is no scheduler and no retry loop.
 
@@ -35,6 +35,12 @@ node src/cli.ts occupations --dry-run      # report only, no model
 node src/cli.ts occupations --refresh-taxonomy
 node src/cli.ts occupations --refresh-embeddings
 
+node src/cli.ts search "utvecklare i Stockholm"
+node src/cli.ts search "developer jobs in Stockholm" --limit 20
+node src/cli.ts search "Stockholm"              # newest live ads in a municipality
+node src/cli.ts search "utvecklare" --json
+node src/cli.ts search "utvecklare" --explain
+
 npx tsc --noEmit
 node --test
 ```
@@ -52,6 +58,55 @@ slow step.
 A snapshot is published around 17:15 UTC. Before then the run exits 1 with
 "not published yet". A date that already succeeded is skipped before the
 download. Failed attempts are recorded but do not block a retry.
+
+## Search
+
+`search` is a read-only command, not a stage. It ranks live ads by cosine
+similarity between a BGE-M3 query vector and `ad_embeddings`, with location as
+a structured filter.
+
+```
+node src/cli.ts search "utvecklare i Stockholm"
+node src/cli.ts search "developer jobs in Stockholm" --limit 20
+node src/cli.ts search "sjuksköterska natt" --location Göteborg
+node src/cli.ts search "Stockholm"              # newest ads in a municipality
+node src/cli.ts search "utvecklare" --json
+node src/cli.ts search "utvecklare" --explain
+```
+
+Query parsing: municipality and region names from `workplace_addresses` are
+matched longest-phrase first and removed from the semantic text. `Gothenburg`,
+`Sthlm`, `GBG`, `Skåne` and other aliases resolve. A bare name that is both a
+municipality and a region resolves to the municipality (`Uppsala`), while
+`Uppsala län` selects the region. One location per query; `--location`,
+`--municipality` and `--region` override parsing.
+
+Filters:
+
+- Live ads only: `application_deadline` in the future, or no deadline and
+  `valid_through` in the future. `--include-expired` keeps stale ads.
+- `jobs_deduped` by default; `--no-dedupe` queries `ads`.
+- With a location filter, ads without `workplace_addresses` are excluded.
+  `--include-unknown-location` keeps them. There is no radius search: addresses
+  have municipality and region, not coordinates.
+- `--min-score` adds an optional cosine cutoff.
+
+Ranking is cosine similarity, then `date_posted` descending, then id.
+Similarity is relative, not calibrated; normal output hides scores unless
+`--explain`.
+
+The occupation hint is the nearest active concept vector. It is shown at 0.55
+and above, and between 0.55 and 0.65 only when at least two results carry that
+concept. It never filters or reorders.
+
+`--json` emits `{ query, candidates, hint, timings, results }`. Each result has
+`rank`, `score`, `ad_id`, `headline`, `employer_name`, `municipality`,
+`region`, `occupation`, `employment_type`, `date_posted`, `deadline`, `url`
+and `snippet`.
+
+Search opens the database read-only and writes no `stage_runs` row. The model
+loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
+006 publishes `occupation_concept_embeddings`; any write-open stage applies it.
 
 ## Dataset
 
@@ -135,8 +190,12 @@ Full text sources:
 | `occupations` | `node src/cli.ts occupations` | `occupations_*`, `stage_runs` | `ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings` |
 
 Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
-`ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings`),
-never the `ingest_*`, `fulltext_*` or `occupations_*` tables.
+`ad_occupations`, `occupation_concepts`, `occupation_terms`, `ad_embeddings`,
+`occupation_concept_embeddings`), never the `ingest_*`, `fulltext_*` or
+`occupations_*` tables.
+
+`search` is a command, not a stage: `node src/cli.ts search "<query>"`. It
+writes nothing and reads the published views only.
 
 ## Data contracts
 
@@ -327,6 +386,18 @@ internal `source_hash = ads.canonical_hash`; text is never hashed in SQL
 because DuckDB counts a leading UTF-8 BOM and the Node client strips it. The
 2026-12-15 backfill took 66 minutes for 41,532 ads and 2,027 concepts on the
 RTX 2060.
+
+### `occupation_concept_embeddings` (view over `occupations_concept_embeddings`)
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `concept_id` | VARCHAR | Active taxonomy concept |
+| `model` | VARCHAR | `Xenova/bge-m3` |
+| `vector` | FLOAT[] | 1024 dimensions, unit length |
+| `created_at` | TIMESTAMP | UTC |
+
+The 2,027 active concept vectors. Search uses them only for the occupation
+hint; they never filter results.
 
 ### `stage_runs`
 

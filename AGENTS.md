@@ -15,7 +15,8 @@ changing a table or view.
   `@duckdb/node-api`, single file `data/jobad.duckdb`.
 - Manual runs only: `node src/cli.ts <stage> [--date YYYY-MM-DD] [--dry-run]`.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
-  `--refresh-taxonomy` and `--refresh-embeddings`. Dates are Europe/Stockholm.
+  `--refresh-taxonomy` and `--refresh-embeddings`. `search "<query>"` is a
+  read-only command with its own flags, not a stage. Dates are Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
 - Snapshot: `https://data.arbetsformedlingen.se/annonser/jobtechlinks/YYYY-MM-DD.tar.gz`,
   ~38 MB gz, member `jobtechdev/minio/arkiv/output.json` (~307 MB JSONL),
@@ -33,8 +34,8 @@ changing a table or view.
   `ad_embeddings`). Downstream stages never read `ingest_*`, `fulltext_*` or
   `occupations_*` tables.
 - Each stage owns a table-name prefix and never writes outside it.
-- No imports between stage folders. Shared code only through `db.ts` / `log.ts`;
-  a helper used by one stage stays in that stage.
+- No imports between stage folders. Shared code only through `db.ts`, `log.ts`
+  and `embedding.ts`; a helper used by one stage stays in that stage.
 - One DuckDB file. Runs are manual and sequential.
 - Stage SQL lives in the stage folder and may be rewritten. `migrations/` is
   append-only and numbered; never edit a migration that has run.
@@ -161,3 +162,24 @@ changing a table or view.
   `stage_runs` row.
 - The 300-ad gold set in `evaluation/` is LLM-annotated, not human. Treat it as
   an error analysis, not ground truth; metrics are in README.
+
+## Search semantics
+
+- `search` is a read-only command (`node src/cli.ts search "<query>"`), not a
+  stage: no `stage_runs` row, no writes, database opened read-only.
+- It reads only published views, including `occupation_concept_embeddings`.
+- Location is a structured filter on `workplace_addresses`, never part of the
+  query vector. Municipality and region names are parsed from the query and
+  removed from the semantic text. Ads with no address are excluded under a
+  location filter unless `--include-unknown-location` is set. No radius search.
+- Query embedding uses BGE-M3 with the same model and pooling as stage 3.
+  Refuse to run when stored ad or concept vectors use another model.
+- Live ads: drop a passed `application_deadline`, or a passed `valid_through`
+  when there is no deadline. `--include-expired` keeps them.
+- Ranking is cosine, then `date_posted` descending, then id. No recency boost.
+- Text output hides scores unless `--explain`; JSON always carries them.
+- The occupation hint is display-only. It shows at 0.55 and above, and between
+  0.55 and 0.65 only when at least two results carry the concept. It never
+  filters or reorders.
+- `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
+  `textHash` and the stage thresholds stay in the occupations stage.

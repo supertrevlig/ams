@@ -17,11 +17,13 @@ import {
 import {
   adEmbeddingText,
   conceptEmbeddingText,
-  createEmbedder,
   textHash,
   AD_TEXT_CHARS,
-  EMBEDDING_DIMENSIONS,
 } from './embed.ts';
+import {
+  createEmbedder,
+  EMBEDDING_DIMENSIONS,
+} from '../../embedding.ts';
 import { createTaxonomyClient, storeTaxonomy, type TaxonomySnapshot } from './taxonomy.ts';
 import {
   hasEnrichmentConflict,
