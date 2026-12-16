@@ -130,7 +130,9 @@ function hintLine(result: SearchResult, explain: boolean): string | null {
   return `hint     ${hint.name}${ssyk}${score}`;
 }
 
-const CONTINUATION_INDENT = '     ';
+const RANK_WIDTH = 5;
+const RANK_GAP = '  ';
+const CONTINUATION_INDENT = ' '.repeat(RANK_WIDTH + RANK_GAP.length);
 const FIELD_LABEL_WIDTH = 11;
 const VALUE_INDENT = `${CONTINUATION_INDENT}${' '.repeat(FIELD_LABEL_WIDTH)}`;
 const SNIPPET_COLUMNS = 80;
@@ -177,7 +179,7 @@ function renderResult(result: AdResult, explain: boolean): string[] {
   const lines: string[] = [];
   const score = explain && result.score !== null ? `  ${result.score.toFixed(3)}` : '';
   lines.push(
-    ` ${String(result.rank).padStart(2)}${score}  ${'title'.padEnd(FIELD_LABEL_WIDTH)}${result.headline ?? '(ingen rubrik)'}`,
+    `${String(result.rank).padStart(RANK_WIDTH)}${score}${RANK_GAP}${'title'.padEnd(FIELD_LABEL_WIDTH)}${result.headline ?? '(ingen rubrik)'}`,
   );
 
   lines.push(fieldLine('employer', result.employer_name ?? 'Okänd arbetsgivare'));
@@ -193,11 +195,9 @@ function renderResult(result: AdResult, explain: boolean): string[] {
   }
 
   const links = displayLinks(result.url, result.application_url);
-  if (links.apply !== null) {
-    lines.push(fieldLine('apply', links.apply));
-  }
-  if (links.ad !== null) {
-    lines.push(fieldLine('ad', links.ad));
+  const link = links.apply ?? links.ad;
+  if (link !== null) {
+    lines.push(fieldLine('link', link));
   }
   lines.push(fieldLine('id', result.ad_id));
 

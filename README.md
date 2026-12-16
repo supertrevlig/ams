@@ -191,10 +191,11 @@ The occupation hint is the nearest active concept vector. It is shown at 0.55
 and above, and between 0.55 and 0.65 only when at least two results carry that
 concept. It never filters or reorders.
 
-Links: a valid `application_url` is shown as `apply` first and normalized to
-http(s); the ad page is shown as `ad` only when it differs. Missing or invalid
-apply urls fall back to the ad page. Scheme-less source values such as
-`www.example.se` get `https://`; relative values resolve against the page.
+Links: text output shows one `link` row, using a valid `application_url`
+normalized to http(s) when present and falling back to the ad page when it is
+missing or invalid. JSON keeps both `url` and `application_url`. Scheme-less
+source values such as `www.example.se` get `https://`; relative values resolve
+against the page.
 
 `--json` emits `{ query, candidates, hint, timings, results }`. The query
 object includes `skills`, `entryLevel`, `maxExperience` and

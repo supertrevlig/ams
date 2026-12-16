@@ -106,21 +106,23 @@ test('hides the score and shows the hint in normal output', () => {
   const text = renderText(result(), { explain: false });
   assert.match(text, /Backend-utvecklare/);
   assert.match(text, /Acme AB/);
-  assert.match(text, /     apply      https:\/\/apply\.test\/a/);
-  assert.match(text, /     ad         https:\/\/example\.test\/a/);
-  assert.match(text, /     id         a/);
+  assert.match(text, /       link       https:\/\/apply\.test\/a/);
+  assert.doesNotMatch(text, /       apply      /);
+  assert.doesNotMatch(text, /       ad         /);
+  assert.doesNotMatch(text, /https:\/\/example\.test\/a/);
+  assert.match(text, /       id         a/);
   assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
   assert.doesNotMatch(text, /0\.712/);
 });
 
 test('prints each result field on its own row', () => {
   const text = renderText(result(), { explain: false });
-  assert.match(text, /^  1  title      Backend-utvecklare$/m);
-  assert.match(text, /     employer   Acme AB/);
-  assert.match(text, /     location   Stockholm/);
-  assert.match(text, /     type       Vanlig anställning/);
-  assert.match(text, /     posted     2026-12-10/);
-  assert.match(text, /     deadline   2027-01-09/);
+  assert.match(text, /^    1  title      Backend-utvecklare$/m);
+  assert.match(text, /       employer   Acme AB/);
+  assert.match(text, /       location   Stockholm/);
+  assert.match(text, /       type       Vanlig anställning/);
+  assert.match(text, /       posted     2026-12-10/);
+  assert.match(text, /       deadline   2027-01-09/);
   assert.doesNotMatch(text, /Acme AB · Stockholm/);
   assert.doesNotMatch(text, /Publicerad/);
 });
@@ -129,19 +131,19 @@ test('renders fixed required, preferred and optional rows without shortening', (
   const text = renderText(result(), { explain: false });
   assert.match(
     text,
-    /     required   3 års erfarenhet\n                TypeScript, programmeringsspråk/,
+    /       required   3 års erfarenhet\n                  TypeScript, programmeringsspråk/,
   );
-  assert.match(text, /     preferred  Docker, container-plattform/);
-  assert.match(text, /     optional   React/);
-  assert.match(text, /     required   unknown/);
-  assert.match(text, /     preferred  —/);
-  assert.match(text, /     optional   —/);
+  assert.match(text, /       preferred  Docker, container-plattform/);
+  assert.match(text, /       optional   React/);
+  assert.match(text, /       required   unknown/);
+  assert.match(text, /       preferred  —/);
+  assert.match(text, /       optional   —/);
 });
 
 test('shows scores, model and timings under --explain', () => {
   const text = renderText(result(), { explain: true });
   assert.match(text, /0\.712/);
-  assert.match(text, /^  1  0\.712  title      Backend-utvecklare$/m);
+  assert.match(text, /^    1  0\.712  title      Backend-utvecklare$/m);
   assert.match(text, /Xenova\/bge-m3 · 1024d · cuda/);
   assert.match(text, /timing   model 2\.1 s/);
   assert.match(text, /0\.61/);
@@ -170,7 +172,7 @@ test('requires result agreement for a moderate hint', () => {
   assert.match(renderText(single, { explain: true }), /hint/);
 });
 
-test('shows one link when the apply url equals the ad url', () => {
+test('shows one apply-first link with ad-page fallback', () => {
   const same = result({
     results: [
       {
@@ -180,15 +182,21 @@ test('shows one link when the apply url equals the ad url', () => {
     ],
   });
   const text = renderText(same, { explain: false });
-  assert.match(text, /     apply      https:\/\/example\.test\/a/);
-  assert.doesNotMatch(text, /     ad         https:\/\/example\.test\/a/);
+  assert.match(text, /       link       https:\/\/example\.test\/a/);
+  assert.equal(text.match(/       link       /g)?.length, 1);
 
   const missing = result({
     results: [{ ...result().results[0], application_url: null }],
   });
   const missingText = renderText(missing, { explain: false });
-  assert.doesNotMatch(missingText, /     apply      /);
-  assert.match(missingText, /     ad         https:\/\/example\.test\/a/);
+  assert.match(missingText, /       link       https:\/\/example\.test\/a/);
+  assert.equal(missingText.match(/       link       /g)?.length, 1);
+
+  const none = result({
+    results: [{ ...result().results[0], url: null, application_url: null }],
+  });
+  const noneText = renderText(none, { explain: false });
+  assert.doesNotMatch(noneText, /       link       /);
 });
 
 test('paginates ranks and the shown range', () => {
@@ -201,10 +209,26 @@ test('paginates ranks and the shown range', () => {
   });
   const text = renderText(page, { explain: false });
   assert.match(text, /3,394 candidates · 11–12 shown/);
-  assert.match(text, / 11  title      Backend-utvecklare/);
-  assert.match(text, / 12  title      Systemutvecklare/);
+  assert.match(text, /   11  title      Backend-utvecklare/);
+  assert.match(text, /   12  title      Systemutvecklare/);
   assert.doesNotMatch(text, /hint/);
   assert.match(renderText(page, { explain: true }), /hint/);
+});
+
+test('keeps the title column aligned for wide ranks', () => {
+  const wide = result({
+    results: [
+      { ...result().results[0], rank: 100 },
+      { ...result().results[1], rank: 12345 },
+    ],
+  });
+  const text = renderText(wide, { explain: false });
+  assert.match(text, /^  100  title      Backend-utvecklare$/m);
+  assert.match(text, /^12345  title      Systemutvecklare$/m);
+  const lines = text.split('\n');
+  const titleLine = lines.find((line) => line.includes('title      Backend-utvecklare'))!;
+  const employerLine = lines.find((line) => line.includes('employer   Acme AB'))!;
+  assert.equal(titleLine.indexOf('title'), employerLine.indexOf('employer'));
 });
 
 test('renders apply-first urls without headers', () => {
@@ -301,24 +325,24 @@ test('wraps the snippet into a labeled 80-column block', () => {
   });
   const text = renderText(wrapped, { explain: false });
   const allLines = text.split('\n');
-  const start = allLines.findIndex((line) => /^     text       word\d\d/.test(line));
+  const start = allLines.findIndex((line) => /^       text       word\d\d/.test(line));
   assert.ok(start >= 0);
   const snippetLines = allLines.slice(start);
   assert.ok(snippetLines.length > 1);
   for (const [index, line] of snippetLines.entries()) {
     assert.ok(line.length <= 80, `line is ${line.length} columns: ${line}`);
     assert.ok(
-      index === 0 ? line.startsWith('     text       ') : line.startsWith('                '),
+      index === 0 ? line.startsWith('       text       ') : line.startsWith('                  '),
     );
   }
   assert.equal(
-    snippetLines.map((line) => line.slice(16)).join(' '),
+    snippetLines.map((line) => line.slice(18)).join(' '),
     truncateSnippet(sentence),
   );
   assert.deepEqual(wrapSnippet('x'.repeat(160)), [
-    'x'.repeat(64),
-    'x'.repeat(64),
-    'x'.repeat(32),
+    'x'.repeat(62),
+    'x'.repeat(62),
+    'x'.repeat(36),
   ]);
 });
 
