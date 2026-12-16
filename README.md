@@ -515,7 +515,8 @@ Statuses:
   `brief_description` remains.
 - `blocked` — robots.txt disallows the page, or robots was unavailable.
 - `http_error` — non-2xx, timeout, oversized body, or unexpected content type.
-- `empty` — extraction produced under 200 characters.
+- `empty` — API description or crawled page produced under 200 plain-text
+  characters; it is retried on later runs.
 - `parse_error` — the API response was not valid JSON.
 - `unsupported` — no crawlable link (client-rendered board with no alternate),
   recorded per ad until its `resolution_hash` changes.

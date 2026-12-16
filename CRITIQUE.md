@@ -34,7 +34,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 4. **Addressed** — Concept vectors are staged in batches and replace the published vectors and refresh metadata in one transaction. A database-backed test fails after the first staged batch, verifies the previous vectors and metadata remain available, and retries successfully.
 5. **Addressed** — Unsupported ads persist a terminal per-ad resolution tied to `resolution_hash` (migration 012), exposed through `ad_documents`. Tests cover unchanged reruns, an input change that becomes crawlable, and a later change back to unsupported.
 6. **Addressed** — Per-ad API 404s are stored as terminal `removed` documents (preserving HTTP 404). Tests verify the client classification and that unchanged stage reruns do not request the ad again, while a changed resolution hash or `--refresh` does.
-7. **Pending**
+7. **Addressed** — The API client and crawler use the same 200-character minimum for successful plain text. API tests cover 199 and 200 characters and preserve the `removed` classification for short descriptions.
 8. **Pending**
 9. **Pending**
 10. **Pending**

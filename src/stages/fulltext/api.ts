@@ -1,4 +1,5 @@
 import { normalizeHttpUrl } from '../../url.ts';
+import { MIN_TEXT } from './text.ts';
 
 export const DEFAULT_API_BASE = 'https://jobsearch.api.jobtechdev.se';
 
@@ -95,7 +96,7 @@ function parseSuccess(platsbankenId: string, body: string, durationMs: number): 
   const description = asRecord(object.description);
   const text = asString(description?.text);
   const removed = object.removed === true;
-  const status: FetchStatus = removed ? 'removed' : text === null || text.length === 0 ? 'empty' : 'ok';
+  const status: FetchStatus = removed ? 'removed' : text === null || text.length < MIN_TEXT ? 'empty' : 'ok';
 
   return {
     platsbankenId,
@@ -112,7 +113,7 @@ function parseSuccess(platsbankenId: string, body: string, durationMs: number): 
     documentJson: parsed,
     bytes: Buffer.byteLength(body),
     durationMs,
-    error: status === 'empty' ? 'empty description' : null,
+    error: status === 'empty' ? `extracted ${text?.length ?? 0} chars` : null,
   };
 }
 

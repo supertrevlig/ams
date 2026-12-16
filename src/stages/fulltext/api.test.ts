@@ -18,10 +18,11 @@ async function withServer(
   }
 }
 
+const OK_TEXT = 'Full text '.repeat(21);
 const OK_BODY = JSON.stringify({
   headline: 'Test ad',
   removed: false,
-  description: { text: 'Full text', text_formatted: '<p>Full text</p>' },
+  description: { text: OK_TEXT, text_formatted: '<p>Full text</p>' },
   employer: { name: 'Test AB' },
   application_details: { url: 'https://example.com/apply' },
   webpage_url: 'https://arbetsformedlingen.se/platsbanken/annonser/111',
@@ -54,7 +55,7 @@ test('maps ok, removed, missing and malformed ads', async () => {
       const ok = await client.fetchAd('111');
       assert.equal(ok.status, 'ok');
       assert.equal(ok.httpStatus, 200);
-      assert.equal(ok.text, 'Full text');
+      assert.equal(ok.text, OK_TEXT);
       assert.equal(ok.textHtml, '<p>Full text</p>');
       assert.equal(ok.headline, 'Test ad');
       assert.equal(ok.employerName, 'Test AB');
@@ -77,6 +78,40 @@ test('maps ok, removed, missing and malformed ads', async () => {
 
       const malformed = await client.fetchAd('555');
       assert.equal(malformed.status, 'parse_error');
+    },
+  );
+});
+
+test('treats API descriptions below 200 characters as empty', async () => {
+  await withServer(
+    (request, response) => {
+      const short = request.url === '/ad/short';
+      const removed = request.url === '/ad/removed';
+      response.end(JSON.stringify({
+        removed,
+        description: {
+          text: 'x'.repeat(short ? 199 : removed ? 1 : 200),
+          text_formatted: '<p>description</p>',
+        },
+      }));
+    },
+    async (baseUrl) => {
+      const client = createApiClient({ baseUrl, attempts: 1 });
+      const short = await client.fetchAd('short');
+      assert.equal(short.status, 'empty');
+      assert.equal(short.text, null);
+      assert.equal(short.textHtml, null);
+      assert.equal(short.error, 'extracted 199 chars');
+      assert.ok(short.documentJson !== null);
+
+      const boundary = await client.fetchAd('boundary');
+      assert.equal(boundary.status, 'ok');
+      assert.equal(boundary.text?.length, 200);
+      assert.equal(boundary.textHtml, '<p>description</p>');
+
+      const removed = await client.fetchAd('removed');
+      assert.equal(removed.status, 'removed');
+      assert.equal(removed.text, null);
     },
   );
 });

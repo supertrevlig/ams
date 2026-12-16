@@ -1,4 +1,5 @@
 import { normalizeHttpUrl } from '../../url.ts';
+import { MIN_TEXT } from './text.ts';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_ATTEMPTS = 3;
@@ -7,7 +8,6 @@ const DEFAULT_MAX_BYTES = 5_000_000;
 const DEFAULT_MIN_DELAY_MS = 1_000;
 const DEFAULT_USER_AGENT = 'ams-pipeline/0.1';
 const MAX_REDIRECTS = 10;
-const MIN_TEXT = 200;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
 
