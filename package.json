@@ -11,6 +11,8 @@
     "ingest": "node src/cli.ts ingest",
     "occupations": "node src/cli.ts occupations",
     "typecheck": "tsc --noEmit",
+    "typecheck:evaluation": "tsc --noEmit -p tsconfig.evaluation.json",
+    "eval:check": "node evaluation/check.ts",
     "test": "node --test"
   },
   "dependencies": {

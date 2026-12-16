@@ -10,6 +10,7 @@ import {
 } from '../src/stages/occupations/validate.ts';
 
 const OUTPUT_DIR = path.join(process.cwd(), 'evaluation');
+const METRICS_DIR = process.env.EVAL_OUTPUT_DIR ?? OUTPUT_DIR;
 
 interface SampleRow {
   ad_id: string;
@@ -299,7 +300,7 @@ console.log('calibrated config:', calibrated === undefined ? 'not in grid' : {
 });
 
 await writeFile(
-  path.join(OUTPUT_DIR, 'occupations-metrics.json'),
+  path.join(METRICS_DIR, 'occupations-metrics.json'),
   JSON.stringify(
     {
       sample: {

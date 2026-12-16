@@ -69,6 +69,30 @@ Ingest boundary tests use a local HTTP server and synthetic tarballs to cover
 HEAD/GET failures, short downloads, hashes, missing archive members and
 partial-file cleanup without downloading real snapshots.
 
+### Evaluation checks
+
+```
+npm run typecheck:evaluation
+npm run eval:check
+npm run eval:check -- --gold
+```
+
+The explicit evaluation check is separate from `node --test`. Its default mode
+uses only synthetic requirements, skill and occupation fixtures; it needs no
+database, network access or model download. The separate TypeScript project
+checks the scripts under `evaluation/`. With `--gold`, the check also reads the
+local `data/jobad.duckdb` and existing LLM-annotated gold sets, runs the three
+scorers, and checks the sample sizes and scorer gates. Scorer outputs go to a
+temporary directory, not the published metrics or error files. The database is
+opened read-only. Run `--gold` after updating the local pipeline data; it is
+not part of routine CI or `node --test`.
+
+The gold regression floors are: entry-level precision/recall **0.90/0.85**,
+experience-required precision/recall **0.88/0.75**, named-skill
+precision/recall **0.92/0.90** and status accuracy **0.65**, occupation-policy
+accuracy **0.55**, and ambiguous-label accuracy **0.50**. These are tolerances
+below the published measurements, not claims of human-verified accuracy.
+
 Stage 2 is incremental and resumable. It processes ads that are new, changed,
 or missing a document; rerunning it only retries documents that failed.
 `--limit` caps API documents and crawled pages separately. Stage 1 must run

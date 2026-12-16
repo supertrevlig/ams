@@ -1,0 +1,66 @@
+{
+  "requirements": [
+    {
+      "text": "Krav:\nIngen erfarenhet krävs. Vi utbildar dig.",
+      "entryLevel": true,
+      "experienceRequired": false,
+      "licenseRequired": null
+    },
+    {
+      "text": "Krav:\nMinst 3 års erfarenhet. Körkort B krävs.",
+      "entryLevel": false,
+      "experienceRequired": true,
+      "experienceMinYears": 3,
+      "licenseRequired": true
+    },
+    {
+      "text": "Vi erbjuder intern utbildning.",
+      "entryLevel": false,
+      "experienceRequired": null,
+      "licenseRequired": null
+    }
+  ],
+  "skills": [
+    {
+      "text": "Krav:\nJava och JavaScript",
+      "expected": ["java:required", "javascript:required"]
+    },
+    {
+      "text": "Vi söker en JavaScript-utvecklare",
+      "expected": ["javascript:required"]
+    },
+    {
+      "text": "Vi söker personal",
+      "enrichment": {
+        "enriched_result": {
+          "enriched_candidates": {
+            "competencies": [{ "term": "Python", "prediction": 0.9 }]
+          }
+        }
+      },
+      "expected": ["python:mentioned"]
+    }
+  ],
+  "occupations": [
+    {
+      "method": "label",
+      "conceptId": "developer",
+      "similarity": 0.3,
+      "top1": "nurse",
+      "score1": 0.7,
+      "score2": 0.5,
+      "expectedConceptId": "nurse",
+      "expectedMethod": "embedding"
+    },
+    {
+      "method": "source",
+      "conceptId": "developer",
+      "similarity": 0.3,
+      "top1": "nurse",
+      "score1": 0.7,
+      "score2": 0.5,
+      "expectedConceptId": "developer",
+      "expectedMethod": "source"
+    }
+  ]
+}

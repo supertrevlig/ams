@@ -3,6 +3,7 @@ import path from 'node:path';
 import { openDb } from '../src/db.ts';
 
 const EVAL_DIR = path.join(process.cwd(), 'evaluation');
+const OUTPUT_DIR = process.env.EVAL_OUTPUT_DIR ?? EVAL_DIR;
 
 interface SampleRow {
   ad_id: string;
@@ -500,11 +501,11 @@ const metrics = {
 };
 
 await writeFile(
-  path.join(EVAL_DIR, 'requirements-metrics.json'),
+  path.join(OUTPUT_DIR, 'requirements-metrics.json'),
   JSON.stringify(metrics, null, 2) + '\n',
 );
 await writeFile(
-  path.join(EVAL_DIR, 'requirements-errors.json'),
+  path.join(OUTPUT_DIR, 'requirements-errors.json'),
   JSON.stringify(errors, null, 2) + '\n',
 );
 
