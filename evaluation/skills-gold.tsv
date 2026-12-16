@@ -1,0 +1,251 @@
+ad_id	stratum	present	status	canonical	note
+26ac752604c74c7c9b0e16be98a3b5fb	java	true	mentioned	Java	Arbetsuppgifter: 'utveckla automatiska kretskortstester i c/c++ och java'; inget javakrav i kraven
+2667fd1021806eed0643b8a21ea51b1b	java	true	mentioned	Java	Miljöbeskrivning: 'integrerar mot en komplex java-baserad backendarkitektur'; kraven listar React/TS
+72999af58cb5931aa76015984a2bf1cd	java	true	preferred	Java	'du har kanske: ... teknikdomäner (t.ex. java, sap, oracle erp ...)' – nice-to-have
+bc01158be176d58bc39a86accf56f2de	java	true	required	Java	Krav: 'kunskap inom några av områdena rest, soap, xml, json, köhantering, databaser, python, .net eller java'
+e7b1c2d7cfca8628d18ed96a56696383	java	true	required	Java	'looking for an experienced java developer'; 'you may expect to work with: java 21+'
+74264b4336e221334a88c2b9f49892d6	java	true	required	Java	Kvalifikationer: 'mycket goda kunskaper i java och sql'
+cdfb11f21d1ff193004f16d97fcff4dc	java	true	mentioned	Java	Endast företagets teknik: 'technology like ... react/react native, and java'; inget javakrav
+3f1d9064f562bfb82edbc2c49f47e076	java	true	required	Java	'strong programming skills in kotlin, typescript, java, or c#' under we are looking for
+71046a038faf99e054c1d4b9f350152d	java	true	required	Java	Krav: 'kunskap inom java, spring boot, jms och linux'
+b3fa6d06c2d81b84aa78fd0b3205afce	java	true	required	Java	Qualifications: 'a strong foundation in one or more programming languages, such as java, c#, python...'
+4f65f000a59a646bd161f46d87cd0bb7	java	true	required	Java	Krav: 'minst tre års erfarenhet ... där java varit det huvudsakliga programspråket'
+22a6260b26c812f2a3519d29a3efdeec	java	true	required	Java	Krav: 'god produktionserfarenhet av ... programmeringsspråk ... exempelvis c#, .net, c++ eller java'
+179d00e3dc8765fd3efc8772b1c49da0	java	true	required	Java	'erfarenhet av java- eller python-baserade testramverk' i listan över vad du bör ha
+bde355faaf3c8767a8a304e7520d8b19	java	true	required	Java	'erfarenhet du bör ha ... – java, kotlin, c# eller liknande språk'
+e6aa04a115ff5caa1b4381e1802d5d0a	java	true	mentioned	Java	Endast teknikbeskrivning: 'c++ is our primary programming language, complemented by java'; kraven listar C++
+d013585626752792235ddaeacb51c53a	java	true	preferred	Java	'java/jdk: knowledge relevant to windchill troubleshooting and support is advantageous'
+7a2a439295c5e1c91cd747dde5a1ace7	java	true	preferred	Java	Under 'meriterande': 'erfarenhet av utveckling i java med java 21, jakarta ee...'
+450459c38d4f6734fad5bb0f000554b0	java	true	mentioned	Java	Arbetsuppgifter: 'automationsmjukvara (främst plc/strukturerad text, samt viss java/python/c)'
+a2bd12aab987cbdca3ce4f5ed8a3c225	java	true	required	Java	Skall-krav: 'flerårig erfarenhet av frontendutveckling med react och java i backend'
+99a41680edbad502b38e2014c76ab467	java	true	required	Java	'what you bring': 'understanding of java, c#, python, apex, soql...'
+0003ffb3dc2fb0a05c765766cf1ded71	java	true	required	Java	'good knowledge of java or experience with another object-oriented language, such as c++'
+b88db1c015d25c70d5edb949ed1d950e	java	true	preferred	Java	Meriterande: 'kunskaper i linux, java eller sql och databaser'
+854717c91c540ef98d3217660d387430	java	true	required	Java	Krav: 'kunskaper inom java, c# eller python'; utveckling 'med hjälp av java, c# eller python'
+e9b6ae57dde1c299df64810238c6dbcc	java	true	required	Java	Rubrik Javautvecklare; krav 'minst 5 års erfarenhet av utveckling i java'
+4a751d0a2a1d47aba301fa721da64842	java	true	required	Java	'extensive experience in java backend development (main requirement)'; 'java (primary language)'
+19eb4433763e5aaf505725769bec98c4	java	true	required	Java	Skallkrav: 'expertnivå (4) i java'; rubrik Senior Javautvecklare
+addd3aa805125ce452c18d6d51dfad41	java	true	required	Java	Krav: 'minst 3 års arbetslivserfarenhet av java-utveckling'; kompetenser: java
+60346cc1274d5eb76a9df85164b07199	java	true	required	Java	'för att trivas hos oss ... du är trygg i språk som python, java eller c#'
+f9f6f9d80ccc713c7b1611cb072d0b68	java	true	required	Java	Rubrik 'Fullstack-utvecklare Java'; 'stark grund i aktuella versioner av java och ramverk...'
+19274c9ec26e3011463a36ef4e70545c	java	true	required	Java	Skallkrav: 'minst fem års erfarenhet av javautveckling'; rubrik Javautvecklare
+4756918be127c446cb65d255f8dd929f	java	true	preferred	Java	'ngrx eller signals, angular material, prestandaoptimering, figma och java är meriterande'
+c9f89aea771c02db97ab1f9df3fc058f	java	true	required	Java	'looking for a java developer'; 'proficiency in java, rest apis, webhooks, and javascript'
+3c411d2551ecb56ffc6b5f56fc26af25	java	true	required	Java	Kvalifikationer: 'minst 5 års erfarenhet av javautveckling'; rubrik Senior Java-utvecklare
+a920936e5f258414d4169a953f2df563	java	true	required	Java	'key requirements': 'strong programming skills in python, java, and/or .net'
+52a30cf1bf112a5841708d5f44e44408	java	true	required	Java	Krav: 'java 11 eller senare och spring boot'; rubrik Senior Javautvecklare
+ebc001ac6233cbf5ecd71510ed96a2de	java	true	required	Java	'experience or a strong foundation in areas such as: ... kotlin and java'
+90517692e506484a48878b1dd2d66dd7	java	true	required	Java	Krav: 'minst tre års erfarenhet ... där java varit det huvudsakliga programspråket'
+1f39a2219526fdfccce5ee40cb886d13	java	true	required	Java	'har goda kunskaper i ... programmeringsspråk, exempelvis c, c++, c#, python eller java'
+c365c9d1341559f66af1e51d63a5c781	java	true	required	Java	'erfarenhet av programmering, exempelvis c++, python, java eller c#'
+7739ca5d354f6e88008f09e2270601fa	java	true	required	Java	'du har en stark teknisk grund inom exempelvis .net, java, go, javascript/typescript...'
+e5135bc6f0b7630fd80534eb9f0a1f2a	java	true	required	Java	'strong programming skills, including python and either java or scala'
+451ae553e0d81751354fa51e6ad8c48e	java	true	required	Java	'har goda kunskaper inom flera av följande tekniker: java, c#, c++, linux...'
+7775cf6442d3efcb626ed5bdf8ef10fe	java	true	required	Java	'för att lyckas i rollen ser vi gärna att du: ... kompetens inom t.ex. java, .net/c#, kotlin...'
+e4522730581ac534f55b549d21781ba5	java	true	required	Java	'strong knowledge of kotlin (and solid java understanding)'; pågående migration java till kotlin
+5c9236e92c1f4b0125064c744762ac5f	java	true	required	Java	Rubrik Java developer; 'work experience in software development in java (min 2.5)'
+b47962bb4e9b9f1f4714084dc04afeee	java	true	required	Java	'what you bring along: experience with android development (java, kotlin)'
+2e0aee877dcb67831053e66bf0703e31	java	true	preferred	Java	Meriterande: 'kunskap inom kotlin eller java'
+ebd7582bf5ec106d961003019c291dec	java	true	required	Java	'solid development experience in one or more of the following technologies: java c# javascript python'
+213cf291c3955721c1ae00c85a764d6c	java	true	required	Java	'skills required: go and python java aws'; 'senior software engineer within java, go, python and aws'
+3d8f19d0cbdd8b759d51e8b05a238ceb	java	true	preferred	Java	Meriterande: 'erfarenhet av backendutveckling i java eller kotlin'
+af0035564be77de50145f776ff413505	python	true	preferred	Python	meriterande: erfarenhet av python eller andra scriptspråk
+175bf2e9b7f5bdb5f1b03422c004d8a3	python	true	mentioned	Python	arbetsuppgifter: bygga open source-produkter (i c, c++ och python)
+2c0dcaf2513cb20336e50c6ccf0c2fee	python	true	required	Python	mycket god kompetens inom python
+1117448c6e84ff9cb154262889294357	python	true	preferred	Python	extra meriterande: erfarenhet av python eller pyspark
+e3a472fe4fa3223409569b7761bc37f0	python	true	mentioned	Python	arbetsuppgifter: programmering i c++ och python
+f202f6e6003a2bff30f5986d55c6f3cd	python	true	preferred	Python	meriterande: skriptning i exempelvis bash eller python
+7f605db7b2f4051ffe52b36558cf97a1	python	true	required	Python	förutom detta har du: erfarenhet av/kunskap i python
+e30f504b15b924ecc2c54101a9477254	python	true	required	Python	gedigna kunskaper i python
+ed68ddd2d16e490468329187748d931d	python	false	absent	-	text truncated at 5000 chars; no Python mention before cutoff
+9d32b04da045a9fe2a21e23c2605ed56	python	true	required	Python	qualifications: fluent in matlab/python/simulink
+2323f6425cdd4f228b63d63835cff4e1	python	true	preferred	Python	advantage: scripting or programming, particularly python
+c48c29adc19df31598364d777da416f0	python	true	preferred	Python	programmering, gärna i python
+be3fd1e8376858bd77195b45387573cb	python	true	preferred	Python	meritorious experience developing in python or another modern language
+ffde7d5d0fae0e54021ff4b039884a13	python	true	required	Python	strong programming skills in python and sql
+8f25c703df8e075aac158103af6fe097	python	true	required	Python	kvalifikationskrav: skriptspråk såsom python eller r
+c3b138b69dc855ec37e5442df9e03888	python	true	required	Python	requirements: 5+ years experience with python development
+e7c92e362ca8fdf6247b683522cc6d19	python	true	required	Python	what you bring: working knowledge of stakeholder discovery and python
+760780d782b467eff766f53ef4759622	python	true	required	Python	required qualifications: production-quality python
+b5dc3c794fd136c2dfd370e4d1b58f59	python	true	preferred	Python	meriting: network automation and scripting (python, ansible)
+95990795efd001c99ee6fa10db0bca50	python	true	required	Python	du har: grundläggande erfarenhet av script, exempelvis i python
+9b8f76f81095716ce8fe7befeca8d83b	python	true	required	Python	knowledge of python development on linux environments
+8d9595cb33e4f8982b0349c1d39a3ec4	python	true	preferred	Python	programming proficiency (preferably in python)
+45c4c4f4f57911319a9b7d9974a120aa	python	true	preferred	Python	experience with labview, c#, python or similar tools is a plus
+eefa1f590197a671fd2ee0ba9fc1ee3c	python	true	required	Python	grundläggande kunskaper i python eller motsvarande skriptspråk
+3d7525f500fd10b31e0b52057757ff89	python	true	preferred	Python	meriterande: kunskaper inom scripting, exempelvis bash eller python
+ee56322dfe7763f40e931781914062ed	python	true	preferred	Python	nice to have: experience with golang or python
+4f910f8fab682e8d7fde9499e69884fe	python	true	required	Python	working knowledge of python and fastapi
+437ebe8d180c31184e8a9768161001e3	python	true	preferred	Python	meriterande: embedded linux, python, git, ci/cd
+b77481ba20996530f95bfc7940266041	python	false	absent	-	python only in 'liknande jobb' sidebar; no ad body
+785fdce0acc96b0c74ff5c50c872e321	python	true	preferred	Python	erfarenhet av python är meriterande
+606f88810ffcaefdce9d3067bbd84a46	python	true	required	Python	production-grade coding in go or python
+4a9bc117853b435ee9e627cb7eb403a6	python	true	required	Python	hands-on experience ... using languages such as python and sql
+2cf02b2d44e0cba6806cd9aacb35a74b	python	true	preferred	Python	meriterande: programmering för dataanalys, exempelvis i python
+c5bbc2d219c43944f6055274d8c84444	python	true	required	Python	skill list: python, sql, fastapi and pytorch
+44977368e3c24f96600905764c41f3ef	python	true	required	Python	har goda kunskaper i python
+072fd6b33e49c1e8639e66f293240b74	python	true	required	Python	obligatoriska krav: mycket goda kunskaper i python och sql
+262d63ccd3917713ff5d1b65bfbc2ae7	python	true	required	Python	requirement: automated solutions with ... powershell, python, iac
+50ebfcd9f832739b08aac923baa6e22a	python	true	preferred	Python	meriterande: kunskaper inom sql eller python
+2d6848b918ece89cd40812c846786e49	python	true	mentioned	Python	tech stack: python, sql; no explicit requirement
+379d4dff57ad37be1605bb2082a2a8e8	python	true	required	Python	working knowledge of python and sql appropriate to a senior role
+a9aa9704296e0a74520e1783f8a26c82	python	true	preferred	Python	meriterande: python, bash eller powershell
+0a4224dc496650382dcefddb4c6cea19	python	true	required	Python	mycket goda kunskaper i python och sql
+57b1bd01ff38413029dabcd95acd12a8	python	false	absent	-	text truncated at 5000 chars; no Python mention before cutoff
+139e089ce43028eac2bcf7b8e65a85ba	python	true	required	Python	känner dig hemma i exempelvis python, typescript, c#
+c5d61ffb564cc7ee9f72f99008b4a219	python	true	required	Python	strong python and backend development skills
+7c47a15a6f3a83c2ff72d251d3ac8d9f	python	true	preferred	Python	language is flexible, though python ... is preferred
+42bc3c2308cfacc15c59c29306a6d9d5	python	true	preferred	Python	nice to have: scripting in python or powershell
+7a41d48340a324719367ce8e01ae1ded	python	true	mentioned	Python	writing automated tests ... using python, capl
+b12f5f8b7baf771806779695b3d24900	python	true	required	Python	programming skills in python
+9c784feaabc4f9f91131512e43b9c02d	python	true	preferred	Python	preferred: tools ... matlab, emtp-rv, python etc
+9fb4cbf7f28423b1f019ecdf017737e3	c_family	true	required	C, C++	required skills: strong proficiency in c/c++ in embedded contexts
+7e12d1e06e93b18fd6a5a3888c216fde	c_family	true	required	C, C++	vi söker dig som: erfarenhet av programmering i c/c++
+59056b11bd782124656d230614fed373	c_family	true	required	C#	för anställningen krävs: systemutveckling i .net och c#
+734edd2b1ea6019d57d2058b2555cff5	c_family	true	required	C++	senior c++ developer, 3+ years; c++ also under nice to have
+f4f2792d87da7f27b58ae69f89f47209	c_family	true	preferred	C#	ideal candidate: experience with c#, kubernetes and sql
+3ec08a87d09ae0bed5c02cf89877e014	c_family	true	required	C, C#	vi söker dig som: programmering i c och/eller c#
+4a83cc1a5747bfb341e14c72f10e26c8	c_family	true	required	C#	du måste ha: flerårig erfarenhet av c#/.net samt sql
+6e1dceca2e2727b9adb55798ef6fd1ba	c_family	true	preferred	C#	meritorious: knowledge of .net, c#, git and automated delivery pipelines
+e4db8e24fedc0b803e679a31e872714f	c_family	true	required	C#	har minst 4 års erfarenhet av systemutveckling i c#, .net och visual studio
+5b6eab31abfceac2850e5234fda13381	c_family	true	required	C, C++	kvalifikationer: erfarenhet av embeddedutveckling i c eller c++
+de647fbe346a6a0b292683feda42c68a	c_family	true	required	C, C++	vem vi tror att du är: inbyggd mjukvara i c/c++
+d79ded2cc9d9874539fbde1bc2504397	c_family	true	preferred	C++	meriterande: programmeringskunskaper i c++
+6638881a9157b04bab797f0797156183	c_family	true	preferred	C#	meritorious: microsoft .net and c#
+532f6187637f22a0701b7d42ebbe59af	c_family	true	required	C, C++	kvalifikationer: ser vi gärna att du har minst 2 års erfarenhet i c/c++
+0c483aafd13fe6efd41a501d9b0c26b6	c_family	true	required	C#	minst fyra års erfarenhet av systemutveckling i visual studio, c# och .net
+bcac2eefb8e99c73def73d1f9e47a105	c_family	true	required	C++	ser vi att du har: minst fem års erfarenhet av mjukvaruutveckling i c++
+fdc611a9d780dd1677adef33b3db7162	c_family	true	required	C, C++	goda kunskaper i c och c++; utveckling i c och c++
+dde3ca1ddf5aa67bf60c7b42248ac142	c_family	true	required	C, C#	vi tror att du har erfarenhet av något eller flera av följande: c, c#
+ccc7e9f96d388c94af484007fa9f1d87	c_family	true	preferred	C, C++	programmering i c och c++ är relevant för rollen (din profil)
+4bfd45cd7f6379137efac37a6c6c32d8	c_family	true	preferred	C#	meriterande: .net/c#, git och automatiserade leveransflöden
+50b07229e809e54f93e8fc41c595d456	c_family	true	required	C#, C++	requirements: strong c#/.net programming skills; c++ listed under merits
+05d4ba282d930b59221f4f8457eb7cce	c_family	true	mentioned	C#	stackbeskrivning: backend använder c# och .net; ej i kravlistan
+f78039cad80991ffc031028725186813	c_family	true	required	C#	kvalifikationer: erfarenhet av backendutveckling i c# och .net
+557130fdb736c2c49b3dc296bdbb1987	c_family	true	required	C, C++	vi söker dig som har: mycket goda kunskaper i c/c++
+ddb0012a9869c5e766596d643e10c079	c_family	true	required	C#	requirements: strong proficiency in c#/.net
+22b19eadc874f595d8abc94c76cf91c0	c_family	true	required	C#	obligatoriska krav: erfarenhet av c#-utveckling
+3083a7eb6b18633a8bd12683bebe5883	c_family	true	required	C, C++	technical stack & requirements: understanding of c/c++
+13f91d04191f860f3bb6aeea7b0595da	c_family	true	required	C#	solid experience building backend and cloud solutions with c#/.net on azure
+5fb4fe43ac60c0895679637d719d4fe0	c_family	true	required	C#	vi söker dig som: goda programmeringskunskaper i c# och typescript
+4fcf5b631b18422eac4ef7f0a72f4346	c_family	true	required	C++	obligatoriska krav: mycket god erfarenhet av c++ i komplexa kodbaser
+93ff8aae703aae6f6c525ca1f4225b2f	c_family	true	required	C, C++	requirements: strong programming skills in c and c++
+5fc2027c51d6ad77a057d02e5d45d123	c_family	true	required	C, C++	vem vi tror att du är: inbyggd mjukvara i c/c++
+4db36ada0c29de822438849002a9394b	c_family	true	required	C#	vi söker dig som: arbetslivserfarenhet av systemutveckling i c#
+85b96901b525546ade1c1a2ee56e8726	c_family	true	required	C#	kvalifikationer: erfarenhet av .net/c#
+a1c0430167e8cb8b52aa1ca026696b7b	c_family	true	preferred	C, C++	additional qualities: experience with c/c++ microarchitectural models
+04ddf6ff00a0250a55c5dab8fa544ecd	c_family	true	preferred	C++	erfarenhet av programmering i c++ är det en fördel
+8b94b8bd67dbc83e8ca31d0497aa669b	c_family	true	required	C#	6 år + erfarenhet av utveckling i .net/c#
+4db2f1e160c1399fc47e2ecbd40bf312	c_family	true	required	C#	kvalifikationer: grundläggande kunskaper i vb.net/c# eller likvärdigt
+c174788c938c703e64f7646c0ecbc9fd	c_family	true	required	C#	viktigt för tjänsten: erfarenhet som fullstackutvecklare i c#/.net
+526468de7d643c10676e792510c1dd56	c_family	true	required	C++	strong professional experience developing production-quality software in c++
+d804fd2dc7a9af2f9f0d222b17f6932a	c_family	true	required	C++	tror vi att du har: kunskap och erfarenhet av c++, matlab och/eller simulink
+b508df06fd4d4d385c1de2d101a7db15	c_family	true	mentioned	C++	mjukvaruutvecklingen sker främst i c++; arbetsbeskrivning, ej krav
+3587034bfe0e07616424ecc15d77d330	c_family	true	required	C#	minst 4 års erfarenhet av systemutveckling i visual studio, c# och .net
+3aa316a5715a3be41ab5819e7c1fc6ea	c_family	true	preferred	C, C++	meriterande: c/c++ eller kodgenerering från simulink
+8a8c32adc208d4c747c91fea04a73f8b	c_family	true	required	C#	vi söker dig som: god kunskap inom c# och .net/.net core
+53082357ad924713fe74a46729d2972f	c_family	true	required	C#, C++	what we are looking for: such as c#, haxe, c++, javascript, or similar
+0c17e991ed9eee87065e0d5cda67ca01	c_family	true	required	C#	du har goda kunskaper inom flera av följande områden: c#, .net core
+13ea1187cfd10400f909720f0d69401e	c_family	true	required	C#	backend development: strong expertise in .net/c# web application development
+a6dd8618508c0cb7cf70a316651f6315	c_family	true	required	C#	vi ser gärna att du har: stark kunskap inom .net och c#
+d23e307d488dc0e4761fa79e02a8f7c3	c_family	true	required	C, C++	kvalifikationer: god kunskap inom exempelvis c, c++, rtos, linux
+902018a404c754dcfdd4c739b542a62a	frontend	false	absent	-	only javascript:void(0) link artifacts
+6df2db3186f8e406b6d7908b8171ae93	frontend	true	required	TypeScript, React, Node.js, Frontend	djup erfarenhet av frontendutveckling (react/typescript) och backend (node.js)
+c56285a1005e1715b621ab9d7da0da65	frontend	false	absent	-	only javascript:void(0) link artifacts
+816ae106fe2abc9a883f3fa8cc230982	frontend	true	mentioned	TypeScript, Node.js	our stack includes typescript, node.js; stack statement, no requirement
+40931d7725954d82065a61e135d62bc8	frontend	false	absent	-	front-end here means bid/customer interface, not software frontend
+3037ef88fee682cdf642a81ee2119d4c	frontend	true	preferred	TypeScript, React, Node.js, Frontend	webbapplikationer ... gärna med typescript, node och react
+6ea397480385ba381d23d4e6b53af2f6	frontend	true	preferred	TypeScript, React	ser gärna erfarenhet av go, typescript, react
+1ed924ed712b78d69c21b1dac1a9d15b	frontend	false	absent	-	react is a verb here: constantly follow, react and identify
+0e88f87d67c61cb6afc61c07f5926e4e	frontend	true	mentioned	Frontend	move between frontend and backend; duty, no named frontend tech
+0fc954ddbe7645a090a4157dc9483d48	frontend	false	absent	-	rf-frontends means RF hardware, not frontend software
+c32e265e9077c1d9c6bafd179e95135a	frontend	true	required	TypeScript, React, Node.js, Frontend	tech and skills: hands-on typescript, react, node.js
+e6c43d6f48dc489dce51ebfe8f65b608	frontend	true	preferred	JavaScript, TypeScript	javascript eller typescript är meriterande
+f1132893adfdde6005b4f3443d58a118	frontend	false	absent	-	only javascript:void(0) link artifacts
+c4ed8a4d5212e9a66c509b3167162fb0	frontend	true	required	TypeScript, React, Node.js, Frontend	work with typescript, react, node.js; frontend/backend focus required
+cab252bd0197010bdcd4b966e6b82274	frontend	false	absent	-	only javascript:void(0) link artifacts
+da7980dd041e56ee244b285a86f851cc	frontend	true	required	JavaScript, Frontend	krav: frontend-/fullstackutveckling med fokus på javascript
+37c0e848012d059a77523d0616fc7a5b	frontend	false	absent	-	frontend here is apache reverse proxy, infrastructure sense
+fd33fec45bea290b7cb46eb7b3923a0d	frontend	true	preferred	TypeScript	meriterande: erfarenhet av att skriva tester med typescript
+0b0fe94489061d4d920e31cb0e3ae080	frontend	true	required	JavaScript, TypeScript, React, Node.js, Frontend	expertise in react, typescript; frontend engineer role
+27613cc450f35ffa0910ab3dc1e3a364	frontend	true	required	JavaScript, TypeScript, Frontend	grundläggande kunskaper i html, css och javascript eller typescript
+bf5ccec517b1ea008f78a01b42045052	frontend	true	required	TypeScript, React, Frontend	stark kompetens inom frontendutveckling samt react och typescript
+850eedefb28540aa49760e23b9d24c70	frontend	true	required	TypeScript, React	full-stack product (react/typescript) as one required credibility area
+e6cac3b91621a105bbd2842cb4e2b30f	frontend	true	required	TypeScript, Node.js	comfort working primarily in node.js and typescript
+1ca06b9e0ee804515671c856effd762d	frontend	true	required	TypeScript, React, Node.js, Frontend	technologies such as typescript, react, node.js; frontend/backend focus
+a781bc04ef30964d9757d0d1d3e3c0a5	frontend	true	required	JavaScript, TypeScript	vana vid typescript eller javascript
+09030bf81430d76c0c8a085a4ae55c2e	frontend	true	required	JavaScript, TypeScript, React, Angular, Vue, Frontend	8+ years frontend; javascript/typescript and react, angular or vue
+cc1e7397c69244f74b12dc96e50b5007	frontend	true	mentioned	TypeScript	we work primarily in typescript; team description, not requirement
+d7b91b2ad9fe26c3b9a552b56f36aa59	frontend	true	mentioned	Frontend	collaborates with frontendutvecklare; not a skill requirement
+9ca6be53775897f0207ae841ba363323	frontend	true	required	JavaScript, React, Node.js, Frontend	4 years hands-on react.js; strong javascript and node.js
+45c2dfc926cab4c806a256216139ec25	frontend	false	absent	-	hirevue is a video tool, not vue
+06aee6d26d0bfd2d53ff9b98ded89353	frontend	true	preferred	Frontend	backend- och frontendutveckling listed as meriterande
+7168815420e0239025841c6aae1c0d6f	frontend	true	mentioned	TypeScript, React, Frontend	stack lists frontend: react and typescript; no requirement
+a5f661625b2c06b8b4aa04b30e46b0a2	frontend	true	required	JavaScript, TypeScript, React, Node.js, Frontend	minst 3 års erfarenhet av typescript och moderna frontend-ramverk
+76ecc614290050c804babd133894895e	frontend	false	absent	-	kenvue is a company name, not vue
+121f3aebd5e211582b9eb22bea91388d	frontend	true	required	JavaScript, Frontend	krav: javascript; frontendutveckling required experience
+da3d777dce7d0587c2db56a7c1bb66c6	frontend	true	required	JavaScript, TypeScript, Frontend	grundläggande kunskaper i html, css och javascript eller typescript
+f6bc3356c7d1270734dcf53838e1c864	frontend	true	preferred	TypeScript, React	meriterande: golang, typescript/react (material ui)
+ebf3cefb4932d6769fdbb0970140f22e	frontend	true	required	JavaScript, TypeScript, React, Node.js	typescript/javascript required; react and node.js meriterande
+903c619c9db4c594b926eec24e025874	frontend	true	required	React	senior erfarenhet av fullstackutveckling med .net och react
+153e942fc67324fe72f1a973bc955c20	frontend	true	preferred	Vue	vue.js would be an advantage
+280fabe6b1d584ebf46421ef8f5cc1e6	frontend	true	preferred	Frontend	component-based frontend development under additional merits
+2a89750d715f659739f4b6a396e3fb52	frontend	false	absent	-	only javascript:void(0) link artifacts
+b9c6aa39c854b4da556c3b8a1c3ad686	frontend	true	preferred	TypeScript, React	production react skills are a plus, not a requirement
+e62f8ec9bf65cf398fb6da7d583e1cbe	frontend	true	required	TypeScript, React	vi tror att du kan typescript och react
+9dc2706b3fb4fd699a07b4dd6daa1415	frontend	true	mentioned	TypeScript, React, Node.js	stack lists typescript, node.js cloud functions and react backoffice
+8756c1eb198d60b4db600cadb87d4988	frontend	true	required	TypeScript, React, Node.js, Frontend	kunskaper i node.js, typescript, react.js required
+3f03c6ef7b433d3b5033dcaff0571f5e	frontend	false	absent	-	only javascript:void(0) link artifacts
+a6b215971d21e6a5f7f1635b66712333	frontend	false	absent	-	only javascript:void(0) link artifacts
+f146f94ca8e48ea8887ac2262a374d71	frontend	false	absent	-	only javascript:void(0) link artifacts
+a300825559ad7c518ea39e2520cfb9c0	frontend	false	absent	-	hirevue is a video tool, not vue
+3ea3256b97178e0a98d90201f30ee6b3	ambiguous	false	absent	-	go-to-market only, no Go language reference
+34a0a6527a47319b8ef3b648618863f4	ambiguous	false	absent	-	go-to-market-planer only; ad truncated at 5000 chars
+a581f35568de8aa00e43cb8307d143d2	ambiguous	false	absent	-	only the slogan "the go to brand"; ad truncated at 5000 chars
+bec89a2b4f603c733a99d886c476f85a	ambiguous	false	absent	-	no Go/R/Scala/Kotlin reference; matched only the verb "gör"
+1e8db3d98748b24812c5ca26a9de3be0	ambiguous	true	required	Kotlin	krav: flera års erfarenhet av androidutveckling, exempelvis i kotlin
+97fa0151ef81c3fda6c638236dd28fa8	ambiguous	true	mentioned	Go	we use golang, but there is no requirement for previous experience
+cd16f2fb9925e660b1b373e3c55a7ea8	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+ff251fa089fd78ec99d04aea39f7a6f6	ambiguous	true	required	Kotlin	extensive experience in native android development using kotlin
+3bcfe0493430cd2d578598b1d07524f3	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+3e74e3075b61f66d9437258e8c6f4fd3	ambiguous	false	absent	-	"capio go" is a care-service name, not the language
+664116c76f76807a6b9f13e9f4d0ec8d	ambiguous	true	required	Kotlin	goda kunskaper i kotlin och androidplattformen
+7efe80eaae9f232ae42a997bf7c6e8d7	ambiguous	false	absent	-	go-live only (release phase); ad truncated at 5000 chars
+673755d4d05a901a718f612be892a3bc	ambiguous	false	absent	-	only the slogan "the go to brand"; ad truncated at 5000 chars
+82b2faaf3164d3927345cb8eeea03116	ambiguous	false	absent	-	go-to-market only, no Go language reference
+431f097fc913c2f00de8959762177856	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+d714f072497b06328ed55017d399d775	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+46f7758b97b99eb1408066585b7b02c2	ambiguous	false	absent	-	"capio go" is a care-service name, not the language
+1d972ec6b4c0593dee5f2bc48ee2456e	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+6b47ae0828567630e5017959f70f12e5	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+1c77ca82d2c3c436e033774c407694c6	ambiguous	true	required	Go	du har riktigt bra kunskaper inom .net eller golang
+f61ac49c933acbae57b3c5c769c815e2	ambiguous	false	absent	-	go-live only (release phase); ad truncated at 5000 chars
+ab251d4c731881ec183652da6057c665	ambiguous	true	mentioned	Kotlin	kotlin only in title/opening; body states no Kotlin requirement
+951c5d449194e6bee911ca660205755c	ambiguous	false	absent	-	go-live only (release phase); ad truncated at 5000 chars
+a12cbec3bb72499ab0eecaadf438a40c	ambiguous	true	required	Go	working knowledge of go and distributed systems appropriate to a senior role
+0a6edeadbe3f568f6720f3f8c90dc4f2	ambiguous	false	absent	-	no language mention; matched only the verb "gör"
+09714432abc82a63e5a7784a21f454fa	docker	true	preferred	Docker	meriterande: containerbaserade deploymentslösningar, exempelvis docker och kubernetes
+b26dabe0e9686fd95f020648be93076a	docker	true	preferred	Docker	meriterande: säkerhet i azure och i containerplattformar (docker, podman, kubernetes)
+db9b7e07762921190f7ffdb8c1db8adc	docker	true	preferred	Docker	önskvärt/meriterande: praktisk erfarenhet av containrar (docker/apptainer)
+e38529060601379a6fa3a3012b9f48bc	docker	true	required	Docker	kompetens inom flera av följande: podman, docker och/eller openshift; also a duty
+f12ed792a6f12b3477cf2a04a14ee850	docker	true	required	Docker	specific skills required: container technologies such as docker and podman
+98fdb8797ccfc17fcc906b10483da6ba	docker	true	required	Docker	kvalifikationer: vana av containerisering och automatiserade flöden med docker
+a15d88ef978979e46f43d52f01cb529e	docker	true	preferred	Docker	meriterande: kunskap kring windows-servrar och/eller linux/docker
+9e63e04d38bb934b1674a4a12673df70	docker	true	preferred	Docker	nice to have: containerization and orchestration (docker, kubernetes)
+6ff08e8d42c6a7a29a9976e46a74cb21	docker	true	mentioned	Docker	tech stack: .net, docker, kubernetes (openshift); not a stated requirement
+4e82cd8650f2b32fa9efcd565c814e56	docker	true	required	Docker	för att lyckas i rollen: praktisk erfarenhet av docker och containerbaserade arbetsflöden
+3cd8328ed1cebaba799cadb2b5c655ca	docker	true	required	Docker	obligatoriska krav: djup kunskap om kubernetes, docker och podman
+b2e4ff518b7796495049bedcf9753a6c	docker	true	required	Docker	obligatoriska krav: erfarenhet av docker och podman i drift
+e1c03d1aba12ba5ac9fec7f324977ea7	docker	true	required	Docker	qualifications: experience with container technologies such as docker and containerd
+4c5c22a8318691a63e528b6f38a1fdd6	docker	true	preferred	Docker	meriterande: kunskap kring windows-servrar och/eller linux/docker
+d2abfa3da0478cf068be34fe5dfb6800	docker	true	preferred	Docker	meriterande: grundkunskap i docker, podman och kubernetes
+a2da50253418b9a2047e9949f25d787a	docker	true	required	Docker	samtliga fyra tekniker – linux, windows server, red hat openshift och docker
+4961f39732c786edbd30710f09b03d5d	docker	true	required	Docker	senior driftingenjör: erfarenhet av docker eller podman
+05225efd7f769a8bc0064b59a58f6fbf	docker	true	preferred	Docker	önskvärt: docker eller annan containerteknik, kubernetes eller openshift
+1ffa9a5172280a5d21a015922b646666	docker	true	preferred	Docker	meriterande: erfarenhet av containerteknik; docker also in duties and tool list
+ec5d8e3aeb3aa713c734b6cc5a0e3030	docker	true	preferred	Docker	vi ser gärna att du har: devops-verktyg såsom docker, kubernetes
+ee17a74dabb28de08b72735e9bc5b5c7	docker	true	preferred	Docker	meriterande: erfarenhet av containerteknik, exempelvis docker eller kubernetes
+3fdf81ce5315df055ee096918b27c76d	docker	true	preferred	Docker	meriterande kompetenser: container- och plattformssäkerhet inom docker, podman
+fc7ca84f3bbd913d029ce8936db017f8	docker	true	required	Docker	senior driftingenjör: erfarenhet av docker eller podman
+08e21cc74a47a6b60e83d3d2550419c9	docker	true	mentioned	Docker	listed only in technical stack (github, terraform, kubernetes, helm, docker)
+b0b5971ec79fa449ed3db3dcfcdd3f0c	docker	true	preferred	Docker	meriterande om du har erfarenhet av docker, kubernetes, molnplattformar

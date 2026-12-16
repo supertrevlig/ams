@@ -144,6 +144,61 @@ void test('accepts an ambiguous C only with programming context', () => {
   assert.ok(labels(result).includes('C, programmeringsspråk'));
 });
 
+void test('ignores link artifacts and React as a verb', () => {
+  assert.deepEqual(labels(extract('Läs mer javascript:void(0)')), []);
+  assert.deepEqual(labels(extract('frontend team, react and identify issues')), []);
+});
+
+void test('splits slash and hyphen variants for known skills', () => {
+  const result = extract('Krav: c#-utveckling och c/c++');
+  assert.ok(labels(result).includes('C#, programmeringsspråk'));
+  assert.ok(labels(result).includes('C, programmeringsspråk'));
+  assert.ok(labels(result).includes('C++, programmeringsspråk'));
+});
+
+void test('marks skills under a qualification heading as required', () => {
+  const result = extract('Kvalifikationer: Java');
+  assert.equal(result.skills[0]?.status, 'required');
+});
+
+void test('uses the alias map when the catalog has only the full label', () => {
+  const aliasIndex = buildSkillIndex(
+    catalog([
+      {
+        concept: concept('go', 'Go, programmeringsspråk'),
+        aliases: [],
+      },
+    ]),
+  );
+  const result = extractSkills(
+    {
+      headline: null,
+      briefDescription: null,
+      documentText: 'Krav: Golang',
+      enrichment: null,
+    },
+    aliasIndex,
+  );
+  assert.deepEqual(
+    result.skills.map((skill) => skill.label),
+    ['Go, programmeringsspråk'],
+  );
+});
+
+void test('ignores go-to slogans even with a programming word nearby', () => {
+  assert.deepEqual(labels(extract('the go to brand för utvecklare')), []);
+});
+
+void test('does not mark a negated requirement as required', () => {
+  const result = extract('Java är inte ett krav');
+  assert.equal(result.skills[0]?.status, 'mentioned');
+});
+
+void test('reads English qualification wording as required', () => {
+  const result = extract('Working knowledge of Java');
+  assert.equal(result.skills[0]?.status, 'required');
+});
+
 void test('handles Go and Golang', () => {
   assert.deepEqual(labels(extract('Go')), []);
   assert.deepEqual(labels(extract('Golang')), ['Go, programmeringsspråk']);

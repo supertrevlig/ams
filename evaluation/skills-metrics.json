@@ -1,0 +1,144 @@
+{
+  "sample": {
+    "ads": 250,
+    "byStratum": {
+      "java": 50,
+      "python": 50,
+      "c_family": 50,
+      "frontend": 50,
+      "ambiguous": 25,
+      "docker": 25
+    }
+  },
+  "named": {
+    "n": 200,
+    "gold": 182,
+    "predicted": 180,
+    "tp": 174,
+    "fp": 6,
+    "fn": 8,
+    "tn": 12,
+    "precision": 0.967,
+    "recall": 0.956,
+    "f1": 0.961,
+    "statusExact": 124,
+    "statusAccuracy": 0.713
+  },
+  "ambiguous": {
+    "n": 25,
+    "gold": 7,
+    "predicted": 7,
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "tn": 18,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "statusExact": 7,
+    "statusAccuracy": 1
+  },
+  "byFamily": {
+    "java": {
+      "n": 50,
+      "gold": 50,
+      "predicted": 49,
+      "tp": 49,
+      "fp": 0,
+      "fn": 1,
+      "tn": 0,
+      "precision": 1,
+      "recall": 0.98,
+      "f1": 0.99,
+      "statusExact": 36,
+      "statusAccuracy": 0.735
+    },
+    "python": {
+      "n": 50,
+      "gold": 47,
+      "predicted": 49,
+      "tp": 46,
+      "fp": 3,
+      "fn": 1,
+      "tn": 0,
+      "precision": 0.939,
+      "recall": 0.979,
+      "f1": 0.958,
+      "statusExact": 30,
+      "statusAccuracy": 0.652
+    },
+    "c_family": {
+      "n": 50,
+      "gold": 50,
+      "predicted": 50,
+      "tp": 50,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "statusExact": 38,
+      "statusAccuracy": 0.76
+    },
+    "frontend": {
+      "n": 50,
+      "gold": 35,
+      "predicted": 32,
+      "tp": 29,
+      "fp": 3,
+      "fn": 6,
+      "tn": 12,
+      "precision": 0.906,
+      "recall": 0.829,
+      "f1": 0.866,
+      "statusExact": 20,
+      "statusAccuracy": 0.69
+    },
+    "ambiguous": {
+      "n": 25,
+      "gold": 7,
+      "predicted": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "tn": 18,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "statusExact": 7,
+      "statusAccuracy": 1
+    },
+    "docker": {
+      "n": 25,
+      "gold": 25,
+      "predicted": 25,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "statusExact": 15,
+      "statusAccuracy": 0.6
+    }
+  },
+  "gates": [
+    {
+      "name": "named-skill precision >= 0.90",
+      "value": 0.967,
+      "pass": true
+    },
+    {
+      "name": "named-skill recall >= 0.70",
+      "value": 0.956,
+      "pass": true
+    },
+    {
+      "name": "ambiguous-skill precision >= 0.80",
+      "value": 1,
+      "pass": true
+    }
+  ]
+}

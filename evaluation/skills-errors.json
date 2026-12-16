@@ -1,0 +1,816 @@
+[
+  {
+    "ad_id": "2667fd1021806eed0643b8a21ea51b1b",
+    "stratum": "java",
+    "field": "status",
+    "gold": "mentioned",
+    "predicted": "required",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Miljöbeskrivning: 'integrerar mot en komplex java-baserad backendarkitektur'; kraven listar React/TS"
+  },
+  {
+    "ad_id": "72999af58cb5931aa76015984a2bf1cd",
+    "stratum": "java",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "'du har kanske: ... teknikdomäner (t.ex. java, sap, oracle erp ...)' – nice-to-have"
+  },
+  {
+    "ad_id": "22a6260b26c812f2a3519d29a3efdeec",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Krav: 'god produktionserfarenhet av ... programmeringsspråk ... exempelvis c#, .net, c++ eller java'"
+  },
+  {
+    "ad_id": "179d00e3dc8765fd3efc8772b1c49da0",
+    "stratum": "java",
+    "field": "presence",
+    "gold": "required",
+    "predicted": "absent",
+    "labels": [],
+    "note": "'erfarenhet av java- eller python-baserade testramverk' i listan över vad du bör ha"
+  },
+  {
+    "ad_id": "d013585626752792235ddaeacb51c53a",
+    "stratum": "java",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "'java/jdk: knowledge relevant to windchill troubleshooting and support is advantageous'"
+  },
+  {
+    "ad_id": "7a2a439295c5e1c91cd747dde5a1ace7",
+    "stratum": "java",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Under 'meriterande': 'erfarenhet av utveckling i java med java 21, jakarta ee...'"
+  },
+  {
+    "ad_id": "b88db1c015d25c70d5edb949ed1d950e",
+    "stratum": "java",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Meriterande: 'kunskaper i linux, java eller sql och databaser'"
+  },
+  {
+    "ad_id": "19eb4433763e5aaf505725769bec98c4",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Skallkrav: 'expertnivå (4) i java'; rubrik Senior Javautvecklare"
+  },
+  {
+    "ad_id": "f9f6f9d80ccc713c7b1611cb072d0b68",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Rubrik 'Fullstack-utvecklare Java'; 'stark grund i aktuella versioner av java och ramverk...'"
+  },
+  {
+    "ad_id": "52a30cf1bf112a5841708d5f44e44408",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Krav: 'java 11 eller senare och spring boot'; rubrik Senior Javautvecklare"
+  },
+  {
+    "ad_id": "ebc001ac6233cbf5ecd71510ed96a2de",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "'experience or a strong foundation in areas such as: ... kotlin and java'"
+  },
+  {
+    "ad_id": "7775cf6442d3efcb626ed5bdf8ef10fe",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "'för att lyckas i rollen ser vi gärna att du: ... kompetens inom t.ex. java, .net/c#, kotlin...'"
+  },
+  {
+    "ad_id": "ebd7582bf5ec106d961003019c291dec",
+    "stratum": "java",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "'solid development experience in one or more of the following technologies: java c# javascript python'"
+  },
+  {
+    "ad_id": "3d8f19d0cbdd8b759d51e8b05a238ceb",
+    "stratum": "java",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Java, programmeringsspråk"
+    ],
+    "note": "Meriterande: 'erfarenhet av backendutveckling i java eller kotlin'"
+  },
+  {
+    "ad_id": "af0035564be77de50145f776ff413505",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriterande: erfarenhet av python eller andra scriptspråk"
+  },
+  {
+    "ad_id": "1117448c6e84ff9cb154262889294357",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "extra meriterande: erfarenhet av python eller pyspark"
+  },
+  {
+    "ad_id": "f202f6e6003a2bff30f5986d55c6f3cd",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriterande: skriptning i exempelvis bash eller python"
+  },
+  {
+    "ad_id": "ed68ddd2d16e490468329187748d931d",
+    "stratum": "python",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "text truncated at 5000 chars; no Python mention before cutoff"
+  },
+  {
+    "ad_id": "9d32b04da045a9fe2a21e23c2605ed56",
+    "stratum": "python",
+    "field": "presence",
+    "gold": "required",
+    "predicted": "absent",
+    "labels": [],
+    "note": "qualifications: fluent in matlab/python/simulink"
+  },
+  {
+    "ad_id": "2323f6425cdd4f228b63d63835cff4e1",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "advantage: scripting or programming, particularly python"
+  },
+  {
+    "ad_id": "be3fd1e8376858bd77195b45387573cb",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meritorious experience developing in python or another modern language"
+  },
+  {
+    "ad_id": "b5dc3c794fd136c2dfd370e4d1b58f59",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriting: network automation and scripting (python, ansible)"
+  },
+  {
+    "ad_id": "8d9595cb33e4f8982b0349c1d39a3ec4",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "programming proficiency (preferably in python)"
+  },
+  {
+    "ad_id": "3d7525f500fd10b31e0b52057757ff89",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriterande: kunskaper inom scripting, exempelvis bash eller python"
+  },
+  {
+    "ad_id": "ee56322dfe7763f40e931781914062ed",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "nice to have: experience with golang or python"
+  },
+  {
+    "ad_id": "b77481ba20996530f95bfc7940266041",
+    "stratum": "python",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "python only in 'liknande jobb' sidebar; no ad body"
+  },
+  {
+    "ad_id": "606f88810ffcaefdce9d3067bbd84a46",
+    "stratum": "python",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "production-grade coding in go or python"
+  },
+  {
+    "ad_id": "2cf02b2d44e0cba6806cd9aacb35a74b",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriterande: programmering för dataanalys, exempelvis i python"
+  },
+  {
+    "ad_id": "c5bbc2d219c43944f6055274d8c84444",
+    "stratum": "python",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "skill list: python, sql, fastapi and pytorch"
+  },
+  {
+    "ad_id": "262d63ccd3917713ff5d1b65bfbc2ae7",
+    "stratum": "python",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "requirement: automated solutions with ... powershell, python, iac"
+  },
+  {
+    "ad_id": "50ebfcd9f832739b08aac923baa6e22a",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "meriterande: kunskaper inom sql eller python"
+  },
+  {
+    "ad_id": "57b1bd01ff38413029dabcd95acd12a8",
+    "stratum": "python",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "text truncated at 5000 chars; no Python mention before cutoff"
+  },
+  {
+    "ad_id": "139e089ce43028eac2bcf7b8e65a85ba",
+    "stratum": "python",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "känner dig hemma i exempelvis python, typescript, c#"
+  },
+  {
+    "ad_id": "7c47a15a6f3a83c2ff72d251d3ac8d9f",
+    "stratum": "python",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Python, programmeringsspråk"
+    ],
+    "note": "language is flexible, though python ... is preferred"
+  },
+  {
+    "ad_id": "59056b11bd782124656d230614fed373",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C#, programmeringsspråk"
+    ],
+    "note": "för anställningen krävs: systemutveckling i .net och c#"
+  },
+  {
+    "ad_id": "f4f2792d87da7f27b58ae69f89f47209",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "C#, programmeringsspråk"
+    ],
+    "note": "ideal candidate: experience with c#, kubernetes and sql"
+  },
+  {
+    "ad_id": "6e1dceca2e2727b9adb55798ef6fd1ba",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "C#, programmeringsspråk"
+    ],
+    "note": "meritorious: knowledge of .net, c#, git and automated delivery pipelines"
+  },
+  {
+    "ad_id": "de647fbe346a6a0b292683feda42c68a",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C, programmeringsspråk",
+      "C++, programmeringsspråk"
+    ],
+    "note": "vem vi tror att du är: inbyggd mjukvara i c/c++"
+  },
+  {
+    "ad_id": "d79ded2cc9d9874539fbde1bc2504397",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "C++, programmeringsspråk"
+    ],
+    "note": "meriterande: programmeringskunskaper i c++"
+  },
+  {
+    "ad_id": "6638881a9157b04bab797f0797156183",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "C#, programmeringsspråk"
+    ],
+    "note": "meritorious: microsoft .net and c#"
+  },
+  {
+    "ad_id": "dde3ca1ddf5aa67bf60c7b42248ac142",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C, programmeringsspråk",
+      "C#, programmeringsspråk"
+    ],
+    "note": "vi tror att du har erfarenhet av något eller flera av följande: c, c#"
+  },
+  {
+    "ad_id": "ccc7e9f96d388c94af484007fa9f1d87",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "C, programmeringsspråk",
+      "C++, programmeringsspråk"
+    ],
+    "note": "programmering i c och c++ är relevant för rollen (din profil)"
+  },
+  {
+    "ad_id": "3083a7eb6b18633a8bd12683bebe5883",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C, programmeringsspråk",
+      "C++, programmeringsspråk"
+    ],
+    "note": "technical stack & requirements: understanding of c/c++"
+  },
+  {
+    "ad_id": "5fc2027c51d6ad77a057d02e5d45d123",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C, programmeringsspråk",
+      "C++, programmeringsspråk"
+    ],
+    "note": "vem vi tror att du är: inbyggd mjukvara i c/c++"
+  },
+  {
+    "ad_id": "a1c0430167e8cb8b52aa1ca026696b7b",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "C, programmeringsspråk",
+      "C++, programmeringsspråk"
+    ],
+    "note": "additional qualities: experience with c/c++ microarchitectural models"
+  },
+  {
+    "ad_id": "4db2f1e160c1399fc47e2ecbd40bf312",
+    "stratum": "c_family",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "C#, programmeringsspråk"
+    ],
+    "note": "kvalifikationer: grundläggande kunskaper i vb.net/c# eller likvärdigt"
+  },
+  {
+    "ad_id": "6ea397480385ba381d23d4e6b53af2f6",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "ser gärna erfarenhet av go, typescript, react"
+  },
+  {
+    "ad_id": "1ed924ed712b78d69c21b1dac1a9d15b",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "mentioned",
+    "labels": [
+      "React"
+    ],
+    "note": "react is a verb here: constantly follow, react and identify"
+  },
+  {
+    "ad_id": "0e88f87d67c61cb6afc61c07f5926e4e",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "mentioned",
+    "predicted": "absent",
+    "labels": [],
+    "note": "move between frontend and backend; duty, no named frontend tech"
+  },
+  {
+    "ad_id": "c32e265e9077c1d9c6bafd179e95135a",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Node, exekveringsmiljö",
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "tech and skills: hands-on typescript, react, node.js"
+  },
+  {
+    "ad_id": "c4ed8a4d5212e9a66c509b3167162fb0",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Node, exekveringsmiljö",
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "work with typescript, react, node.js; frontend/backend focus required"
+  },
+  {
+    "ad_id": "fd33fec45bea290b7cb46eb7b3923a0d",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "meriterande: erfarenhet av att skriva tester med typescript"
+  },
+  {
+    "ad_id": "850eedefb28540aa49760e23b9d24c70",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "full-stack product (react/typescript) as one required credibility area"
+  },
+  {
+    "ad_id": "1ca06b9e0ee804515671c856effd762d",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Node, exekveringsmiljö",
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "technologies such as typescript, react, node.js; frontend/backend focus"
+  },
+  {
+    "ad_id": "d7b91b2ad9fe26c3b9a552b56f36aa59",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "mentioned",
+    "predicted": "absent",
+    "labels": [],
+    "note": "collaborates with frontendutvecklare; not a skill requirement"
+  },
+  {
+    "ad_id": "06aee6d26d0bfd2d53ff9b98ded89353",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "preferred",
+    "predicted": "absent",
+    "labels": [],
+    "note": "backend- och frontendutveckling listed as meriterande"
+  },
+  {
+    "ad_id": "7168815420e0239025841c6aae1c0d6f",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "mentioned",
+    "predicted": "preferred",
+    "labels": [
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "stack lists frontend: react and typescript; no requirement"
+  },
+  {
+    "ad_id": "f6bc3356c7d1270734dcf53838e1c864",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "preferred",
+    "predicted": "absent",
+    "labels": [],
+    "note": "meriterande: golang, typescript/react (material ui)"
+  },
+  {
+    "ad_id": "903c619c9db4c594b926eec24e025874",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "React"
+    ],
+    "note": "senior erfarenhet av fullstackutveckling med .net och react"
+  },
+  {
+    "ad_id": "153e942fc67324fe72f1a973bc955c20",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "preferred",
+    "predicted": "absent",
+    "labels": [],
+    "note": "vue.js would be an advantage"
+  },
+  {
+    "ad_id": "280fabe6b1d584ebf46421ef8f5cc1e6",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "preferred",
+    "predicted": "absent",
+    "labels": [],
+    "note": "component-based frontend development under additional merits"
+  },
+  {
+    "ad_id": "2a89750d715f659739f4b6a396e3fb52",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "mentioned",
+    "labels": [
+      "JavaScript, programmeringsspråk"
+    ],
+    "note": "only javascript:void(0) link artifacts"
+  },
+  {
+    "ad_id": "e62f8ec9bf65cf398fb6da7d583e1cbe",
+    "stratum": "frontend",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "React",
+      "TypeScript, programmeringsspråk"
+    ],
+    "note": "vi tror att du kan typescript och react"
+  },
+  {
+    "ad_id": "a6b215971d21e6a5f7f1635b66712333",
+    "stratum": "frontend",
+    "field": "presence",
+    "gold": "absent",
+    "predicted": "mentioned",
+    "labels": [
+      "JavaScript, programmeringsspråk"
+    ],
+    "note": "only javascript:void(0) link artifacts"
+  },
+  {
+    "ad_id": "09714432abc82a63e5a7784a21f454fa",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande: containerbaserade deploymentslösningar, exempelvis docker och kubernetes"
+  },
+  {
+    "ad_id": "db9b7e07762921190f7ffdb8c1db8adc",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "önskvärt/meriterande: praktisk erfarenhet av containrar (docker/apptainer)"
+  },
+  {
+    "ad_id": "98fdb8797ccfc17fcc906b10483da6ba",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "kvalifikationer: vana av containerisering och automatiserade flöden med docker"
+  },
+  {
+    "ad_id": "a15d88ef978979e46f43d52f01cb529e",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande: kunskap kring windows-servrar och/eller linux/docker"
+  },
+  {
+    "ad_id": "4c5c22a8318691a63e528b6f38a1fdd6",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande: kunskap kring windows-servrar och/eller linux/docker"
+  },
+  {
+    "ad_id": "a2da50253418b9a2047e9949f25d787a",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "required",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "samtliga fyra tekniker – linux, windows server, red hat openshift och docker"
+  },
+  {
+    "ad_id": "1ffa9a5172280a5d21a015922b646666",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "mentioned",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande: erfarenhet av containerteknik; docker also in duties and tool list"
+  },
+  {
+    "ad_id": "ec5d8e3aeb3aa713c734b6cc5a0e3030",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "vi ser gärna att du har: devops-verktyg såsom docker, kubernetes"
+  },
+  {
+    "ad_id": "ee17a74dabb28de08b72735e9bc5b5c7",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande: erfarenhet av containerteknik, exempelvis docker eller kubernetes"
+  },
+  {
+    "ad_id": "3fdf81ce5315df055ee096918b27c76d",
+    "stratum": "docker",
+    "field": "status",
+    "gold": "preferred",
+    "predicted": "required",
+    "labels": [
+      "Docker, container-plattform"
+    ],
+    "note": "meriterande kompetenser: container- och plattformssäkerhet inom docker, podman"
+  }
+]

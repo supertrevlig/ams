@@ -139,7 +139,7 @@ export function classifyHeading(line: string): HeadingMatch | null {
 export const REQUIRED_CUES =
   /\b(krav|kravs|kravet|kraver|maste|ska ha|forutsatter|erfordras|behover|required|must have)\b/;
 export const PREFERRED_CUES =
-  /\b(meriterande|meriterat|meriterar|merit|merits|onskvart|onskvard|helst|garna|plus|bonus|dessutom|advantage|valued|appreciated|positivt|nice to have|preferred)\b/;
+  /\b(meriterande|meriterat|meriterar|merit|merits|meriting|meritorious|onskvart|onskvard|helst|garna|plus|bonus|dessutom|advantage|valued|appreciated|positivt|nice to have|preferred)\b/;
 
 // A neutral sentence about benefits is not a requirement.
 export const BENEFIT_CONTEXT =

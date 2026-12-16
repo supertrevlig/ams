@@ -142,18 +142,31 @@ const BLOCKED_SINGLE_TERMS = new Set([
   'do',
 ]);
 
+// Known alias spellings that are not catalog terms. Kept small and explicit:
+// this is not open-ended extraction.
+const TERM_ALIASES: Record<string, string> = {
+  go: 'go programmeringssprak',
+  golang: 'go programmeringssprak',
+  js: 'javascript',
+  ts: 'typescript',
+  angularjs: 'angular programmeringssprak',
+  vuejs: 'vue programmeringssprak',
+  javautveckling: 'java programmeringssprak',
+  pythonprogrammering: 'python programmeringssprak',
+};
+
 const AMBIGUOUS_CONTEXTS: Record<string, RegExp> = {
   access: /\b(?:microsoft access|databas|database|sql)\b/,
   balans: /\b(?:redovisning|bokforing|balansrakning)\b/,
-  go: /\b(?:golang|java|python|c\+\+|c#|kotlin|rust|programmer|utveckl|mjukvar|backend|software|kod)\b/,
-  r: /\b(?:python|sql|statistik|dataanalys|programmer|utveckl|analys|rstudio|rstats)\b/,
-  c: /\b(?:java|python|c\+\+|c#|kotlin|programmer|utveckl|embedded|inbyggd|mjukvar)\b/,
-  spring: /\b(?:spring boot|spring framework|java|backend|utveckl|programmer|mjukvar)\b/,
-  react: /\b(?:react\.?js|reactjs|frontend|front-end|javascript|utveckl)\b/,
-  swift: /\b(?:swiftui|ios|programmer|utveckl|mjukvar)\b/,
-  dart: /\b(?:flutter|programmer|utveckl|mjukvar)\b/,
-  scala: /\b(?:programmer|utveckl|mjukvar|spark|java|python|c\+\+|c#|kotlin|rust)\b/,
-  node: /\b(?:node\.?js|nodejs|javascript|backend|utveckl)\b/,
+  go: /\b(?:golang|java|python|kotlin|rust|programmer\w*|utveckl\w*|mjukvar\w*|backend|software|kod|distributed|api|cloud|devops|mikrotjanst)\b|(?:c\+\+|c#)/,
+  r: /\b(?:python|sql|statistik|dataanalys|programmer\w*|utveckl\w*|analys|rstudio|rstats)\b/,
+  c: /\b(?:java|python|kotlin|programmer\w*|utveckl\w*|embedded|inbyggd|mjukvar\w*)\b|(?:c\+\+|c#)/,
+  spring: /\b(?:java|backend|utveckl\w*|programmer\w*|mjukvar\w*)\b|spring boot|spring framework/,
+  react: /\b(?:javascript|typescript|komponent\w*)\b|react\.?js|reactjs/,
+  swift: /\b(?:ios|programmer\w*|utveckl\w*|mjukvar\w*)\b|swiftui/,
+  dart: /\b(?:flutter|programmer\w*|utveckl\w*|mjukvar\w*)\b/,
+  scala: /\b(?:programmer\w*|utveckl\w*|mjukvar\w*|spark|java|python|kotlin|rust)\b|(?:c\+\+|c#)/,
+  node: /\b(?:javascript|typescript|backend|frontend|front-end)\b|node\.?js|nodejs/,
   excel: /\b(?:microsoft excel|excel kunskaper|kunskaper i excel|avancerad excel|pivot|kalkyl)\b/,
   office: /\b(?:microsoft office|office paketet|word|excel|powerpoint)\b/,
   word: /\b(?:microsoft word|word och excel|office)\b/,
@@ -225,6 +238,12 @@ export function buildSkillIndex(catalog: SkillCatalog): SkillIndex {
   return { byTerm, maxTokens: Math.min(MAX_TERM_TOKENS, maxTokens) };
 }
 
+const QUALIFICATION_CUES =
+  /\b(?:du har|du ar|vi soker|soker dig som|erfarenhet|erfarenheter|kunskaper|kunskap|kompetens|beharskar|minst|kvalifikation(?:er)?|qualifications?|requirements?|what you bring|you have|you bring|looking for|working knowledge|knowledge of|experience with|proficiency|familiarity|strong|solid)\b/;
+
+const NEGATED_REQUIREMENT =
+  /\b(?:inte|inget|ej|not|no)\s+(?:ett\s+)?(?:krav|required|requirement)\b|\b(?:no|not)\s+(?:a\s+)?(?:requirement|required)\b/;
+
 function statusFor(
   section: 'required' | 'preferred' | 'neutral',
   normalized: string,
@@ -232,7 +251,10 @@ function statusFor(
   if (PREFERRED_CUES.test(normalized)) {
     return 'preferred';
   }
-  if (REQUIRED_CUES.test(normalized)) {
+  if (NEGATED_REQUIREMENT.test(normalized)) {
+    return 'mentioned';
+  }
+  if (REQUIRED_CUES.test(normalized) || QUALIFICATION_CUES.test(normalized)) {
     return 'required';
   }
   if (section === 'required') {
@@ -294,7 +316,19 @@ function matchSegment(
   segment: { text: string; section: 'required' | 'preferred' | 'neutral'; heading: string | null },
   index: SkillIndex,
 ): SegmentMatches {
-  const normalized = normalizeSkillTerm(segment.text);
+  const cleaned = segment.text
+    .replace(/javascript\s*:\s*void\s*\(\s*0\s*\)/gi, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\bwww\.\S+/gi, ' ')
+    .replace(
+      /(?<![a-z0-9])(c|c#|c\+\+|\.net|js|ts|node(?:\.?js)?|react|angular|vue|java|python|kotlin|scala|go)\s*\/\s*(c|c#|c\+\+|\.net|js|ts|node(?:\.?js)?|react|angular|vue|java|python|kotlin|scala|go)(?![a-z0-9])/gi,
+      '$1 $2',
+    )
+    .replace(
+      /(?<![a-z0-9])(c#|c\+\+|java|python|javascript|typescript|react|angular|vue|node(?:\.?js)?|kotlin|scala|golang)-(?=[a-z])/gi,
+      '$1 ',
+    );
+  const normalized = normalizeSkillTerm(cleaned);
   const tokens = normalized.split(' ').filter((token) => token !== '');
   const matches: SkillMatch[] = [];
   let ambiguous = false;
@@ -305,15 +339,26 @@ function matchSegment(
     const max = Math.min(index.maxTokens, tokens.length - position);
     for (let length = max; length >= 1; length--) {
       const key = tokens.slice(position, position + length).join(' ');
-      const entries = index.byTerm.get(key);
+      const lookup = TERM_ALIASES[key] ?? key;
+      const entries = index.byTerm.get(lookup);
       if (entries === undefined) {
         continue;
       }
-      const context = AMBIGUOUS_CONTEXTS[key];
-      if (context !== undefined && !context.test(normalized)) {
+      const context = AMBIGUOUS_CONTEXTS[lookup] ?? AMBIGUOUS_CONTEXTS[key];
+      if (key === 'go' && /\bgo[ -](?:to|for|live|market|getter)\b/.test(normalized)) {
         continue;
       }
-      const entry = resolveEntries(entries, normalized, key);
+      const capitalizedReact =
+        lookup === 'react' &&
+        /\bReact\b/.test(segment.text) &&
+        (segment.section !== 'neutral' ||
+          /\b(?:frontend|front-end|react\.?js|javascript|typescript)\b/.test(
+            normalized,
+          ));
+      if (context !== undefined && !context.test(normalized) && !capitalizedReact) {
+        continue;
+      }
+      const entry = resolveEntries(entries, normalized, lookup);
       const status = WORK_DESCRIPTION_CONCEPTS.has(entry.concept.concept_id)
         ? 'mentioned'
         : statusFor(segment.section, normalized);

@@ -296,9 +296,9 @@ The user classified the broad catalog entries on 2026-12-16:
   `Lean`) stay in `ad_skills` with status `mentioned` only; they are never
   required or preferred.
 - Requirements and skills have separate policy versions:
-  `requirements-5` and `skills-3`, so a skill policy change re-extracts only
+  `requirements-5` and `skills-4`, so a skill policy change re-extracts only
   skills. Version 3 fixed the stage writing JSON columns as JSON strings
-  instead of parsed arrays/objects; versions 4 and 5 apply the gold-set tuning.
+  instead of parsed arrays/objects; requirements versions 4 and 5 and skills version 4 apply the gold-set tuning.
 - The NDJSON batch rows carry `languages`, `required_items`, `preferred_items`,
   `evidence` and skill `evidence` as parsed values, never pre-stringified, so
   `read_json` stores real JSON arrays and objects.
@@ -414,6 +414,30 @@ employer/benefit/compensation context filters, compound experience words
 (`arbetslivserfarenhet`), English degree wording, and language-exempt entry
 level. The sample file stores ids and strata only; ad text is read from the
 database, so no real ad text is committed.
+
+### Skills gold results
+
+The 250-ad sample has 50 Java, 50 Python, 50 C/C++/C#, 50 frontend, 25
+ambiguous (Go/Scala/Kotlin) and 25 Docker ads. R, Spring and cloud were not
+covered because the active catalog has no usable concepts for them.
+
+| metric | value | gate |
+| --- | --- | --- |
+| named-skill precision | 0.967 | >= 0.90 |
+| named-skill recall | 0.956 | >= 0.70 |
+| ambiguous-skill precision | 1.000 | >= 0.80 |
+| ambiguous-skill recall | 1.000 | - |
+| Java precision / recall | 1.000 / 0.980 | - |
+| Python precision / recall | 0.939 / 0.979 | - |
+| C-family precision / recall | 1.000 / 1.000 | - |
+| frontend precision / recall | 0.906 / 0.829 | - |
+| status exact (all present) | 0.713 | - |
+
+Tuning strips `javascript:void(0)` and URL artifacts, splits slash and hyphen
+variants (`c/c++`, `c#-utveckling`), adds a small alias map (`golang`, `js`,
+`ts`, `go`, `javautveckling`, `pythonprogrammering`), tightens React/Node/Go
+context, and broadens qualification/negation status cues. Status remains the
+weakest part and is reported, not gated.
 
 ### Artifacts
 
