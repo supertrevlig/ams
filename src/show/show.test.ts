@@ -64,6 +64,38 @@ async function seed(env: Env): Promise<void> {
               TIMESTAMP '2026-12-16 00:41:00', 'Full text body',
               'www.apply.test/1');
 
+      INSERT INTO requirements_extractions
+        (ad_id, source_hash, extractor_version, requirements_stated,
+         entry_level, entry_level_confidence, experience_required,
+         experience_min_years, experience_max_years, education_level,
+         education_required, license_required, license_codes, languages,
+         certifications, required_items, preferred_items, evidence, method,
+         confidence, flags, extracted_at)
+      VALUES (
+        'ad-1', 'r', 'requirements-5', true, true, 0.9, true, 3, NULL,
+        'degree', true, true, ['B'],
+        '[{"language":"sv","level":"fluent","required":true}]'::JSON,
+        ['truckkort'],
+        '[{"category":"experience","value":"3 års erfarenhet","evidence":"Minst 3 års erfarenhet","section":"Krav","confidence":0.95}]'::JSON,
+        '[]'::JSON,
+        '[{"text":"Körkort B krävs","section":"Krav","category":"license","confidence":0.95}]'::JSON,
+        'rule', 0.95, ['explicit_no_experience'],
+        TIMESTAMP '2026-12-16 01:30:00'
+      );
+
+      INSERT INTO requirements_skill_concepts
+        (concept_id, preferred_label, definition, deprecated, replaced_by)
+      VALUES ('java', 'Java, programmeringsspråk', 'Java', false, NULL);
+
+      INSERT INTO requirements_skills
+        (ad_id, skill_id, status, confidence, source, evidence, source_hash,
+         extractor_version, extracted_at)
+      VALUES (
+        'ad-1', 'java', 'required', 0.95, 'lexicon',
+        '{"text":"Java","section":"Krav"}'::JSON, 'r', 'skills-4',
+        TIMESTAMP '2026-12-16 01:30:00'
+      );
+
       INSERT INTO ingest_ad_events
         (snapshot_date, id, event, hash_before, hash_after)
       VALUES (DATE '2026-12-15', 'deleted-ad', 'deleted', 'h', NULL);
@@ -128,6 +160,12 @@ void test('prints metadata, assignment, document and full text', async () => {
     assert.match(result.out, /ad\s+https:\/\/ad\.test\/1/);
     assert.match(result.out, /Full text body/);
     assert.match(result.out, /source\.test/);
+    assert.match(result.out, /requirements/);
+    assert.match(result.out, /entry level\s+yes \(0\.90\)/);
+    assert.match(result.out, /experience\s+yes · 3 years/);
+    assert.match(result.out, /license\s+yes · B, truckkort/);
+    assert.match(result.out, /required\s+Java, programmeringsspråk/);
+    assert.match(result.out, /Körkort B krävs/);
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }
@@ -151,6 +189,44 @@ void test('emits a json record', async () => {
     assert.equal(document.status, 'ok');
     assert.equal(document.application_url, 'https://www.apply.test/1');
     assert.equal(document.text, 'Full text body');
+    const requirements = data.requirements as Record<string, unknown>;
+    assert.equal(requirements.entry_level, true);
+    assert.equal(
+      (requirements.experience as Record<string, unknown>).min_years,
+      3,
+    );
+    assert.deepEqual(requirements.license_codes, undefined);
+    const license = requirements.license as Record<string, unknown>;
+    assert.deepEqual(license.codes, ['B']);
+    const skills = data.skills as Array<Record<string, unknown>>;
+    assert.equal(skills[0]?.label, 'Java, programmeringsspråk');
+    assert.equal(skills[0]?.status, 'required');
+    assert.equal(
+      (skills[0]?.evidence as Record<string, unknown>).section,
+      'Krav',
+    );
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+void test('shows missing requirements and skills explicitly', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(`
+        DELETE FROM requirements_extractions WHERE ad_id = 'ad-1';
+        DELETE FROM requirements_skills WHERE ad_id = 'ad-1';
+      `);
+    } finally {
+      db.close();
+    }
+    const result = await run(env, ['ad-1']);
+    assert.equal(result.code, 0);
+    assert.match(result.out, /requirements\n  not extracted/);
+    assert.match(result.out, /skills\n  none/);
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }

@@ -94,8 +94,117 @@ const EVENT_QUERY = `
   LIMIT 1
 `;
 
+const REQUIREMENTS_QUERY = `
+  SELECT
+    requirements_stated,
+    entry_level,
+    entry_level_confidence,
+    experience_required,
+    experience_min_years,
+    experience_max_years,
+    education_level,
+    education_required,
+    license_required,
+    license_codes,
+    languages,
+    certifications,
+    required_items,
+    preferred_items,
+    evidence,
+    method,
+    confidence,
+    flags,
+    strftime(extracted_at, '%Y-%m-%dT%H:%M:%SZ') AS extracted_at
+  FROM ad_requirements
+  WHERE ad_id = $id
+`;
+
+const SKILLS_QUERY = `
+  SELECT
+    skill_id,
+    skill_label,
+    status,
+    confidence,
+    source,
+    evidence,
+    strftime(extracted_at, '%Y-%m-%dT%H:%M:%SZ') AS extracted_at
+  FROM ad_skills
+  WHERE ad_id = $id
+  ORDER BY
+    CASE status
+      WHEN 'required' THEN 1
+      WHEN 'preferred' THEN 2
+      ELSE 3
+    END,
+    skill_label
+`;
+
+interface RequirementsPayload {
+  requirements_stated: boolean;
+  entry_level: boolean;
+  entry_level_confidence: number;
+  experience: {
+    required: boolean | null;
+    min_years: number | null;
+    max_years: number | null;
+  };
+  education: {
+    level: string | null;
+    required: boolean | null;
+  };
+  license: {
+    required: boolean | null;
+    codes: string[];
+    certifications: string[];
+  };
+  languages: unknown[];
+  required_items: unknown[];
+  preferred_items: unknown[];
+  evidence: unknown[];
+  method: string;
+  confidence: number | null;
+  flags: string[];
+  extracted_at: string | null;
+}
+
+interface SkillPayload {
+  skill_id: string;
+  label: string;
+  status: string;
+  confidence: number;
+  source: string;
+  evidence: unknown;
+  extracted_at: string | null;
+}
+
 function textValue(value: unknown): string | null {
   return value === null || value === undefined ? null : String(value);
+}
+
+function listValue(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    Array.isArray((value as { items?: unknown }).items)
+  ) {
+    return (value as { items: unknown[] }).items;
+  }
+  return [];
+}
+
+function stringList(value: unknown): string[] {
+  return listValue(value).map(String);
+}
+
+function optionalBoolean(value: unknown): boolean | null {
+  return value === null || value === undefined ? null : value === true;
+}
+
+function optionalNumber(value: unknown): number | null {
+  return value === null || value === undefined ? null : Number(value);
 }
 
 function parseJson(value: unknown): unknown {
@@ -133,6 +242,63 @@ async function loadAd(
   const reader = await connection.runAndReadAll(AD_QUERY, { id });
   const row = reader.getRowObjectsJS()[0];
   return row === undefined ? null : (row as Record<string, unknown>);
+}
+
+async function loadRequirements(
+  connection: Db['connection'],
+  id: string,
+): Promise<RequirementsPayload | null> {
+  const reader = await connection.runAndReadAll(REQUIREMENTS_QUERY, { id });
+  const row = reader.getRowObjectsJS()[0] as Record<string, unknown> | undefined;
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    requirements_stated: row.requirements_stated === true,
+    entry_level: row.entry_level === true,
+    entry_level_confidence: Number(row.entry_level_confidence ?? 0),
+    experience: {
+      required: optionalBoolean(row.experience_required),
+      min_years: optionalNumber(row.experience_min_years),
+      max_years: optionalNumber(row.experience_max_years),
+    },
+    education: {
+      level: textValue(row.education_level),
+      required: optionalBoolean(row.education_required),
+    },
+    license: {
+      required: optionalBoolean(row.license_required),
+      codes: stringList(row.license_codes),
+      certifications: stringList(row.certifications),
+    },
+    languages: listValue(parseJson(row.languages)),
+    required_items: listValue(parseJson(row.required_items)),
+    preferred_items: listValue(parseJson(row.preferred_items)),
+    evidence: listValue(parseJson(row.evidence)),
+    method: textValue(row.method) ?? 'unknown',
+    confidence: optionalNumber(row.confidence),
+    flags: stringList(row.flags),
+    extracted_at: textValue(row.extracted_at),
+  };
+}
+
+async function loadSkills(
+  connection: Db['connection'],
+  id: string,
+): Promise<SkillPayload[]> {
+  const reader = await connection.runAndReadAll(SKILLS_QUERY, { id });
+  return reader.getRowObjectsJS().map((row) => {
+    const skill = row as Record<string, unknown>;
+    return {
+      skill_id: textValue(skill.skill_id) ?? '',
+      label: textValue(skill.skill_label) ?? '',
+      status: textValue(skill.status) ?? 'mentioned',
+      confidence: Number(skill.confidence ?? 0),
+      source: textValue(skill.source) ?? 'lexicon',
+      evidence: parseJson(skill.evidence),
+      extracted_at: textValue(skill.extracted_at),
+    };
+  });
 }
 
 async function loadLastEvent(
@@ -195,7 +361,11 @@ function documentPayload(row: Record<string, unknown>): Record<string, unknown> 
   };
 }
 
-function payload(row: Record<string, unknown>): Record<string, unknown> {
+function payload(
+  row: Record<string, unknown>,
+  requirements: RequirementsPayload | null,
+  skills: SkillPayload[],
+): Record<string, unknown> {
   return {
     found: true,
     ad: {
@@ -229,6 +399,8 @@ function payload(row: Record<string, unknown>): Record<string, unknown> {
     },
     occupation: occupationPayload(row),
     document: documentPayload(row),
+    requirements,
+    skills,
   };
 }
 
@@ -250,8 +422,175 @@ function location(row: Record<string, unknown>): string {
   return parts.length === 0 ? 'Plats saknas' : parts.join(' · ');
 }
 
-function renderText(row: Record<string, unknown>): string {
-  const data = payload(row) as {
+function renderExperience(experience: RequirementsPayload['experience']): string {
+  if (experience.required === null) {
+    return 'none stated';
+  }
+  if (!experience.required) {
+    return 'no';
+  }
+  if (experience.min_years === null) {
+    return 'yes';
+  }
+  if (
+    experience.max_years !== null &&
+    experience.max_years !== experience.min_years
+  ) {
+    return `yes · ${experience.min_years}-${experience.max_years} years`;
+  }
+  return `yes · ${experience.min_years} years`;
+}
+
+function renderEducation(education: RequirementsPayload['education']): string {
+  if (education.level === null) {
+    if (education.required === false) {
+      return 'none required';
+    }
+    return 'none stated';
+  }
+  if (education.level === 'none') {
+    return 'none required';
+  }
+  const status =
+    education.required === true
+      ? 'required'
+      : education.required === false
+        ? 'preferred'
+        : 'stated';
+  return `${education.level} · ${status}`;
+}
+
+function renderLicense(license: RequirementsPayload['license']): string {
+  const extras = [...license.codes, ...license.certifications];
+  if (license.required === null) {
+    return extras.length === 0 ? 'none stated' : `mentioned · ${extras.join(', ')}`;
+  }
+  if (!license.required) {
+    return extras.length === 0 ? 'no' : `preferred · ${extras.join(', ')}`;
+  }
+  return extras.length === 0 ? 'yes' : `yes · ${extras.join(', ')}`;
+}
+
+function renderItems(value: unknown[]): string {
+  return value
+    .map((item) => {
+      if (item === null || typeof item !== 'object') {
+        return null;
+      }
+      const record = item as Record<string, unknown>;
+      const category = textValue(record.category);
+      const itemValue = textValue(record.value);
+      if (category === null || itemValue === null) {
+        return null;
+      }
+      return `${category}: ${itemValue}`;
+    })
+    .filter((part): part is string => part !== null)
+    .join(', ');
+}
+
+function renderLanguages(value: unknown[]): string {
+  const parts = value
+    .map((item) => {
+      if (item === null || typeof item !== 'object') {
+        return null;
+      }
+      const record = item as Record<string, unknown>;
+      const language = textValue(record.language);
+      const level = textValue(record.level);
+      if (language === null) {
+        return null;
+      }
+      const suffix =
+        record.required === false
+          ? ' (preferred)'
+          : level === null || level === 'unspecified'
+            ? ''
+            : ` (${level})`;
+      return `${language}${suffix}`;
+    })
+    .filter((part): part is string => part !== null);
+  return parts.length === 0 ? 'none' : parts.join(', ');
+}
+
+function appendRequirements(
+  lines: string[],
+  requirements: RequirementsPayload | null,
+): void {
+  lines.push('');
+  lines.push('requirements');
+  if (requirements === null) {
+    lines.push('  not extracted');
+    return;
+  }
+  const sub = (name: string, value: string): string =>
+    `  ${name.padEnd(16)}${value}`;
+  lines.push(
+    sub(
+      'entry level',
+      `${requirements.entry_level ? 'yes' : 'no'} (${requirements.entry_level_confidence.toFixed(2)})`,
+    ),
+  );
+  lines.push(sub('experience', renderExperience(requirements.experience)));
+  lines.push(sub('education', renderEducation(requirements.education)));
+  lines.push(sub('license', renderLicense(requirements.license)));
+  lines.push(sub('languages', renderLanguages(requirements.languages)));
+
+  const requiredItems = renderItems(requirements.required_items);
+  if (requiredItems !== '') {
+    lines.push(sub('required items', requiredItems));
+  }
+  const preferredItems = renderItems(requirements.preferred_items);
+  if (preferredItems !== '') {
+    lines.push(sub('preferred items', preferredItems));
+  }
+
+  if (requirements.evidence.length > 0) {
+    lines.push('  evidence');
+    for (const item of requirements.evidence.slice(0, 5)) {
+      if (item === null || typeof item !== 'object') {
+        continue;
+      }
+      const record = item as Record<string, unknown>;
+      const section = textValue(record.section);
+      const category = textValue(record.category) ?? 'evidence';
+      const text = textValue(record.text) ?? '';
+      lines.push(
+        `    - [${category}] ${JSON.stringify(text)}${section === null ? '' : ` (${section})`}`,
+      );
+    }
+    if (requirements.evidence.length > 5) {
+      lines.push(`    ... ${requirements.evidence.length - 5} more`);
+    }
+  }
+  if (requirements.flags.length > 0) {
+    lines.push(sub('flags', requirements.flags.join(', ')));
+  }
+}
+
+function appendSkills(lines: string[], skills: SkillPayload[]): void {
+  lines.push('');
+  lines.push('skills');
+  if (skills.length === 0) {
+    lines.push('  none');
+    return;
+  }
+  for (const status of ['required', 'preferred', 'mentioned']) {
+    const labels = skills
+      .filter((skill) => skill.status === status)
+      .map((skill) => skill.label);
+    if (labels.length > 0) {
+      lines.push(`  ${status.padEnd(12)}${labels.join(', ')}`);
+    }
+  }
+}
+
+function renderText(
+  row: Record<string, unknown>,
+  requirements: RequirementsPayload | null,
+  skills: SkillPayload[],
+): string {
+  const data = payload(row, requirements, skills) as {
     ad: Record<string, unknown>;
     occupation: Record<string, unknown> | null;
     document: Record<string, unknown> | null;
@@ -332,6 +671,10 @@ function renderText(row: Record<string, unknown>): string {
       ),
     );
   }
+
+  appendRequirements(lines, requirements);
+  appendSkills(lines, skills);
+  lines.push('');
 
   if (data.document === null) {
     lines.push(label('document', 'missing'));
@@ -445,7 +788,7 @@ export function showUsage(): string {
   return `Usage: node src/cli.ts show <ad-id> [options]
 
 Print the full record for one ad: source metadata, occupation assignment,
-document status and extracted full text.
+requirements, skills, document status and extracted full text.
 
 Options:
   --json       machine-readable output
@@ -495,10 +838,12 @@ export async function runShow(
       const event = await loadLastEvent(db.connection, args.id);
       return notFound(args, args.id, event);
     }
+    const requirements = await loadRequirements(db.connection, args.id);
+    const skills = await loadSkills(db.connection, args.id);
     if (args.json) {
-      console.log(JSON.stringify(payload(row), null, 2));
+      console.log(JSON.stringify(payload(row, requirements, skills), null, 2));
     } else {
-      console.log(renderText(row));
+      console.log(renderText(row, requirements, skills));
     }
     return 0;
   } catch (error) {
