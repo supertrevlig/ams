@@ -123,6 +123,7 @@ export async function runSearch(argv: string[]): Promise<number> {
       dedupe: options.dedupe,
       minScore: options.minScore,
       limit: options.limit,
+      offset: options.offset,
     });
     const queryMs = Date.now() - queryStarted + hintMs;
 
@@ -130,6 +131,8 @@ export async function runSearch(argv: string[]): Promise<number> {
       raw: options.query,
       parsed,
       candidates,
+      limit: options.limit,
+      offset: options.offset,
       results,
       hint,
       timings: { model_ms: modelMs, embed_ms: embedMs, query_ms: queryMs },

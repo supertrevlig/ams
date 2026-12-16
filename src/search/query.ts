@@ -39,6 +39,7 @@ export interface SearchParams {
   dedupe: boolean;
   minScore: number | null;
   limit: number;
+  offset: number;
 }
 
 export interface SearchRows {
@@ -125,10 +126,13 @@ export async function searchAds(
     FROM candidates
     ${minScore}
     ORDER BY ${order}
-    LIMIT $limit
+    LIMIT $limit OFFSET $offset
   `;
 
-  const values: Record<string, DuckDBValue> = { limit: params.limit };
+  const values: Record<string, DuckDBValue> = {
+    limit: params.limit,
+    offset: params.offset,
+  };
   if (params.vector !== null) {
     values.vector = listValue(params.vector);
   }
@@ -142,7 +146,19 @@ export async function searchAds(
   const reader = await connection.runAndReadAll(sql, values);
   const rows = reader.getRowObjects();
   if (rows.length === 0) {
-    return { candidates: 0, results: [] };
+    if (params.offset === 0) {
+      return { candidates: 0, results: [] };
+    }
+    const fallback = await connection.runAndReadAll(sql, {
+      ...values,
+      limit: 1,
+      offset: 0,
+    });
+    const first = fallback.getRowObjects()[0];
+    return {
+      candidates: first === undefined ? 0 : Number(first.candidates),
+      results: [],
+    };
   }
 
   const candidates = Number(rows[0].candidates);
@@ -150,7 +166,7 @@ export async function searchAds(
     const conceptId = nullableText(row.concept_id);
     const occupationName = nullableText(row.occupation_name);
     return {
-      rank: index + 1,
+      rank: params.offset + index + 1,
       score: row.score === null || row.score === undefined ? null : Number(row.score),
       ad_id: String(row.ad_id),
       headline: nullableText(row.headline),

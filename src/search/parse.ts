@@ -22,6 +22,7 @@ export interface GazetteerInput {
 export interface SearchOptions {
   query: string;
   limit: number;
+  offset: number;
   json: boolean;
   explain: boolean;
   location: { kind: 'auto' | LocationKind; name: string } | null;
@@ -344,6 +345,16 @@ function parsePositiveInteger(value: string, flag: string): number {
   return parsed;
 }
 
+function parseNonNegativeInteger(value: string, flag: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new SearchUsageError(
+      `invalid ${flag}: ${value} (expected a non-negative integer)`,
+    );
+  }
+  return parsed;
+}
+
 function parseScore(value: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
@@ -360,6 +371,7 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
       allowPositionals: true,
       options: {
         limit: { type: 'string' },
+        offset: { type: 'string' },
         json: { type: 'boolean', default: false },
         explain: { type: 'boolean', default: false },
         location: { type: 'string' },
@@ -414,6 +426,10 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
         parsed.values.limit === undefined
           ? 10
           : parsePositiveInteger(parsed.values.limit, '--limit'),
+      offset:
+        parsed.values.offset === undefined
+          ? 0
+          : parseNonNegativeInteger(parsed.values.offset, '--offset'),
       json: parsed.values.json === true,
       explain: parsed.values.explain === true,
       location,
@@ -434,6 +450,7 @@ filtered on workplace addresses; remaining words are embedded and ranked.
 
 Options:
   --limit N                    maximum results (default: 10)
+  --offset N                   skip the first N results (default: 0)
   --json                       machine-readable output
   --explain                    scores, occupation hint, model and timings
   --location <name>            municipality or region (overrides parsing)
@@ -448,5 +465,6 @@ Options:
 Examples:
   node src/cli.ts search "utvecklare i Stockholm"
   node src/cli.ts search "developer jobs in Stockholm" --limit 20
+  node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
   node src/cli.ts search "sjuksköterska natt" --location Göteborg`;
 }

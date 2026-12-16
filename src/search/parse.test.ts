@@ -126,6 +126,8 @@ test('parses search flags', () => {
     'utvecklare',
     '--limit',
     '5',
+    '--offset',
+    '10',
     '--json',
     '--explain',
     '--include-expired',
@@ -139,6 +141,7 @@ test('parses search flags', () => {
     return;
   }
   assert.equal(args.options.limit, 5);
+  assert.equal(args.options.offset, 10);
   assert.equal(args.options.json, true);
   assert.equal(args.options.explain, true);
   assert.equal(args.options.includeExpired, true);
@@ -152,6 +155,9 @@ test('rejects bad search input', () => {
   assert.throws(() => parseSearchArgs(['a', 'b']), /expected exactly one query/);
   assert.throws(() => parseSearchArgs(['   ']), /query is empty/);
   assert.throws(() => parseSearchArgs(['a', '--limit', '0']), /invalid --limit/);
+  assert.throws(() => parseSearchArgs(['a', '--offset=-1']), /invalid --offset/);
+  assert.throws(() => parseSearchArgs(['a', '--offset', '1.5']), /invalid --offset/);
+  assert.throws(() => parseSearchArgs(['a', '--offset', 'abc']), /invalid --offset/);
   assert.throws(() => parseSearchArgs(['a', '--min-score', '1.5']), /invalid --min-score/);
   assert.throws(
     () =>

@@ -169,6 +169,7 @@ function params(overrides: Partial<SearchParams> = {}): SearchParams {
     dedupe: true,
     minScore: null,
     limit: 10,
+    offset: 0,
     ...overrides,
   };
 }
@@ -240,6 +241,20 @@ test('limits results without changing the candidate count', async () => {
   const { candidates, results } = await searchAds(connection, params({ limit: 2 }));
   assert.equal(candidates, 3);
   assert.equal(results.length, 2);
+});
+
+test('pages with offset and keeps global ranks', async () => {
+  const { candidates, results } = await searchAds(
+    connection,
+    params({ limit: 2, offset: 1 }),
+  );
+  assert.equal(candidates, 3);
+  assert.deepEqual(ids(results), ['a', 'g']);
+  assert.deepEqual(results.map((result) => result.rank), [2, 3]);
+
+  const beyond = await searchAds(connection, params({ offset: 10 }));
+  assert.equal(beyond.candidates, 3);
+  assert.equal(beyond.results.length, 0);
 });
 
 test('finds the nearest active concept as a hint', async () => {

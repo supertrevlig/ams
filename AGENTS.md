@@ -93,8 +93,9 @@ changing a table or view.
 - `ssyk_lvl4` is text (leading zeros are significant). `occupation` and
   `text_enrichments_results` are JSON.
 - `jobs_deduped` is lossless at rest, deduped on
-  `lower(trim(headline)), lower(trim(employer_name))`; the key is crude until a
-  dedicated dedupe stage exists.
+  `lower(trim(headline)), lower(trim(employer_name))`, keeping the earliest
+  `first_seen` and breaking ties by `id`; the key is crude until a dedicated
+  dedupe stage exists.
 
 ## Stage 2 semantics
 
@@ -200,6 +201,9 @@ changing a table or view.
 - Links: a valid `ad_documents.application_url` is shown as `apply` first and
   normalized to http(s). The ad url is shown as `ad` only when different.
   Missing or invalid apply urls fall back to the ad url.
+- `--limit N` and `--offset N` page through the ranked list. Ranks are global,
+  the candidate count is the full filtered set, and each page re-ranks the
+  current database.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
 

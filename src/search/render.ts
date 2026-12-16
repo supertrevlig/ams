@@ -14,6 +14,8 @@ export interface SearchResult {
   raw: string;
   parsed: ParsedQuery;
   candidates: number;
+  limit: number;
+  offset: number;
   results: AdResult[];
   hint: Hint | null;
   timings: { model_ms: number; embed_ms: number; query_ms: number };
@@ -91,6 +93,9 @@ function hintLine(result: SearchResult, explain: boolean): string | null {
   if (hint === null) {
     return explain ? 'hint     -' : null;
   }
+  if (!explain && result.offset > 0) {
+    return null;
+  }
   if (!explain) {
     if (hint.score < HINT_MIN_SCORE) {
       return null;
@@ -166,9 +171,15 @@ export function renderText(result: SearchResult, options: TextOptions): string {
   }
 
   lines.push('');
-  lines.push(
-    `${numbers.format(result.candidates)} candidates · ${result.results.length} shown`,
-  );
+  const start = result.offset + 1;
+  const end = result.offset + result.results.length;
+  const shown =
+    result.results.length === 0
+      ? '0 shown'
+      : start === end
+        ? `${start} shown`
+        : `${start}–${end} shown`;
+  lines.push(`${numbers.format(result.candidates)} candidates · ${shown}`);
 
   if (result.results.length === 0) {
     lines.push('no results');
@@ -199,6 +210,8 @@ export function renderJson(result: SearchResult): string {
       deduped: result.dedupe,
       includeUnknownLocation: result.includeUnknownLocation,
       minScore: result.minScore,
+      limit: result.limit,
+      offset: result.offset,
     },
     candidates: result.candidates,
     hint:

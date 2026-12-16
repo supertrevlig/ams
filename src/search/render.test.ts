@@ -24,6 +24,8 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
       ],
     },
     candidates: 3394,
+    limit: 10,
+    offset: 0,
     results: [
       {
         rank: 1,
@@ -147,6 +149,22 @@ test('shows one link when the apply url equals the ad url', () => {
   assert.match(missingText, /ad     https:\/\/example\.test\/a/);
 });
 
+test('paginates ranks and the shown range', () => {
+  const page = result({
+    offset: 10,
+    results: [
+      { ...result().results[0], rank: 11 },
+      { ...result().results[1], rank: 12 },
+    ],
+  });
+  const text = renderText(page, { explain: false });
+  assert.match(text, /3,394 candidates · 11–12 shown/);
+  assert.match(text, / 11  Backend-utvecklare/);
+  assert.match(text, / 12  Systemutvecklare/);
+  assert.doesNotMatch(text, /hint/);
+  assert.match(renderText(page, { explain: true }), /hint/);
+});
+
 test('reports an empty result set', () => {
   const text = renderText(result({ candidates: 0, results: [], hint: null }), {
     explain: false,
@@ -168,6 +186,8 @@ test('renders a stable JSON payload without the internal address count', () => {
   assert.equal(query.semantic, 'utvecklare');
   assert.equal(query.live, true);
   assert.equal(query.deduped, true);
+  assert.equal(query.limit, 10);
+  assert.equal(query.offset, 0);
   const results = payload.results as Array<Record<string, unknown>>;
   assert.equal(results[0].score, 0.712);
   assert.equal(results[0].application_url, 'https://apply.test/a');

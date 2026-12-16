@@ -79,6 +79,7 @@ a structured filter.
 ```
 node src/cli.ts search "utvecklare i Stockholm"
 node src/cli.ts search "developer jobs in Stockholm" --limit 20
+node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
 node src/cli.ts search "sjuksköterska natt" --location Göteborg
 node src/cli.ts search "Stockholm"              # newest ads in a municipality
 node src/cli.ts search "utvecklare" --json
@@ -105,6 +106,11 @@ Filters:
 Ranking is cosine similarity, then `date_posted` descending, then id.
 Similarity is relative, not calibrated; normal output hides scores unless
 `--explain`.
+
+`--limit N` sets the page size and `--offset N` skips the first N ranked
+results. Ranks are global and the summary shows the range, for example
+`11–20 shown`. Each invocation re-ranks the current database, so a snapshot
+update between pages can shift results.
 
 The occupation hint is the nearest active concept vector. It is shown at 0.55
 and above, and between 0.55 and 0.65 only when at least two results carry that
@@ -514,8 +520,9 @@ hint; they never filter results.
 ### `jobs_deduped`
 
 `ads` deduplicated on `lower(trim(headline)), lower(trim(employer_name))`,
-keeping the earliest `first_seen`. Lossless at rest; changeable at query time.
-The key is crude until a dedicated dedupe stage exists.
+keeping the earliest `first_seen`, then the smallest `id` to make the choice
+deterministic. Lossless at rest; changeable at query time. The key is crude
+until a dedicated dedupe stage exists.
 
 ## Occupation coverage and evaluation (2026-12-15)
 
