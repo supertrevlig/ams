@@ -83,6 +83,10 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
     dedupe: true,
     includeUnknownLocation: false,
     minScore: null,
+    skills: [],
+    entryLevel: false,
+    maxExperience: null,
+    includeUnknownRequirements: false,
     ...overrides,
   };
 }
@@ -204,6 +208,40 @@ test('renders a stable JSON payload without the internal address count', () => {
   assert.equal(results[0].score, 0.712);
   assert.equal(results[0].application_url, 'https://apply.test/a');
   assert.equal('address_count' in results[0], false);
+});
+
+test('renders skill and requirement filters', () => {
+  const filtered = result({
+    skills: [
+      {
+        input: 'Java',
+        concept_id: 'java',
+        label: 'Java, programmeringsspråk',
+      },
+    ],
+    entryLevel: true,
+    maxExperience: 2,
+    includeUnknownRequirements: true,
+  });
+  const text = renderText(filtered, { explain: false });
+  assert.match(text, /skills=Java, programmeringsspråk/);
+  assert.match(text, /entry-level/);
+  assert.match(text, /max-experience 2/);
+  assert.match(text, /unknown requirements included/);
+
+  const json = JSON.parse(renderJson(filtered)) as {
+    query: Record<string, unknown>;
+  };
+  assert.deepEqual(json.query.skills, [
+    {
+      input: 'Java',
+      concept_id: 'java',
+      label: 'Java, programmeringsspråk',
+    },
+  ]);
+  assert.equal(json.query.entryLevel, true);
+  assert.equal(json.query.maxExperience, 2);
+  assert.equal(json.query.includeUnknownRequirements, true);
 });
 
 test('truncates snippets at a word boundary', () => {

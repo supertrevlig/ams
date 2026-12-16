@@ -3,6 +3,7 @@ import { after, test } from 'node:test';
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api';
 import {
   assertSearchSchema,
+  resolveSkills,
   searchAds,
   searchHint,
   type SearchParams,
@@ -55,6 +56,29 @@ await run(`
   CREATE TABLE ad_documents (
     ad_id VARCHAR,
     application_url VARCHAR
+  );
+  CREATE TABLE ad_skills (
+    ad_id VARCHAR,
+    skill_id VARCHAR
+  );
+  CREATE TABLE ad_requirements (
+    ad_id VARCHAR,
+    requirements_stated BOOLEAN,
+    entry_level BOOLEAN,
+    entry_level_confidence DOUBLE,
+    experience_required BOOLEAN,
+    experience_min_years INTEGER
+  );
+  CREATE TABLE skill_concepts (
+    concept_id VARCHAR,
+    preferred_label VARCHAR,
+    deprecated BOOLEAN
+  );
+  CREATE TABLE skill_terms (
+    concept_id VARCHAR,
+    term VARCHAR,
+    normalized VARCHAR,
+    kind VARCHAR
   );
   CREATE TABLE occupation_concepts (
     concept_id VARCHAR,
@@ -133,6 +157,31 @@ await run(`
     ('a', 'www.apply.test/job'),
     ('b', 'https://apply.test/b');
 
+  INSERT INTO ad_skills VALUES
+    ('a', 'java'),
+    ('b', 'python'),
+    ('c', 'java'),
+    ('h', 'go');
+
+  INSERT INTO ad_requirements VALUES
+    ('a', true, true, 0.9, false, NULL),
+    ('b', true, false, 0.0, true, 5),
+    ('c', false, false, 0.0, NULL, NULL),
+    ('g', false, false, 0.0, NULL, NULL),
+    ('h', true, true, 0.6, NULL, NULL);
+
+  INSERT INTO skill_concepts VALUES
+    ('java', 'Java, programmeringsspråk', false),
+    ('python', 'Python, programmeringsspråk', false),
+    ('go', 'Go, programmeringsspråk', false);
+
+  INSERT INTO skill_terms VALUES
+    ('java', 'Java', 'java', 'alternative'),
+    ('java', 'Java, programmeringsspråk', 'java programmeringssprak', 'preferred'),
+    ('python', 'Python', 'python', 'alternative'),
+    ('python', 'Python, programmeringsspråk', 'python programmeringssprak', 'preferred'),
+    ('go', 'Go, programmeringsspråk', 'go programmeringssprak', 'preferred');
+
   INSERT INTO ad_occupations VALUES
     ('a', 'c1', 'Systemutvecklare', '2512'),
     ('b', 'c2', 'Sjuksköterska', '2221'),
@@ -168,6 +217,10 @@ function params(overrides: Partial<SearchParams> = {}): SearchParams {
     includeUnknownLocation: false,
     dedupe: true,
     minScore: null,
+    skillIds: [],
+    entryLevel: false,
+    maxExperience: null,
+    includeUnknownRequirements: false,
     limit: 10,
     offset: 0,
     ...overrides,
@@ -255,6 +308,72 @@ test('pages with offset and keeps global ranks', async () => {
   const beyond = await searchAds(connection, params({ offset: 10 }));
   assert.equal(beyond.candidates, 3);
   assert.equal(beyond.results.length, 0);
+});
+
+test('resolves skills, aliases and ambiguity', async () => {
+  const java = await resolveSkills(connection, ['Java']);
+  assert.deepEqual(java, [
+    {
+      input: 'Java',
+      concept_id: 'java',
+      label: 'Java, programmeringsspråk',
+    },
+  ]);
+  const go = await resolveSkills(connection, ['golang']);
+  assert.equal(go[0]?.concept_id, 'go');
+  await assert.rejects(
+    () => resolveSkills(connection, ['Missing']),
+    /unknown skill/,
+  );
+});
+
+test('filters by skill with OR semantics', async () => {
+  const java = await searchAds(
+    connection,
+    params({ location: null, skillIds: ['java'], includeExpired: true }),
+  );
+  assert.deepEqual(ids(java.results), ['a', 'c']);
+  const both = await searchAds(
+    connection,
+    params({ location: null, skillIds: ['java', 'python'], includeExpired: true }),
+  );
+  assert.deepEqual(ids(both.results), ['a', 'c', 'b']);
+});
+
+test('filters entry level and unknown requirements', async () => {
+  const strict = await searchAds(
+    connection,
+    params({ location: null, entryLevel: true }),
+  );
+  assert.deepEqual(ids(strict.results), ['a']);
+
+  const withUnknown = await searchAds(
+    connection,
+    params({
+      location: null,
+      entryLevel: true,
+      includeUnknownRequirements: true,
+    }),
+  );
+  assert.deepEqual(ids(withUnknown.results).sort(), ['a', 'd', 'g']);
+});
+
+test('filters maximum experience and unknown requirements', async () => {
+  const strict = await searchAds(
+    connection,
+    params({ location: null, maxExperience: 3 }),
+  );
+  assert.deepEqual(ids(strict.results), ['a']);
+
+  const withUnknown = await searchAds(
+    connection,
+    params({
+      location: null,
+      maxExperience: 3,
+      includeUnknownRequirements: true,
+    }),
+  );
+  assert.deepEqual(ids(withUnknown.results).sort(), ['a', 'd', 'g', 'h']);
 });
 
 test('finds the nearest active concept as a hint', async () => {

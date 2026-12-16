@@ -135,6 +135,14 @@ test('parses search flags', () => {
     '--no-dedupe',
     '--min-score',
     '0.4',
+    '--skill',
+    'Java',
+    '--skill',
+    'Python',
+    '--entry-level',
+    '--max-experience',
+    '2',
+    '--include-unknown-requirements',
   ]);
   assert.equal(args.help, false);
   if (args.help) {
@@ -148,6 +156,10 @@ test('parses search flags', () => {
   assert.equal(args.options.includeUnknownLocation, true);
   assert.equal(args.options.dedupe, false);
   assert.equal(args.options.minScore, 0.4);
+  assert.deepEqual(args.options.skills, ['Java', 'Python']);
+  assert.equal(args.options.entryLevel, true);
+  assert.equal(args.options.maxExperience, 2);
+  assert.equal(args.options.includeUnknownRequirements, true);
 });
 
 test('parses --urls', () => {
@@ -168,6 +180,15 @@ test('rejects bad search input', () => {
   assert.throws(() => parseSearchArgs(['a', '--offset', '1.5']), /invalid --offset/);
   assert.throws(() => parseSearchArgs(['a', '--offset', 'abc']), /invalid --offset/);
   assert.throws(() => parseSearchArgs(['a', '--min-score', '1.5']), /invalid --min-score/);
+  assert.throws(() => parseSearchArgs(['a', '--skill', '  ']), /--skill name is empty/);
+  assert.throws(
+    () => parseSearchArgs(['a', '--max-experience=-1']),
+    /invalid --max-experience/,
+  );
+  assert.throws(
+    () => parseSearchArgs(['a', '--include-unknown-requirements']),
+    /requires --entry-level or --max-experience/,
+  );
   assert.throws(
     () => parseSearchArgs(['a', '--urls', '--json']),
     /--urls cannot be combined with --json/,

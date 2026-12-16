@@ -11,7 +11,15 @@ import {
   SearchUsageError,
   type SearchArgs,
 } from './parse.ts';
-import { assertSearchSchema, searchAds, searchHint, type Hint } from './query.ts';
+import {
+  assertSearchSchema,
+  resolveSkills,
+  searchAds,
+  searchHint,
+  SkillResolutionError,
+  type Hint,
+  type ResolvedSkill,
+} from './query.ts';
 import {
   renderJson,
   renderText,
@@ -89,6 +97,16 @@ export async function runSearch(argv: string[]): Promise<number> {
       return usageFailure(new SearchUsageError('--min-score requires search terms'));
     }
 
+    let skills: ResolvedSkill[] = [];
+    try {
+      skills = await resolveSkills(db.connection, options.skills);
+    } catch (error) {
+      if (error instanceof SkillResolutionError) {
+        return usageFailure(new SearchUsageError(error.message));
+      }
+      throw error;
+    }
+
     let vector: number[] | null = null;
     let hint: Hint | null = null;
     let modelMs = 0;
@@ -125,6 +143,10 @@ export async function runSearch(argv: string[]): Promise<number> {
       includeUnknownLocation: options.includeUnknownLocation,
       dedupe: options.dedupe,
       minScore: options.minScore,
+      skillIds: skills.map((skill) => skill.concept_id),
+      entryLevel: options.entryLevel,
+      maxExperience: options.maxExperience,
+      includeUnknownRequirements: options.includeUnknownRequirements,
       limit: options.limit,
       offset: options.offset,
     });
@@ -152,6 +174,10 @@ export async function runSearch(argv: string[]): Promise<number> {
       dedupe: options.dedupe,
       includeUnknownLocation: options.includeUnknownLocation,
       minScore: options.minScore,
+      skills,
+      entryLevel: options.entryLevel,
+      maxExperience: options.maxExperience,
+      includeUnknownRequirements: options.includeUnknownRequirements,
     };
 
     const output = options.json

@@ -38,8 +38,106 @@ export interface SearchParams {
   includeUnknownLocation: boolean;
   dedupe: boolean;
   minScore: number | null;
+  skillIds: string[];
+  entryLevel: boolean;
+  maxExperience: number | null;
+  includeUnknownRequirements: boolean;
   limit: number;
   offset: number;
+}
+
+export interface ResolvedSkill {
+  input: string;
+  concept_id: string;
+  label: string;
+}
+
+export class SkillResolutionError extends Error {}
+
+const SKILL_ALIASES: Record<string, string> = {
+  go: 'go programmeringssprak',
+  golang: 'go programmeringssprak',
+  js: 'javascript',
+  ts: 'typescript',
+  csharp: 'c#',
+  'c sharp': 'c#',
+};
+
+function normalizeSkillName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9#+./-]+/g, ' ')
+    .replace(/\s+([#+])/g, '$1')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+export async function resolveSkills(
+  connection: DuckDBConnection,
+  names: readonly string[],
+): Promise<ResolvedSkill[]> {
+  const resolved = new Map<string, ResolvedSkill>();
+  for (const input of names) {
+    const normalized = normalizeSkillName(input);
+    if (normalized === '') {
+      throw new SkillResolutionError('--skill name is empty');
+    }
+    const lookup = SKILL_ALIASES[normalized] ?? normalized;
+    const reader = await connection.runAndReadAll(
+      `
+        SELECT t.concept_id, c.preferred_label, c.deprecated, t.kind
+        FROM skill_terms t
+        JOIN skill_concepts c ON c.concept_id = t.concept_id
+        WHERE t.normalized = $normalized
+      `,
+      { normalized: lookup },
+    );
+    const rows = reader.getRows().map((row) => ({
+      conceptId: String(row[0]),
+      label: String(row[1]),
+      deprecated: row[2] === true,
+      kind: String(row[3]),
+    }));
+    const active = rows.filter((row) => !row.deprecated);
+    if (active.length === 0) {
+      throw new SkillResolutionError(`unknown skill: "${input}"`);
+    }
+    const concepts = new Map<string, string>();
+    for (const row of active) {
+      concepts.set(row.conceptId, row.label);
+    }
+    let conceptId: string;
+    if (concepts.size === 1) {
+      conceptId = [...concepts.keys()][0];
+    } else {
+      const preferred = new Map<string, string>();
+      for (const row of active) {
+        if (row.kind === 'preferred') {
+          preferred.set(row.conceptId, row.label);
+        }
+      }
+      if (preferred.size !== 1) {
+        const candidates = [...concepts.entries()]
+          .sort((a, b) => a[1].localeCompare(b[1]))
+          .map(([id, label]) => `${label} (${id})`)
+          .join(', ');
+        throw new SkillResolutionError(
+          `ambiguous skill "${input}": ${candidates}`,
+        );
+      }
+      conceptId = [...preferred.keys()][0];
+    }
+    if (!resolved.has(conceptId)) {
+      resolved.set(conceptId, {
+        input,
+        concept_id: conceptId,
+        label: concepts.get(conceptId) ?? input,
+      });
+    }
+  }
+  return [...resolved.values()];
 }
 
 export interface SearchRows {
@@ -86,6 +184,37 @@ export async function searchAds(
   if (params.location !== null) {
     where.push(locationPredicate(params.location, params.includeUnknownLocation));
   }
+  if (params.skillIds.length > 0) {
+    where.push(`EXISTS (
+      SELECT 1 FROM ad_skills s
+      WHERE s.ad_id = a.id AND list_contains($skillIds, s.skill_id)
+    )`);
+  }
+  if (params.entryLevel) {
+    const entry = `(r.requirements_stated = true AND r.entry_level = true AND r.entry_level_confidence >= 0.7)`;
+    where.push(
+      params.includeUnknownRequirements
+        ? `(${entry} OR coalesce(r.requirements_stated, false) = false)`
+        : entry,
+    );
+  }
+  if (params.maxExperience !== null) {
+    const experience = `(r.experience_required = false OR (
+      r.experience_required = true
+      AND r.experience_min_years IS NOT NULL
+      AND r.experience_min_years <= $maxExperience
+    ))`;
+    where.push(
+      params.includeUnknownRequirements
+        ? `(${experience} OR r.experience_required IS NULL)`
+        : experience,
+    );
+  }
+
+  const requirementsJoin =
+    params.entryLevel || params.maxExperience !== null
+      ? 'LEFT JOIN ad_requirements r ON r.ad_id = a.id'
+      : '';
 
   const scored = params.vector !== null;
   const embeddingJoin = scored ? 'JOIN ad_embeddings e ON e.ad_id = a.id' : '';
@@ -120,6 +249,7 @@ export async function searchAds(
       FROM ${source} a
       ${embeddingJoin}
       LEFT JOIN ad_occupations o ON o.ad_id = a.id
+      ${requirementsJoin}
       WHERE ${where.length === 0 ? 'TRUE' : where.join('\n        AND ')}
     )
     SELECT *, count(*) OVER () AS candidates
@@ -141,6 +271,12 @@ export async function searchAds(
   }
   if (minScore !== '') {
     values.minScore = params.minScore;
+  }
+  if (params.skillIds.length > 0) {
+    values.skillIds = listValue(params.skillIds);
+  }
+  if (params.maxExperience !== null) {
+    values.maxExperience = params.maxExperience;
   }
 
   const reader = await connection.runAndReadAll(sql, values);

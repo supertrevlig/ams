@@ -1,6 +1,6 @@
 import { displayLinks } from '../url.ts';
 import type { ParsedQuery } from './parse.ts';
-import type { AdResult, Hint } from './query.ts';
+import type { AdResult, Hint, ResolvedSkill } from './query.ts';
 
 // A hint below this cosine score is too weak to show at all. Between
 // HINT_MIN_SCORE and HINT_STRONG_SCORE it must also agree with at least
@@ -24,6 +24,10 @@ export interface SearchResult {
   dedupe: boolean;
   includeUnknownLocation: boolean;
   minScore: number | null;
+  skills: ResolvedSkill[];
+  entryLevel: boolean;
+  maxExperience: number | null;
+  includeUnknownRequirements: boolean;
 }
 
 export interface TextOptions {
@@ -84,6 +88,18 @@ function parsedLine(result: SearchResult): string {
   }
   if (result.minScore !== null) {
     parts.push(`min-score ${result.minScore}`);
+  }
+  if (result.skills.length > 0) {
+    parts.push(`skills=${result.skills.map((skill) => skill.label).join(', ')}`);
+  }
+  if (result.entryLevel) {
+    parts.push('entry-level');
+  }
+  if (result.maxExperience !== null) {
+    parts.push(`max-experience ${result.maxExperience}`);
+  }
+  if (result.includeUnknownRequirements) {
+    parts.push('unknown requirements included');
   }
   return parts.join(' · ');
 }
@@ -222,6 +238,14 @@ export function renderJson(result: SearchResult): string {
       deduped: result.dedupe,
       includeUnknownLocation: result.includeUnknownLocation,
       minScore: result.minScore,
+      skills: result.skills.map((skill) => ({
+        input: skill.input,
+        concept_id: skill.concept_id,
+        label: skill.label,
+      })),
+      entryLevel: result.entryLevel,
+      maxExperience: result.maxExperience,
+      includeUnknownRequirements: result.includeUnknownRequirements,
       limit: result.limit,
       offset: result.offset,
     },

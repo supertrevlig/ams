@@ -31,6 +31,10 @@ export interface SearchOptions {
   includeUnknownLocation: boolean;
   dedupe: boolean;
   minScore: number | null;
+  skills: string[];
+  entryLevel: boolean;
+  maxExperience: number | null;
+  includeUnknownRequirements: boolean;
 }
 
 export interface ParsedQuery {
@@ -383,6 +387,10 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
         'include-unknown-location': { type: 'boolean', default: false },
         'no-dedupe': { type: 'boolean', default: false },
         'min-score': { type: 'string' },
+        skill: { type: 'string', multiple: true },
+        'entry-level': { type: 'boolean', default: false },
+        'max-experience': { type: 'string' },
+        'include-unknown-requirements': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -407,6 +415,27 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
   const query = parsed.positionals[0].trim();
   if (query === '') {
     throw new SearchUsageError('query is empty');
+  }
+
+  const skills = (parsed.values.skill ?? []).map((skill) => skill.trim());
+  if (skills.some((skill) => skill === '')) {
+    throw new SearchUsageError('--skill name is empty');
+  }
+
+  const entryLevel = parsed.values['entry-level'] === true;
+  const maxExperience =
+    parsed.values['max-experience'] === undefined
+      ? null
+      : parseNonNegativeInteger(
+          parsed.values['max-experience'],
+          '--max-experience',
+        );
+  const includeUnknownRequirements =
+    parsed.values['include-unknown-requirements'] === true;
+  if (includeUnknownRequirements && !entryLevel && maxExperience === null) {
+    throw new SearchUsageError(
+      '--include-unknown-requirements requires --entry-level or --max-experience',
+    );
   }
 
   const explicit = [
@@ -448,6 +477,10 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
       dedupe: parsed.values['no-dedupe'] !== true,
       minScore:
         parsed.values['min-score'] === undefined ? null : parseScore(parsed.values['min-score']),
+      skills,
+      entryLevel,
+      maxExperience,
+      includeUnknownRequirements,
     },
   };
 }
@@ -471,6 +504,11 @@ Options:
   --include-unknown-location   keep ads with no workplace address
   --no-dedupe                  do not collapse identical ads
   --min-score X                cosine cutoff from 0 to 1
+  --skill NAME                 require a skill; repeat for OR
+  --entry-level                explicit entry-level ads only
+  --max-experience N           maximum required years of experience
+  --include-unknown-requirements
+                               include ads with unknown requirements
   -h, --help                   show this help
 
 Examples:
@@ -478,5 +516,7 @@ Examples:
   node src/cli.ts search "developer jobs in Stockholm" --limit 20
   node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
   node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
-  node src/cli.ts search "sjuksköterska natt" --location Göteborg`;
+  node src/cli.ts search "sjuksköterska natt" --location Göteborg
+  node src/cli.ts search "utvecklare" --skill Java --skill Python
+  node src/cli.ts search "lager" --entry-level --max-experience 0`;
 }
