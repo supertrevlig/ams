@@ -189,6 +189,28 @@ changing a table or view.
   `ad_skills`, `skill_concepts` and `skill_terms`.
 - Requirements are rule-based: experience, education, credentials, license,
   languages, certification, entry level and evidence. No runtime LLM.
+- Inputs are headline, brief and `ad_documents.text`, capped at 100,000
+  characters and flagged `truncated_text`. The text revision is
+  `md5(coalesce(a.text_hash, '') || chr(31) || coalesce(d.content_hash, ''))`.
+- Segmentation splits lines and sentences. Required headings include `krav`,
+  `kvalifikationer`, `din profil`, `vi söker`, `du har` and `requirements`;
+  preferred headings include `meriterande`, `önskvärt` and `det är ett plus`.
+  Sentence cues override headings; neutral context gets `context_unclear` and
+  lower confidence.
+- Experience: numeric forms `minst N år`, `N-M år`, `N+ år` and `N år
+  erfarenhet`. Generic `erfarenhet`/`erfaren` counts only with an applicant cue
+  or a required section. English and vague-year forms (`several`, `flera`,
+  `några års erfarenhet`) are supported. Negations set false: `ingen
+  erfarenhet`, `inga förkunskaper`, `tidigare erfarenhet är inget krav`.
+  `junior`, `nyexaminerad` and `trainee` are flags, not proof.
+- Education maps to `none`, `primary`, `secondary`, `postsecondary` or
+  `degree`; `gymnasieexamen` is secondary and keeps a credential item.
+  `körkort`, `truckkort`, `svetslicens`, `legitimation` and `certifiering` are
+  license/certification. Languages are stored; they do not filter in v1 and do
+  not cancel entry level.
+- Required/preferred sections and cues decide items; negation produces an
+  explicit absence. No requirement, preferred item or no-requirement phrase
+  means `requirements_stated=false`, not "none".
 - Entry level requires an explicit no-experience or no-education phrase, no
   required education/license/certification, and no blocking required item. A
   required language does not cancel entry level. `junior` or `vi utbildar dig`
@@ -201,18 +223,37 @@ changing a table or view.
   `--refresh-skills`. Blocked concepts: employment terms/benefits, generic
   words, broad care/work contexts and ambiguous acronyms. Broad work
   descriptions stay searchable but are forced to `mentioned`.
-- Ambiguous terms need context. A small alias map covers `Go`/`Golang`, `JS`,
-  `TS`, `Javascript`, `Csharp`, `Javautveckling` and `Pythonprogrammering`;
-  this is controlled, not open-ended. Longest match wins; `javascript:void(0)`
-  and URLs are stripped before matching.
+- Longest normalized match wins, preserving `C`, `C++`, `C#`, `.NET`,
+  `Node.js` and `React.js`; `Java` must not match inside `JavaScript`.
+  Slash and hyphen variants (`c/c++`, `c#-utveckling`) are split;
+  `javascript:void(0)` and URLs are stripped before matching.
+- Ambiguous `Go`, `R`, `C`, `Spring`, `React` and `Node` need context. React
+  also accepts capitalized `React` under a required/preferred heading or with a
+  frontend/JS/TS cue. A small alias map covers `Go`/`Golang`, `JS`, `TS`,
+  `Javascript`, `Csharp`, `Javautveckling` and `Pythonprogrammering`; this is
+  controlled, not open-ended.
+- Enrichment adds catalog concepts not found by the lexicon with
+  `source='enrichment'` and confidence 0.5–0.95. The lexicon wins and
+  enrichment never lowers a status. Status is required under a required
+  section/cue, preferred under `meriterande`/`önskvärt`/`plus`, otherwise
+  mentioned; the strongest status wins. Evidence keeps sentence and section.
+- `requirements_meta` stores `skills_fetched_at` and `skills_catalog_hash`.
+  The catalog refreshes after 30 days or `--refresh-skills`; a changed hash
+  re-extracts skills only.
 - The per-ad `requirements_skill_state` row distinguishes "extracted, zero
   skills" from "not extracted". Requirements and skills are invalidated
   independently by `source_hash` (text revision), `extractor_version` and, for
   skills, the catalog hash. Versions are `requirements-5` and `skills-4`.
-- Batches write NDJSON through `read_json`, delete and insert per batch, and
-  prune rows for ads no longer in `ads`. Every run writes a `stage_runs` row.
+- Batches hold 500 ads, write NDJSON through `read_json`, delete and insert per
+  batch, and prune rows for ads no longer in `ads`. NDJSON rows carry
+  `languages`, items and evidence as parsed values, never pre-stringified, so
+  `read_json` stores real arrays and objects. Every run writes a `stage_runs`
+  row.
 - The 300-ad requirements and 250-ad skills gold sets in `evaluation/` are
   LLM-annotated error analyses, not ground truth; metrics are in README.
+- Catalog-bound extraction misses unknown vendor tools. Ambiguous context is
+  heuristic, enrichment is model output, and skill status accuracy (0.713) is
+  the weakest measured part.
 
 ## Search semantics
 

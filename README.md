@@ -126,6 +126,9 @@ Filters:
   `requirements_stated=false` or no requirements row for `--entry-level`, and
   `experience_required IS NULL` for `--max-experience`.
 
+Ads without an `ad_skills` row do not match `--skill`. Catalog gaps and
+`--required-skill` are known limitations, not unknown flags.
+
 Skill names are resolved through `skill_terms` by normalized exact match,
 with a small alias map (`Go`/`Golang`, `JS`, `TS`, `Csharp`). A name that still
 matches several active concepts lists the candidates and exits 2.
@@ -335,6 +338,55 @@ Full text sources:
   deprecated) and 8,487 terms. The catalog is cached in `requirements_skill_*`
   and refreshed after 30 days or with `--refresh-skills`.
 
+## Requirements and skills extraction
+
+The `requirements` stage runs after full text and before occupations. It reads
+`ads.headline`, `ads.brief_description` and `ad_documents.text`, caps text at
+100,000 characters and flags `truncated_text`. The text revision is MD5 over
+`text_hash` and the document `content_hash`, so rows refresh on text changes,
+extractor versions or skill catalog changes, not on date, JSON-key or
+link-order churn.
+
+Required headings include `krav`, `kvalifikationer`, `din profil`, `vi söker`,
+`du har` and `requirements`; preferred headings include `meriterande`,
+`önskvärt` and `det är ett plus`. Sentence cues override headings; neutral
+context is flagged `context_unclear`.
+
+Experience accepts `minst N år`, `N-M år`, `N+ år` and `N år erfarenhet`.
+Generic `erfarenhet` counts only with an applicant cue or a required/preferred section;
+English and vague-year forms (`several`, `flera`, `några års erfarenhet`) are
+supported. Negations such as `ingen erfarenhet`, `inga förkunskaper` and
+`tidigare erfarenhet är inget krav` set the field false. `junior`,
+`nyexaminerad` and `trainee` are flags, not proof of entry level.
+
+Education maps to `none`, `primary`, `secondary`, `postsecondary` or `degree`.
+`gymnasieexamen` is secondary and keeps a credential item. `körkort`,
+`truckkort`, `svetslicens`, `legitimation` and `certifiering` are
+license/certification. Languages are stored but not filtered in v1. "Not
+stated" differs from "none": `requirements_stated=false` means unknown, never
+satisfied by a filter without `--include-unknown-requirements`.
+
+Skills use the taxonomy `skill` catalog with longest normalized matching.
+`C`, `C++`, `C#`, `.NET`, `Node.js` and `React.js` preserve punctuation;
+`Java` never matches inside `JavaScript`; slash and hyphen variants
+(`c/c++`, `c#-utveckling`) are split; `javascript:void(0)` and URLs are
+stripped. Ambiguous `Go`, `R`, `C`, `Spring`, `React` and `Node` need context.
+Status is `required`, `preferred` or `mentioned`; the strongest occurrence
+wins. Enrichment adds catalog concepts missed by the lexicon with
+`source='enrichment'` and confidence 0.5–0.95; the lexicon wins.
+
+The catalog cache lives in `requirements_meta` under `skills_fetched_at` and
+`skills_catalog_hash`, refreshes after 30 days or with `--refresh-skills`, and
+re-extracts skills only when the hash changes. Current versions are
+`requirements-5` and `skills-4`. `requirements_skill_state` distinguishes
+"extracted, zero skills" from "not extracted".
+
+Limits: extraction is catalog-bound, so unknown vendor tools are missed;
+ambiguous context is heuristic; enrichment is model output; and skill status
+accuracy is the weakest measured part. There are no proficiency levels beyond
+the three statuses and no embedding second opinion for skills. `--skill` is a
+hard filter, not a ranking boost, and `--required-skill` is not available yet.
+
 ## Stages
 
 | Stage | Command | Writes | Publishes |
@@ -359,7 +411,9 @@ a command that calls the four stages in order; it writes only through them.
 
 The database is a single DuckDB file at `data/jobad.duckdb`. Raw tarballs are
 kept in `data/raw/`. Both are gitignored. Migrations live in `migrations/`,
-are numbered, and are never edited after they run.
+are numbered, and are never edited after they run. Migration 009 adds the
+requirements and skills tables/views; migration 010 adds
+`requirements_skill_state`.
 
 ### `ads` (view over `ingest_ads`)
 
@@ -663,9 +717,16 @@ until a dedicated dedupe stage exists.
   recall 0.956; ambiguous-skill precision 1.0 and recall 1.0; status exact
   0.713. Java 1.0/0.98, Python 0.939/0.979, C-family 1.0/1.0, frontend
   0.906/0.829.
+- Requirements gates: entry-level precision >= 0.80 and recall >= 0.50,
+  experience-required precision >= 0.85, no entry-level with a required
+  license or degree. Skills gates: named precision >= 0.90 and recall >= 0.70,
+  ambiguous precision >= 0.80. All pass.
 - Both gold sets are LLM-annotated error analyses, not human ground truth.
-  Artifacts live in `evaluation/`: sanitized samples, gold TSVs, metrics and
-  the sample/score scripts. Ad text is read from the database, never committed.
+  Status accuracy is 0.713, the weakest measured part. Artifacts live in
+  `evaluation/`: sanitized samples, gold TSVs, metrics and the sample/score
+  scripts. Ad text is read from the database, never committed.
+- After a full run every live ad has a requirements row and a skill-state row.
+  An idempotent rerun reports 0 candidates.
 
 ## Occupation coverage and evaluation (2026-12-15)
 
