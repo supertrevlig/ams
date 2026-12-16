@@ -19,7 +19,7 @@ changing a table or view.
   `fulltext` takes `--limit N`/`--refresh`; `occupations` takes `--limit N`,
   `--refresh-taxonomy` and `--refresh-embeddings`; `requirements` takes
   `--limit N`, `--refresh` and `--refresh-skills`. `search "<query>"`,
-  `show <ad-id>` and `status` are read-only commands; `update` advances one
+  `list`, `show <ad-id>` and `status` are read-only commands; `update` advances one
   snapshot through the stages. They have their own flags, not stages. Dates are
   Europe/Stockholm.
   No scheduler, retry loop, lockfile, or historical snapshot backfill.
@@ -280,9 +280,10 @@ changing a table or view.
 - The occupation hint is display-only. It shows at 0.55 and above, and between
   0.55 and 0.65 only when at least two results carry the concept. It never
   filters or reorders.
-- Links: a valid `ad_documents.application_url` is shown as `apply` first and
-  normalized to http(s). The ad url is shown as `ad` only when different.
-  Missing or invalid apply urls fall back to the ad url.
+- Links: text output shows one `link` row, using a valid
+  `ad_documents.application_url` normalized to http(s) when present and
+  falling back to the ad url when missing or invalid. JSON keeps both `url`
+  and `application_url`.
 - `--limit N` and `--offset N` page through the ranked list. Ranks are global,
   the candidate count is the full filtered set, and each page re-ranks the
   current database.
@@ -300,6 +301,23 @@ changing a table or view.
   pass a requirements filter otherwise.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
+
+## List semantics
+
+- `list` is a read-only command (`ams list [options]`), not a stage: no
+  `stage_runs` row, no writes, read-only database, no model load.
+- It reads only published views: `jobs_deduped` by default, `ads` with
+  `--no-dedupe`, plus the skill views; it never joins embeddings.
+- Defaults: live ads only, newest `date_posted` first with null dates last,
+  tie-break `ad_id`, `--limit 10`, `--offset 0`. `--include-expired` keeps
+  expired ads and `--sort newest|oldest` selects the posted-date direction.
+- `--skill NAME` uses the same `skill_terms` resolution, alias map, OR
+  semantics and ambiguity errors as `search`. Any status matches.
+- Text output uses the same per-ad block as search with global ranks and no
+  query, score, hint or timings. `--json` emits `{ query, candidates, results }`
+  with `query = { sort, live, deduped, skills, limit, offset }`.
+- `--urls` prints one apply-first URL per result, no headers, incompatible with
+  `--json`.
 
 ## Update semantics
 

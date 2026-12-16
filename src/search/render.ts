@@ -30,6 +30,17 @@ export interface SearchResult {
   includeUnknownRequirements: boolean;
 }
 
+export interface ListResult {
+  sort: 'newest' | 'oldest';
+  candidates: number;
+  limit: number;
+  offset: number;
+  results: AdResult[];
+  includeExpired: boolean;
+  dedupe: boolean;
+  skills: ResolvedSkill[];
+}
+
 export interface TextOptions {
   explain: boolean;
 }
@@ -282,6 +293,50 @@ export function renderText(result: SearchResult, options: TextOptions): string {
   return lines.join('\n');
 }
 
+function jsonAd(row: AdResult): Record<string, unknown> {
+  return {
+    rank: row.rank,
+    score: row.score,
+    ad_id: row.ad_id,
+    headline: row.headline,
+    employer_name: row.employer_name,
+    municipality: row.municipality,
+    region: row.region,
+    occupation: row.occupation,
+    employment_type: row.employment_type,
+    date_posted: row.date_posted,
+    deadline: row.deadline,
+    url: row.url,
+    application_url: row.application_url,
+    snippet: truncateSnippet(row.snippet),
+    requirements: row.requirements,
+  };
+}
+
+function jsonSkills(skills: readonly ResolvedSkill[]): unknown[] {
+  return skills.map((skill) => ({
+    input: skill.input,
+    concept_id: skill.concept_id,
+    label: skill.label,
+  }));
+}
+
+function summaryLines(result: {
+  candidates: number;
+  offset: number;
+  results: readonly AdResult[];
+}): string[] {
+  const start = result.offset + 1;
+  const end = result.offset + result.results.length;
+  const shown =
+    result.results.length === 0
+      ? '0 shown'
+      : start === end
+        ? `${start} shown`
+        : `${start}–${end} shown`;
+  return [`${numbers.format(result.candidates)} candidates · ${shown}`];
+}
+
 export function renderJson(result: SearchResult): string {
   const payload = {
     query: {
@@ -299,11 +354,7 @@ export function renderJson(result: SearchResult): string {
       deduped: result.dedupe,
       includeUnknownLocation: result.includeUnknownLocation,
       minScore: result.minScore,
-      skills: result.skills.map((skill) => ({
-        input: skill.input,
-        concept_id: skill.concept_id,
-        label: skill.label,
-      })),
+      skills: jsonSkills(result.skills),
       entryLevel: result.entryLevel,
       maxExperience: result.maxExperience,
       includeUnknownRequirements: result.includeUnknownRequirements,
@@ -321,23 +372,47 @@ export function renderJson(result: SearchResult): string {
             score: result.hint.score,
           },
     timings: result.timings,
-    results: result.results.map((row) => ({
-      rank: row.rank,
-      score: row.score,
-      ad_id: row.ad_id,
-      headline: row.headline,
-      employer_name: row.employer_name,
-      municipality: row.municipality,
-      region: row.region,
-      occupation: row.occupation,
-      employment_type: row.employment_type,
-      date_posted: row.date_posted,
-      deadline: row.deadline,
-      url: row.url,
-      application_url: row.application_url,
-      snippet: truncateSnippet(row.snippet),
-      requirements: row.requirements,
-    })),
+    results: result.results.map(jsonAd),
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function renderListText(result: ListResult): string {
+  const parts = [result.sort === 'newest' ? 'newest first' : 'oldest first'];
+  parts.push(result.includeExpired ? 'expired included' : 'live');
+  if (result.dedupe) {
+    parts.push('deduped');
+  }
+  if (result.skills.length > 0) {
+    parts.push(`skills=${result.skills.map((skill) => skill.label).join(', ')}`);
+  }
+  const lines: string[] = [`list     ${parts.join(' · ')}`, ''];
+  lines.push(...summaryLines(result));
+
+  if (result.results.length === 0) {
+    lines.push('no results');
+    return lines.join('\n');
+  }
+
+  for (const row of result.results) {
+    lines.push('');
+    lines.push(...renderResult(row, false));
+  }
+  return lines.join('\n');
+}
+
+export function renderListJson(result: ListResult): string {
+  const payload = {
+    query: {
+      sort: result.sort,
+      live: !result.includeExpired,
+      deduped: result.dedupe,
+      skills: jsonSkills(result.skills),
+      limit: result.limit,
+      offset: result.offset,
+    },
+    candidates: result.candidates,
+    results: result.results.map(jsonAd),
   };
   return JSON.stringify(payload, null, 2);
 }

@@ -316,6 +316,12 @@ test('browses by date when there is no query vector', async () => {
   assert.equal(candidates, 3);
   assert.deepEqual(ids(results), ['h', 'g', 'a']);
   assert.equal(results[0].score, null);
+
+  const oldest = await searchAds(
+    connection,
+    params({ vector: null, dateOrder: 'oldest' }),
+  );
+  assert.deepEqual(ids(oldest.results), ['a', 'g', 'h']);
 });
 
 test('limits results without changing the candidate count', async () => {

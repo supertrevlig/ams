@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util';
 import { log, printReport, type Stage } from './log.ts';
 import { runSearch } from './search/index.ts';
+import { runList } from './search/list.ts';
 import { runShow } from './show/index.ts';
 import { runStatus } from './status/index.ts';
 import { run as runFulltext } from './stages/fulltext/index.ts';
@@ -47,6 +48,7 @@ ${list}
 
 Commands:
   search "query"      semantic ad search (ams search --help)
+  list                list ads by posted date (ams list --help)
   show <ad-id>        full ad details (ams show --help)
   status              database snapshot and pipeline summary
   update              advance one snapshot (ams update --help)
@@ -66,6 +68,9 @@ async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv[0] === 'search') {
     return runSearch(argv.slice(1));
+  }
+  if (argv[0] === 'list') {
+    return runList(argv.slice(1));
   }
   if (argv[0] === 'status') {
     return runStatus(argv.slice(1));

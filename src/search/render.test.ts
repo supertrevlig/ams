@@ -3,10 +3,13 @@ import test from 'node:test';
 import {
   HINT_MIN_SCORE,
   renderJson,
+  renderListJson,
+  renderListText,
   renderText,
   renderUrls,
   truncateSnippet,
   wrapSnippet,
+  type ListResult,
   type SearchResult,
 } from './render.ts';
 
@@ -344,6 +347,44 @@ test('wraps the snippet into a labeled 80-column block', () => {
     'x'.repeat(62),
     'x'.repeat(36),
   ]);
+});
+
+test('renders a list view with metadata and the same result block', () => {
+  const listResult: ListResult = {
+    sort: 'oldest',
+    candidates: 2,
+    limit: 10,
+    offset: 0,
+    results: result().results,
+    includeExpired: true,
+    dedupe: false,
+    skills: [
+      { input: 'Java', concept_id: 'java', label: 'Java, programmeringsspråk' },
+    ],
+  };
+  const text = renderListText(listResult);
+  assert.match(
+    text,
+    /^list     oldest first · expired included · skills=Java, programmeringsspråk$/m,
+  );
+  assert.match(text, /2 candidates · 1–2 shown/);
+  assert.match(text, /^    1  title      Backend-utvecklare$/m);
+  assert.doesNotMatch(text, /hint/);
+  assert.doesNotMatch(text, /0\.712/);
+
+  const json = JSON.parse(renderListJson(listResult)) as Record<string, unknown>;
+  assert.deepEqual(Object.keys(json), ['query', 'candidates', 'results']);
+  assert.deepEqual(json.query, {
+    sort: 'oldest',
+    live: false,
+    deduped: false,
+    skills: [
+      { input: 'Java', concept_id: 'java', label: 'Java, programmeringsspråk' },
+    ],
+    limit: 10,
+    offset: 0,
+  });
+  assert.equal(json.candidates, 2);
 });
 
 test('truncates snippets at a word boundary', () => {

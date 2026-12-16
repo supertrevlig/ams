@@ -54,6 +54,14 @@ ams search "utvecklare" --explain
 ams search "utvecklare" --skill Java --skill Python
 ams search "lager" --entry-level --max-experience 0
 
+ams list                        # live ads, newest first
+ams list --limit 20 --offset 20
+ams list --sort oldest
+ams list --skill Java --skill Python
+ams list --include-expired
+ams list --json
+ams list --urls
+
 ams show 5e4c2e89e89581a53e3d80c5e77660be
 ams show 5e4c2e89e89581a53e3d80c5e77660be --json
 
@@ -224,6 +232,36 @@ loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 Search tests include a migrated in-memory DuckDB integration case that seeds
 stage-owned tables and queries the actual published views, alongside the
 lightweight ranking tests.
+
+## List
+
+`list` is a read-only command, not a stage. It lists ads by posted date without
+a query, query vector, embedding model, score or occupation hint.
+
+```
+ams list
+ams list --limit 20 --offset 20
+ams list --sort oldest
+ams list --skill Java --skill Python
+ams list --include-expired
+ams list --no-dedupe
+ams list --json
+ams list --urls
+```
+
+Defaults: live ads only, deduped with `jobs_deduped`, `date_posted` newest
+first (`NULLS LAST`), tie-break `ad_id`, `--limit 10`, `--offset 0`.
+`--include-expired` keeps ads past deadline or validity, `--no-dedupe` queries
+`ads`, and `--sort newest|oldest` selects the posted-date direction.
+`--skill NAME` is repeatable with OR semantics, resolved through `skill_terms`
+exactly like `search`, including aliases and ambiguity errors.
+
+Text output prints a `list` metadata line, the candidate/range summary, and the
+same per-ad block as `search` without score or hint, with global rank numbers.
+`--json` emits `{ query, candidates, results }` where `query` carries `sort`,
+`live`, `deduped`, `skills`, `limit` and `offset`, and each result has the same
+fields as a search result (`score` is always `null`). `--urls` prints one
+apply-first URL per result in the same order.
 
 ## Show
 
@@ -474,9 +512,9 @@ Later stages read the published views (`ads`, `ad_events`, `ad_documents`,
 `skill_concepts`, `skill_terms`), never the `ingest_*`, `fulltext_*`,
 `occupations_*` or `requirements_*` tables.
 
-`search`, `show` and `status` are read-only commands, not stages. `update` is
-a command that calls the four stages in order; it writes only through them.
-`ams search "<query>"`, `ams show <ad-id>` and
+`search`, `list`, `show` and `status` are read-only commands, not stages.
+`update` is a command that calls the four stages in order; it writes only
+through them. `ams search "<query>"`, `ams list`, `ams show <ad-id>` and
 `ams status` write nothing and read the published views only.
 
 ## Data contracts

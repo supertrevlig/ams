@@ -51,6 +51,7 @@ export interface SearchParams {
   includeUnknownRequirements: boolean;
   limit: number;
   offset: number;
+  dateOrder?: 'newest' | 'oldest';
 }
 
 export interface ResolvedSkill {
@@ -230,7 +231,7 @@ export async function searchAds(
     : `${NULL_TEXT} AS score`;
   const order = scored
     ? 'score DESC, date_posted DESC NULLS LAST, ad_id'
-    : 'date_posted DESC NULLS LAST, ad_id';
+    : `date_posted ${params.dateOrder === 'oldest' ? 'ASC' : 'DESC'} NULLS LAST, ad_id`;
   const minScore = scored && params.minScore !== null
     ? 'WHERE score >= $minScore'
     : '';
