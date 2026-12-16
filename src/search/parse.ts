@@ -24,6 +24,7 @@ export interface SearchOptions {
   limit: number;
   offset: number;
   json: boolean;
+  urls: boolean;
   explain: boolean;
   location: { kind: 'auto' | LocationKind; name: string } | null;
   includeExpired: boolean;
@@ -373,6 +374,7 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
         limit: { type: 'string' },
         offset: { type: 'string' },
         json: { type: 'boolean', default: false },
+        urls: { type: 'boolean', default: false },
         explain: { type: 'boolean', default: false },
         location: { type: 'string' },
         municipality: { type: 'string' },
@@ -390,6 +392,13 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
 
   if (parsed.values.help === true) {
     return { help: true };
+  }
+
+  if (parsed.values.urls === true && parsed.values.json === true) {
+    throw new SearchUsageError('--urls cannot be combined with --json');
+  }
+  if (parsed.values.urls === true && parsed.values.explain === true) {
+    throw new SearchUsageError('--urls cannot be combined with --explain');
   }
 
   if (parsed.positionals.length !== 1) {
@@ -431,6 +440,7 @@ export function parseSearchArgs(argv: string[]): SearchArgs {
           ? 0
           : parseNonNegativeInteger(parsed.values.offset, '--offset'),
       json: parsed.values.json === true,
+      urls: parsed.values.urls === true,
       explain: parsed.values.explain === true,
       location,
       includeExpired: parsed.values['include-expired'] === true,
@@ -452,6 +462,7 @@ Options:
   --limit N                    maximum results (default: 10)
   --offset N                   skip the first N results (default: 0)
   --json                       machine-readable output
+  --urls                       print one url per result, no headers
   --explain                    scores, occupation hint, model and timings
   --location <name>            municipality or region (overrides parsing)
   --municipality <name>        explicit municipality
@@ -466,5 +477,6 @@ Examples:
   node src/cli.ts search "utvecklare i Stockholm"
   node src/cli.ts search "developer jobs in Stockholm" --limit 20
   node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
+  node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
   node src/cli.ts search "sjuksköterska natt" --location Göteborg`;
 }

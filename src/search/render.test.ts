@@ -4,6 +4,7 @@ import {
   HINT_MIN_SCORE,
   renderJson,
   renderText,
+  renderUrls,
   truncateSnippet,
   type SearchResult,
 } from './render.ts';
@@ -163,6 +164,17 @@ test('paginates ranks and the shown range', () => {
   assert.match(text, / 12  Systemutvecklare/);
   assert.doesNotMatch(text, /hint/);
   assert.match(renderText(page, { explain: true }), /hint/);
+});
+
+test('renders apply-first urls without headers', () => {
+  assert.equal(
+    renderUrls(result().results),
+    'https://apply.test/a\nhttps://example.test/b',
+  );
+  const none = result({
+    results: [{ ...result().results[0], url: null, application_url: null }],
+  });
+  assert.equal(renderUrls(none.results), '');
 });
 
 test('reports an empty result set', () => {

@@ -204,6 +204,9 @@ changing a table or view.
 - `--limit N` and `--offset N` page through the ranked list. Ranks are global,
   the candidate count is the full filtered set, and each page re-ranks the
   current database.
+- `--urls` prints one apply-first URL per result with no headers and is
+  incompatible with `--json` and `--explain`. The CLI never launches a
+  browser; agents open the URLs themselves.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
 

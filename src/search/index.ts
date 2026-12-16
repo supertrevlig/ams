@@ -15,6 +15,7 @@ import { assertSearchSchema, searchAds, searchHint, type Hint } from './query.ts
 import {
   renderJson,
   renderText,
+  renderUrls,
   type SearchResult,
 } from './render.ts';
 
@@ -109,9 +110,11 @@ export async function runSearch(argv: string[]): Promise<number> {
       vector = embedding;
       embedMs = Date.now() - embedStarted;
 
-      const hintStarted = Date.now();
-      hint = await searchHint(db.connection, vector);
-      hintMs = Date.now() - hintStarted;
+      if (!options.urls) {
+        const hintStarted = Date.now();
+        hint = await searchHint(db.connection, vector);
+        hintMs = Date.now() - hintStarted;
+      }
     }
 
     const queryStarted = Date.now();
@@ -126,6 +129,14 @@ export async function runSearch(argv: string[]): Promise<number> {
       offset: options.offset,
     });
     const queryMs = Date.now() - queryStarted + hintMs;
+
+    if (options.urls) {
+      const urls = renderUrls(results);
+      if (urls !== '') {
+        console.log(urls);
+      }
+      return 0;
+    }
 
     const result: SearchResult = {
       raw: options.query,

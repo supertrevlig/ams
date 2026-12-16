@@ -150,6 +150,15 @@ test('parses search flags', () => {
   assert.equal(args.options.minScore, 0.4);
 });
 
+test('parses --urls', () => {
+  const args = parseSearchArgs(['utvecklare', '--urls']);
+  assert.equal(args.help, false);
+  if (args.help) {
+    return;
+  }
+  assert.equal(args.options.urls, true);
+});
+
 test('rejects bad search input', () => {
   assert.throws(() => parseSearchArgs([]), /expected exactly one query/);
   assert.throws(() => parseSearchArgs(['a', 'b']), /expected exactly one query/);
@@ -159,6 +168,14 @@ test('rejects bad search input', () => {
   assert.throws(() => parseSearchArgs(['a', '--offset', '1.5']), /invalid --offset/);
   assert.throws(() => parseSearchArgs(['a', '--offset', 'abc']), /invalid --offset/);
   assert.throws(() => parseSearchArgs(['a', '--min-score', '1.5']), /invalid --min-score/);
+  assert.throws(
+    () => parseSearchArgs(['a', '--urls', '--json']),
+    /--urls cannot be combined with --json/,
+  );
+  assert.throws(
+    () => parseSearchArgs(['a', '--urls', '--explain']),
+    /--urls cannot be combined with --explain/,
+  );
   assert.throws(
     () =>
       parseSearchArgs([

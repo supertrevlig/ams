@@ -152,6 +152,18 @@ function renderResult(result: AdResult, explain: boolean): string[] {
   return lines;
 }
 
+export function renderUrls(results: readonly AdResult[]): string {
+  const urls: string[] = [];
+  for (const result of results) {
+    const links = displayLinks(result.url, result.application_url);
+    const url = links.apply ?? links.ad;
+    if (url !== null) {
+      urls.push(url);
+    }
+  }
+  return urls.join('\n');
+}
+
 export function renderText(result: SearchResult, options: TextOptions): string {
   const lines: string[] = [
     `query    ${result.raw}`,

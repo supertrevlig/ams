@@ -80,6 +80,7 @@ a structured filter.
 node src/cli.ts search "utvecklare i Stockholm"
 node src/cli.ts search "developer jobs in Stockholm" --limit 20
 node src/cli.ts search "utvecklare i Stockholm" --limit 10 --offset 10
+node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
 node src/cli.ts search "sjuksköterska natt" --location Göteborg
 node src/cli.ts search "Stockholm"              # newest ads in a municipality
 node src/cli.ts search "utvecklare" --json
@@ -111,6 +112,10 @@ Similarity is relative, not calibrated; normal output hides scores unless
 results. Ranks are global and the summary shows the range, for example
 `11–20 shown`. Each invocation re-ranks the current database, so a snapshot
 update between pages can shift results.
+
+`--urls` prints one URL per result in rank order, using the apply-first policy
+and the ad page as fallback, and skips results with neither. It is intended for
+pipes and agents and cannot be combined with `--json` or `--explain`.
 
 The occupation hint is the nearest active concept vector. It is shown at 0.55
 and above, and between 0.55 and 0.65 only when at least two results carry that
@@ -147,6 +152,28 @@ node src/cli.ts show 5e4c2e89e89581a53e3d80c5e77660be --json
 `ad_events` records a deletion, `show` names the snapshot and explains that
 ad content is not retained. The command is read-only and writes no
 `stage_runs` row.
+
+## Agent usage
+
+Data goes to stdout and logs go to stderr. `--json` is the stable machine
+contract. `--urls` is a shortcut for a link list.
+
+To open application URLs one at a time, let the agent list them and open each
+with its own browser tool:
+
+```
+node src/cli.ts search "utvecklare i Stockholm" --limit 10 --urls
+# open one url, wait for the user, then the next
+```
+
+When ad ids or the apply/ad distinction are needed:
+
+```
+node src/cli.ts search "utvecklare i Stockholm" --limit 10 --json
+node src/cli.ts show <ad-id>
+```
+
+There is no `open` command; the CLI does not launch a browser.
 
 ## Update
 
