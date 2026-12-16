@@ -25,3 +25,18 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 11. **The shipped evaluation metrics are not guarded by the regular test command.** `package.json` runs `node --test`, while the requirements, skills, and occupations gold scoring tools live under `evaluation/` and are not included in the TypeScript project's `include` list (`tsconfig.json`). A rule or threshold change can pass unit tests while degrading the published precision/recall figures. **Hint:** Add a reproducible, explicitly invoked evaluation check (using synthetic fixtures for CI and the existing gold data only where the local database is available), with documented thresholds and a separate typecheck for evaluation scripts.
 
 12. **Large orchestration functions make failure behavior hard to reason about.** `src/stages/occupations/index.ts` is nearly 1,200 lines and combines candidate SQL, taxonomy refresh, vector persistence, validation, pruning, and run reporting; the full-text and requirements stage indexes similarly mix selection, I/O, and persistence. The existing happy-path tests do not exercise every failure between batch commits. **Hint:** Split orchestration into stage-local components with explicit phase boundaries and test failure/restart behavior at each durable boundary, without moving helpers across stage folders.
+
+## Status
+
+1. **Addressed** — The crawler follows redirects manually, checking each destination's robots policy and host delay before requesting its page. Two-server tests cover blocked and allowed cross-host redirects. Typecheck and all 194 tests pass.
+2. **Pending**
+3. **Pending**
+4. **Pending**
+5. **Pending**
+6. **Pending**
+7. **Pending**
+8. **Pending**
+9. **Pending**
+10. **Pending**
+11. **Pending**
+12. **Pending**

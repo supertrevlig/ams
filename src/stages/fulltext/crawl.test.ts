@@ -232,3 +232,77 @@ test('treats unavailable robots as blocked', async () => {
     },
   );
 });
+
+test('checks a redirected host robots before requesting its page', async () => {
+  let destinationRobotsHits = 0;
+  let destinationPageHits = 0;
+
+  await withServer(
+    (request, response) => {
+      if (request.url === '/robots.txt') {
+        destinationRobotsHits++;
+        response.end('User-agent: *\nDisallow: /private\n');
+      } else {
+        destinationPageHits++;
+        response.setHeader('content-type', 'text/html');
+        response.end(`<html><body>${LONG}</body></html>`);
+      }
+    },
+    async (destination) => {
+      await withServer(
+        (request, response) => {
+          if (request.url === '/robots.txt') {
+            response.end('User-agent: *\n');
+          } else {
+            response.statusCode = 302;
+            response.setHeader('location', `${destination}/private/job`);
+            response.end();
+          }
+        },
+        async (source) => {
+          const crawler = createCrawler({ robots: memoryRobots(), minDelayMs: 1 });
+          const result = await crawler.fetchPage(`${source}/redirect`);
+          assert.equal(result.status, 'blocked');
+          assert.equal(destinationRobotsHits, 1);
+          assert.equal(destinationPageHits, 0);
+        },
+      );
+    },
+  );
+});
+
+test('follows allowed redirects and resolves application links against the final page', async () => {
+  await withServer(
+    (request, response) => {
+      if (request.url === '/robots.txt') {
+        response.end('User-agent: *\n');
+      } else {
+        response.setHeader('content-type', 'text/html');
+        response.end(`<script type="application/ld+json">${JSON.stringify({
+          '@type': 'JobPosting',
+          description: LONG,
+          url: '/apply',
+        })}</script>`);
+      }
+    },
+    async (destination) => {
+      await withServer(
+        (request, response) => {
+          if (request.url === '/robots.txt') {
+            response.end('User-agent: *\n');
+          } else {
+            response.statusCode = 301;
+            response.setHeader('location', `${destination}/jobs/1`);
+            response.end();
+          }
+        },
+        async (source) => {
+          const crawler = createCrawler({ robots: memoryRobots(), minDelayMs: 1 });
+          const result = await crawler.fetchPage(`${source}/redirect`);
+          assert.equal(result.status, 'ok');
+          assert.equal(result.applicationUrl, `${destination}/apply`);
+        },
+      );
+    },
+  );
+});

@@ -6,8 +6,10 @@ const DEFAULT_BACKOFF_MS = 1_000;
 const DEFAULT_MAX_BYTES = 5_000_000;
 const DEFAULT_MIN_DELAY_MS = 1_000;
 const DEFAULT_USER_AGENT = 'ams-pipeline/0.1';
+const MAX_REDIRECTS = 10;
 const MIN_TEXT = 200;
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
 
 export type PageStatus = 'ok' | 'blocked' | 'http_error' | 'empty' | 'parse_error';
 
@@ -469,6 +471,7 @@ export function createCrawler(options: CrawlerOptions): Crawler {
           const response = await onHost(host, minDelayMs, () =>
             fetchImpl(`${origin}/robots.txt`, {
               headers: { 'user-agent': userAgent },
+              redirect: 'manual',
               signal: AbortSignal.timeout(timeoutMs),
             }),
           );
@@ -493,67 +496,90 @@ export function createCrawler(options: CrawlerOptions): Crawler {
 
   async function fetchPage(url: string): Promise<FetchPageResult> {
     const startedAt = Date.now();
-    const parsed = parseHttp(url);
-    if (parsed === null) {
+    let current = parseHttp(url);
+    if (current === null) {
       return failure('http_error', null, Date.now() - startedAt, 'unsupported url');
     }
-    const host = parsed.host.toLowerCase();
-
-    const rules = await robotsFor(host, parsed.origin);
-    if (rules === null) {
-      return failure('blocked', null, Date.now() - startedAt, 'robots unavailable');
-    }
-    if (!isAllowed(rules, parsed.pathname + parsed.search)) {
-      return failure('blocked', null, Date.now() - startedAt, 'robots disallow');
-    }
-
-    const delayMs = Math.max(minDelayMs, rules.crawlDelayMs);
     let response: FetchResponse | null = null;
     let httpStatus: number | null = null;
-    let lastError = 'request failed';
 
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      try {
-        const result = await onHost(host, delayMs, () =>
-          fetchImpl(url, {
-            headers: { 'user-agent': userAgent, accept: 'text/html,application/xhtml+xml' },
-            redirect: 'follow',
-            signal: AbortSignal.timeout(timeoutMs),
-          }),
-        );
-        httpStatus = result.status;
-        if (result.status === 200) {
-          response = result;
-          break;
-        }
-        if (!RETRYABLE_STATUS.has(result.status)) {
-          return failure(
-            'http_error',
-            result.status,
-            Date.now() - startedAt,
-            `HTTP ${result.status}`,
-          );
-        }
-        lastError = `HTTP ${result.status}`;
-      } catch (error) {
-        lastError = message(error);
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      const host = current.host.toLowerCase();
+      const rules = await robotsFor(host, current.origin);
+      if (rules === null) {
+        return failure('blocked', httpStatus, Date.now() - startedAt, 'robots unavailable');
       }
-      if (attempt + 1 < attempts) {
-        const factor = (attempt + 1) * (attempt + 1);
-        await sleep(backoffMs * factor);
+      if (!isAllowed(rules, current.pathname + current.search)) {
+        return failure('blocked', httpStatus, Date.now() - startedAt, 'robots disallow');
+      }
+
+      const delayMs = Math.max(minDelayMs, rules.crawlDelayMs);
+      const requestUrl = current.href;
+      let lastError = 'request failed';
+      response = null;
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        try {
+          const result = await onHost(host, delayMs, () =>
+            fetchImpl(requestUrl, {
+              headers: { 'user-agent': userAgent, accept: 'text/html,application/xhtml+xml' },
+              redirect: 'manual',
+              signal: AbortSignal.timeout(timeoutMs),
+            }),
+          );
+          httpStatus = result.status;
+          if (result.status === 200 || REDIRECT_STATUS.has(result.status)) {
+            response = result;
+            break;
+          }
+          if (!RETRYABLE_STATUS.has(result.status)) {
+            await result.body?.cancel();
+            return failure(
+              'http_error',
+              result.status,
+              Date.now() - startedAt,
+              `HTTP ${result.status}`,
+            );
+          }
+          lastError = `HTTP ${result.status}`;
+          await result.body?.cancel();
+        } catch (error) {
+          lastError = message(error);
+        }
+        if (attempt + 1 < attempts) {
+          const factor = (attempt + 1) * (attempt + 1);
+          await sleep(backoffMs * factor);
+        }
+      }
+
+      if (response === null) {
+        return failure('http_error', httpStatus, Date.now() - startedAt, lastError);
+      }
+      if (response.status === 200) {
+        break;
+      }
+
+      const location = response.headers.get('location');
+      await response.body?.cancel();
+      if (location === null) {
+        return failure('http_error', response.status, Date.now() - startedAt, 'redirect without location');
+      }
+      if (hop === MAX_REDIRECTS) {
+        return failure('http_error', response.status, Date.now() - startedAt, 'too many redirects');
+      }
+      let next: URL | null;
+      try {
+        next = parseHttp(new URL(location, current).href);
+      } catch {
+        next = null;
+      }
+      current = next;
+      if (current === null) {
+        return failure('http_error', response.status, Date.now() - startedAt, 'unsupported redirect url');
       }
     }
 
     if (response === null) {
-      return failure('http_error', httpStatus, Date.now() - startedAt, lastError);
-    }
-
-    const finalUrl = new URL(response.url);
-    if (finalUrl.host.toLowerCase() !== host) {
-      const finalRules = await robotsFor(finalUrl.host.toLowerCase(), finalUrl.origin);
-      if (finalRules === null || !isAllowed(finalRules, finalUrl.pathname + finalUrl.search)) {
-        return failure('blocked', response.status, Date.now() - startedAt, 'robots disallow (redirect)');
-      }
+      return failure('http_error', httpStatus, Date.now() - startedAt, 'too many redirects');
     }
 
     const contentType = response.headers.get('content-type') ?? '';
@@ -589,7 +615,7 @@ export function createCrawler(options: CrawlerOptions): Crawler {
       lang: page.lang,
       headline: page.headline,
       employerName: page.employerName,
-      applicationUrl: normalizeHttpUrl(page.applicationUrl, url),
+      applicationUrl: normalizeHttpUrl(page.applicationUrl, current.href),
       bytes: body.bytes,
       durationMs: Date.now() - startedAt,
       error: null,
