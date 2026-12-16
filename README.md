@@ -511,7 +511,8 @@ One row per live ad. `status IS NULL` means no document has been resolved yet.
 Statuses:
 
 - `ok` — full text stored.
-- `removed` — the API says the ad expired; only `brief_description` remains.
+- `removed` — the API marks the ad removed or returns 404; only
+  `brief_description` remains.
 - `blocked` — robots.txt disallows the page, or robots was unavailable.
 - `http_error` — non-2xx, timeout, oversized body, or unexpected content type.
 - `empty` — extraction produced under 200 characters.

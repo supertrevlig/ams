@@ -143,6 +143,9 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         if (response.status === 200) {
           return parseSuccess(platsbankenId, body, Date.now() - startedAt);
         }
+        if (response.status === 404) {
+          return failure(platsbankenId, 'removed', 404, Date.now() - startedAt, 'HTTP 404');
+        }
         if (!RETRYABLE_STATUS.has(response.status)) {
           return failure(
             platsbankenId,

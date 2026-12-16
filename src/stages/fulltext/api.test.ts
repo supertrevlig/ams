@@ -71,7 +71,7 @@ test('maps ok, removed, missing and malformed ads', async () => {
       );
 
       const missing = await client.fetchAd('333');
-      assert.equal(missing.status, 'http_error');
+      assert.equal(missing.status, 'removed');
       assert.equal(missing.httpStatus, 404);
       assert.equal(missing.error, 'HTTP 404');
 

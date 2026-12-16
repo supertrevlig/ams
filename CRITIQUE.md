@@ -33,7 +33,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 3. **Addressed** — The occupation taxonomy client now rejects a full final page at its page limit rather than returning a partial catalog. Tests cover full and short final pages with a small page limit.
 4. **Addressed** — Concept vectors are staged in batches and replace the published vectors and refresh metadata in one transaction. A database-backed test fails after the first staged batch, verifies the previous vectors and metadata remain available, and retries successfully.
 5. **Addressed** — Unsupported ads persist a terminal per-ad resolution tied to `resolution_hash` (migration 012), exposed through `ad_documents`. Tests cover unchanged reruns, an input change that becomes crawlable, and a later change back to unsupported.
-6. **Pending**
+6. **Addressed** — Per-ad API 404s are stored as terminal `removed` documents (preserving HTTP 404). Tests verify the client classification and that unchanged stage reruns do not request the ad again, while a changed resolution hash or `--refresh` does.
 7. **Pending**
 8. **Pending**
 9. **Pending**

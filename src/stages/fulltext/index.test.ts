@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { openDb } from '../../db.ts';
 import type { StageReport } from '../../log.ts';
+import { createApiClient } from './api.ts';
 import type { FetchAdResult } from './api.ts';
 import type { FetchPageResult } from './crawl.ts';
 import { execute, type FulltextDeps } from './index.ts';
@@ -451,6 +452,78 @@ test('persists unsupported resolutions until the input changes', async () => {
     } finally {
       final.close();
     }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
+test('does not repeat an API 404 until resolution changes or refresh is requested', async () => {
+  const env = await makeEnv();
+  try {
+    const db = await openDb({ path: env.dbPath });
+    try {
+      await db.connection.run(`
+        INSERT INTO ingest_ads
+          (id, url, canonical_hash, resolution_hash, first_seen_snapshot, last_seen_snapshot)
+        VALUES ('ad-missing', 'https://arbetsformedlingen.se/platsbanken/annonser/404',
+                'h1', 'r1', DATE '2026-12-14', DATE '2026-12-14')
+      `);
+    } finally {
+      db.close();
+    }
+
+    let requests = 0;
+    const api = createApiClient({
+      attempts: 1,
+      fetchImpl: (async () => {
+        requests++;
+        return new Response('not found', { status: 404 });
+      }) as typeof fetch,
+    });
+    const pages = fakePages();
+    const runDeps: FulltextDeps = {
+      ...deps(env, fakeApi(), pages),
+      fetchAd: api.fetchAd,
+    };
+    const options = { date: '2026-12-15', dryRun: false };
+    const first = await execute(options, runDeps);
+    assert.equal(first.records, 1);
+    assert.equal(first.rejected, 0);
+    assert.equal(requests, 1);
+    assert.equal(pages.calls(), 0);
+
+    const check = await openDb({ path: env.dbPath });
+    try {
+      const row = await check.connection.runAndReadAll(`
+        SELECT status, http_status, error FROM ad_documents WHERE ad_id = 'ad-missing'
+      `);
+      assert.deepEqual(row.getRows(), [['removed', 404, 'HTTP 404']]);
+      const attempts = await check.connection.runAndReadAll(`
+        SELECT status, http_status FROM fulltext_fetches
+      `);
+      assert.deepEqual(attempts.getRows(), [['removed', 404]]);
+    } finally {
+      check.close();
+    }
+
+    const cached = await execute(options, runDeps);
+    assert.equal(cached.records, 0);
+    assert.equal(requests, 1);
+
+    const changedDb = await openDb({ path: env.dbPath });
+    try {
+      await changedDb.connection.run(`
+        UPDATE ingest_ads SET resolution_hash = 'r2' WHERE id = 'ad-missing'
+      `);
+    } finally {
+      changedDb.close();
+    }
+    const changed = await execute(options, runDeps);
+    assert.equal(changed.records, 1);
+    assert.equal(requests, 2);
+
+    await execute({ ...options, refresh: true }, runDeps);
+    assert.equal(requests, 3);
   } finally {
     await rm(env.dir, { recursive: true, force: true });
   }
