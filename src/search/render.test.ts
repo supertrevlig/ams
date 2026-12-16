@@ -6,6 +6,7 @@ import {
   renderText,
   renderUrls,
   truncateSnippet,
+  wrapSnippet,
   type SearchResult,
 } from './render.ts';
 
@@ -48,6 +49,11 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         url: 'https://example.test/a',
         application_url: 'https://apply.test/a',
         snippet: 'Bygg API:er i TypeScript.',
+        requirements: {
+          required: ['3 års erfarenhet', 'TypeScript, programmeringsspråk'],
+          preferred: ['Docker, container-plattform'],
+          optional: ['React'],
+        },
       },
       {
         rank: 2,
@@ -69,6 +75,11 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         url: 'https://example.test/b',
         application_url: null,
         snippet: 'Systemutvecklare sökes.',
+        requirements: {
+          required: null,
+          preferred: [],
+          optional: [],
+        },
       },
     ],
     hint: {
@@ -95,16 +106,42 @@ test('hides the score and shows the hint in normal output', () => {
   const text = renderText(result(), { explain: false });
   assert.match(text, /Backend-utvecklare/);
   assert.match(text, /Acme AB/);
-  assert.match(text, /apply  https:\/\/apply\.test\/a/);
-  assert.match(text, /ad     https:\/\/example\.test\/a/);
-  assert.match(text, /id     a/);
+  assert.match(text, /     apply      https:\/\/apply\.test\/a/);
+  assert.match(text, /     ad         https:\/\/example\.test\/a/);
+  assert.match(text, /     id         a/);
   assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
   assert.doesNotMatch(text, /0\.712/);
+});
+
+test('prints each result field on its own row', () => {
+  const text = renderText(result(), { explain: false });
+  assert.match(text, /^  1  title      Backend-utvecklare$/m);
+  assert.match(text, /     employer   Acme AB/);
+  assert.match(text, /     location   Stockholm/);
+  assert.match(text, /     type       Vanlig anställning/);
+  assert.match(text, /     posted     2026-12-10/);
+  assert.match(text, /     deadline   2027-01-09/);
+  assert.doesNotMatch(text, /Acme AB · Stockholm/);
+  assert.doesNotMatch(text, /Publicerad/);
+});
+
+test('renders fixed required, preferred and optional rows without shortening', () => {
+  const text = renderText(result(), { explain: false });
+  assert.match(
+    text,
+    /     required   3 års erfarenhet\n                TypeScript, programmeringsspråk/,
+  );
+  assert.match(text, /     preferred  Docker, container-plattform/);
+  assert.match(text, /     optional   React/);
+  assert.match(text, /     required   unknown/);
+  assert.match(text, /     preferred  —/);
+  assert.match(text, /     optional   —/);
 });
 
 test('shows scores, model and timings under --explain', () => {
   const text = renderText(result(), { explain: true });
   assert.match(text, /0\.712/);
+  assert.match(text, /^  1  0\.712  title      Backend-utvecklare$/m);
   assert.match(text, /Xenova\/bge-m3 · 1024d · cuda/);
   assert.match(text, /timing   model 2\.1 s/);
   assert.match(text, /0\.61/);
@@ -143,15 +180,15 @@ test('shows one link when the apply url equals the ad url', () => {
     ],
   });
   const text = renderText(same, { explain: false });
-  assert.match(text, /apply  https:\/\/example\.test\/a/);
-  assert.doesNotMatch(text, /ad     https:\/\/example\.test\/a/);
+  assert.match(text, /     apply      https:\/\/example\.test\/a/);
+  assert.doesNotMatch(text, /     ad         https:\/\/example\.test\/a/);
 
   const missing = result({
     results: [{ ...result().results[0], application_url: null }],
   });
   const missingText = renderText(missing, { explain: false });
-  assert.doesNotMatch(missingText, /apply  /);
-  assert.match(missingText, /ad     https:\/\/example\.test\/a/);
+  assert.doesNotMatch(missingText, /     apply      /);
+  assert.match(missingText, /     ad         https:\/\/example\.test\/a/);
 });
 
 test('paginates ranks and the shown range', () => {
@@ -164,8 +201,8 @@ test('paginates ranks and the shown range', () => {
   });
   const text = renderText(page, { explain: false });
   assert.match(text, /3,394 candidates · 11–12 shown/);
-  assert.match(text, / 11  Backend-utvecklare/);
-  assert.match(text, / 12  Systemutvecklare/);
+  assert.match(text, / 11  title      Backend-utvecklare/);
+  assert.match(text, / 12  title      Systemutvecklare/);
   assert.doesNotMatch(text, /hint/);
   assert.match(renderText(page, { explain: true }), /hint/);
 });
@@ -208,6 +245,16 @@ test('renders a stable JSON payload without the internal address count', () => {
   assert.equal(results[0].score, 0.712);
   assert.equal(results[0].application_url, 'https://apply.test/a');
   assert.equal('address_count' in results[0], false);
+  assert.deepEqual(results[0].requirements, {
+    required: ['3 års erfarenhet', 'TypeScript, programmeringsspråk'],
+    preferred: ['Docker, container-plattform'],
+    optional: ['React'],
+  });
+  assert.deepEqual(results[1].requirements, {
+    required: null,
+    preferred: [],
+    optional: [],
+  });
 });
 
 test('renders skill and requirement filters', () => {
@@ -244,6 +291,37 @@ test('renders skill and requirement filters', () => {
   assert.equal(json.query.includeUnknownRequirements, true);
 });
 
+test('wraps the snippet into a labeled 80-column block', () => {
+  const sentence = Array.from(
+    { length: 30 },
+    (_, index) => `word${String(index).padStart(2, '0')}`,
+  ).join(' ');
+  const wrapped = result({
+    results: [{ ...result().results[0], snippet: sentence }],
+  });
+  const text = renderText(wrapped, { explain: false });
+  const allLines = text.split('\n');
+  const start = allLines.findIndex((line) => /^     text       word\d\d/.test(line));
+  assert.ok(start >= 0);
+  const snippetLines = allLines.slice(start);
+  assert.ok(snippetLines.length > 1);
+  for (const [index, line] of snippetLines.entries()) {
+    assert.ok(line.length <= 80, `line is ${line.length} columns: ${line}`);
+    assert.ok(
+      index === 0 ? line.startsWith('     text       ') : line.startsWith('                '),
+    );
+  }
+  assert.equal(
+    snippetLines.map((line) => line.slice(16)).join(' '),
+    truncateSnippet(sentence),
+  );
+  assert.deepEqual(wrapSnippet('x'.repeat(160)), [
+    'x'.repeat(64),
+    'x'.repeat(64),
+    'x'.repeat(32),
+  ]);
+});
+
 test('truncates snippets at a word boundary', () => {
   assert.equal(truncateSnippet('  a\n\n b  '), 'a b');
   assert.equal(truncateSnippet(null), null);
@@ -252,4 +330,7 @@ test('truncates snippets at a word boundary', () => {
   assert.ok(cut !== null && cut.endsWith('…'));
   assert.ok(cut !== null && cut.length <= 21);
   assert.ok(cut !== null && !cut.startsWith(' word'));
+
+  const capped = truncateSnippet('x'.repeat(500));
+  assert.equal(capped, `${'x'.repeat(400)}…`);
 });

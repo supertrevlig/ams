@@ -9,6 +9,12 @@ export interface OccupationInfo {
   ssyk_lvl4: string | null;
 }
 
+export interface AdRequirements {
+  required: string[] | null;
+  preferred: string[] | null;
+  optional: string[] | null;
+}
+
 export interface AdResult {
   rank: number;
   score: number | null;
@@ -25,6 +31,7 @@ export interface AdResult {
   url: string | null;
   application_url: string | null;
   snippet: string | null;
+  requirements: AdRequirements;
 }
 
 export interface Hint extends OccupationInfo {
@@ -324,18 +331,164 @@ export async function searchAds(
       url: nullableText(row.url),
       application_url: null,
       snippet: nullableText(row.snippet),
+      requirements: { required: null, preferred: null, optional: null },
     };
   });
 
-  const applicationUrls = await loadApplicationUrls(
-    connection,
-    results.map((result) => result.ad_id),
-  );
+  const resultIds = results.map((result) => result.ad_id);
+  const applicationUrls = await loadApplicationUrls(connection, resultIds);
   for (const result of results) {
     result.application_url = applicationUrls.get(result.ad_id) ?? null;
   }
 
+  const requirements = await loadRequirements(connection, resultIds);
+  for (const result of results) {
+    result.requirements = requirements.get(result.ad_id) ?? {
+      required: null,
+      preferred: null,
+      optional: null,
+    };
+  }
+
   return { candidates, results };
+}
+
+function parseJson(value: unknown): unknown {
+  if (typeof value !== 'string') {
+    return value ?? null;
+  }
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return null;
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return value;
+  }
+}
+
+function arrayItems(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    Array.isArray((value as { items?: unknown }).items)
+  ) {
+    return (value as { items: unknown[] }).items;
+  }
+  return [];
+}
+
+function requirementValues(value: unknown): string[] {
+  const values: string[] = [];
+  for (const item of arrayItems(parseJson(value))) {
+    if (item === null || typeof item !== 'object') {
+      continue;
+    }
+    const text = (item as Record<string, unknown>).value;
+    if (typeof text === 'string' && text !== '') {
+      values.push(text);
+    }
+  }
+  return values;
+}
+
+function mergeValues(...lists: readonly (readonly string[])[]): string[] {
+  const seen = new Set<string>();
+  const values: string[] = [];
+  for (const list of lists) {
+    for (const value of list) {
+      if (!seen.has(value)) {
+        seen.add(value);
+        values.push(value);
+      }
+    }
+  }
+  return values;
+}
+
+interface RequirementRow {
+  stated: boolean;
+  required: string[];
+  preferred: string[];
+}
+
+interface SkillBuckets {
+  required: string[];
+  preferred: string[];
+  optional: string[];
+}
+
+async function loadRequirements(
+  connection: DuckDBConnection,
+  ids: readonly string[],
+): Promise<Map<string, AdRequirements>> {
+  const summaries = new Map<string, AdRequirements>();
+  if (ids.length === 0) {
+    return summaries;
+  }
+  const idList = listValue(ids);
+  const requirementReader = await connection.runAndReadAll(
+    `SELECT ad_id, requirements_stated, required_items, preferred_items
+     FROM ad_requirements
+     WHERE ad_id IN (SELECT unnest($ids))`,
+    { ids: idList },
+  );
+  const requirements = new Map<string, RequirementRow>();
+  for (const [adId, stated, requiredItems, preferredItems] of requirementReader.getRows()) {
+    requirements.set(String(adId), {
+      stated: stated === true,
+      required: requirementValues(requiredItems),
+      preferred: requirementValues(preferredItems),
+    });
+  }
+
+  const skillReader = await connection.runAndReadAll(
+    `SELECT ad_id, skill_label, status
+     FROM ad_skills
+     WHERE ad_id IN (SELECT unnest($ids))
+     ORDER BY ad_id, skill_label`,
+    { ids: idList },
+  );
+  const skills = new Map<string, SkillBuckets>();
+  for (const [adId, label, status] of skillReader.getRows()) {
+    if (label === null || label === undefined) {
+      continue;
+    }
+    const id = String(adId);
+    let buckets = skills.get(id);
+    if (buckets === undefined) {
+      buckets = { required: [], preferred: [], optional: [] };
+      skills.set(id, buckets);
+    }
+    const text = String(label);
+    if (status === 'required') {
+      buckets.required.push(text);
+    } else if (status === 'preferred') {
+      buckets.preferred.push(text);
+    } else if (status === 'mentioned') {
+      buckets.optional.push(text);
+    }
+  }
+
+  for (const id of ids) {
+    const row = requirements.get(id);
+    const buckets = skills.get(id);
+    const required = mergeValues(row?.required ?? [], buckets?.required ?? []);
+    const preferred = mergeValues(row?.preferred ?? [], buckets?.preferred ?? []);
+    const optional = mergeValues(buckets?.optional ?? []);
+    const known = row !== undefined && row.stated;
+    summaries.set(id, {
+      required: required.length > 0 ? required : known ? [] : null,
+      preferred: preferred.length > 0 ? preferred : known ? [] : null,
+      optional: optional.length > 0 ? optional : known ? [] : null,
+    });
+  }
+
+  return summaries;
 }
 
 async function loadApplicationUrls(

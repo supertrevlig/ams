@@ -200,9 +200,22 @@ apply urls fall back to the ad page. Scheme-less source values such as
 object includes `skills`, `entryLevel`, `maxExperience` and
 `includeUnknownRequirements`. Each result has `rank`, `score`, `ad_id`,
 `headline`, `employer_name`, `municipality`, `region`, `occupation`,
-`employment_type`, `date_posted`, `deadline`, `url` and `snippet`.
+`employment_type`, `date_posted`, `deadline`, `url`, `snippet` and
+`requirements`.
 
-Each text result prints the ad id. Use it with `show` for the full record.
+`requirements` is `{ required, preferred, optional }`. Each value is an array
+of full requirement item values and skill labels, or `null` when requirements
+are unknown (no `ad_requirements` row, or `requirements_stated=false`).
+`required` combines `required_items` with `required` skills, `preferred`
+combines `preferred_items` with `preferred` skills, and `optional` lists
+`mentioned` skills. An empty array means extraction found nothing in that
+category.
+
+Each text result prints the ad id followed by three fixed rows:
+`required`, `preferred` and `optional`. `unknown` means the JSON null above;
+`—` means an empty array. Values keep their full labels without truncation and
+are printed one per row, with continuation rows aligned to the value column.
+Use the id with `show` for the full record.
 
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration

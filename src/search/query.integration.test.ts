@@ -106,6 +106,11 @@ test('searches through the published views created by all migrations', async () 
     assert.deepEqual(result.results[0].occupation, {
       concept_id: 'developer-concept', name: 'Systemutvecklare', ssyk_lvl4: '2512',
     });
+    assert.deepEqual(result.results[0].requirements, {
+      required: ['Java, programmeringsspråk'],
+      preferred: [],
+      optional: [],
+    });
     assert.ok(result.results[0].score !== null && result.results[0].score > 0.99);
 
     const raw = await searchAds(db.connection, {

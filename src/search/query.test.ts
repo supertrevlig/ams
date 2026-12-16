@@ -59,7 +59,9 @@ await run(`
   );
   CREATE TABLE ad_skills (
     ad_id VARCHAR,
-    skill_id VARCHAR
+    skill_id VARCHAR,
+    skill_label VARCHAR,
+    status VARCHAR
   );
   CREATE TABLE ad_requirements (
     ad_id VARCHAR,
@@ -67,7 +69,9 @@ await run(`
     entry_level BOOLEAN,
     entry_level_confidence DOUBLE,
     experience_required BOOLEAN,
-    experience_min_years INTEGER
+    experience_min_years INTEGER,
+    required_items JSON,
+    preferred_items JSON
   );
   CREATE TABLE skill_concepts (
     concept_id VARCHAR,
@@ -158,17 +162,22 @@ await run(`
     ('b', 'https://apply.test/b');
 
   INSERT INTO ad_skills VALUES
-    ('a', 'java'),
-    ('b', 'python'),
-    ('c', 'java'),
-    ('h', 'go');
+    ('a', 'java', 'Java, programmeringsspråk', 'required'),
+    ('a', 'python', 'Python, programmeringsspråk', 'preferred'),
+    ('a', 'go', 'Go, programmeringsspråk', 'mentioned'),
+    ('b', 'python', 'Python, programmeringsspråk', 'required'),
+    ('c', 'java', 'Java, programmeringsspråk', 'required'),
+    ('h', 'go', 'Go, programmeringsspråk', 'required');
 
   INSERT INTO ad_requirements VALUES
-    ('a', true, true, 0.9, false, NULL),
-    ('b', true, false, 0.0, true, 5),
-    ('c', false, false, 0.0, NULL, NULL),
-    ('g', false, false, 0.0, NULL, NULL),
-    ('h', true, true, 0.6, NULL, NULL);
+    ('a', true, true, 0.9, false, NULL,
+      '[{"category":"experience","value":"3 års erfarenhet"},{"category":"education","value":"högskoleutbildning"}]',
+      '[{"category":"license","value":"körkort B"}]'),
+    ('b', true, false, 0.0, true, 5,
+      '[{"category":"experience","value":"5 års erfarenhet"}]', '[]'),
+    ('c', false, false, 0.0, NULL, NULL, '[]', '[]'),
+    ('g', false, false, 0.0, NULL, NULL, '[]', '[]'),
+    ('h', true, true, 0.6, NULL, NULL, '[]', '[]');
 
   INSERT INTO skill_concepts VALUES
     ('java', 'Java, programmeringsspråk', false),
@@ -245,6 +254,25 @@ test('ranks live Stockholm ads by similarity, then date', async () => {
   });
   const ad = results.find((result) => result.ad_id === 'a');
   assert.equal(ad?.application_url, 'https://www.apply.test/job');
+});
+
+test('loads required, preferred and optional requirements and skills', async () => {
+  const { results } = await searchAds(connection, params());
+  const summaries = new Map(results.map((result) => [result.ad_id, result.requirements]));
+  assert.deepEqual(summaries.get('a'), {
+    required: [
+      '3 års erfarenhet',
+      'högskoleutbildning',
+      'Java, programmeringsspråk',
+    ],
+    preferred: ['körkort B', 'Python, programmeringsspråk'],
+    optional: ['Go, programmeringsspråk'],
+  });
+  assert.deepEqual(summaries.get('g'), {
+    required: null,
+    preferred: null,
+    optional: null,
+  });
 });
 
 test('includes expired ads only when asked', async () => {

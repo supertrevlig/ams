@@ -43,7 +43,7 @@ function duration(ms: number): string {
   return `${ms} ms`;
 }
 
-export function truncateSnippet(value: string | null, max = 180): string | null {
+export function truncateSnippet(value: string | null, max = 400): string | null {
   if (value === null) {
     return null;
   }
@@ -130,40 +130,101 @@ function hintLine(result: SearchResult, explain: boolean): string | null {
   return `hint     ${hint.name}${ssyk}${score}`;
 }
 
+const CONTINUATION_INDENT = '     ';
+const FIELD_LABEL_WIDTH = 11;
+const VALUE_INDENT = `${CONTINUATION_INDENT}${' '.repeat(FIELD_LABEL_WIDTH)}`;
+const SNIPPET_COLUMNS = 80;
+const SNIPPET_WIDTH = SNIPPET_COLUMNS - VALUE_INDENT.length;
+
+function fieldLine(name: string, value: string): string {
+  return `${CONTINUATION_INDENT}${name.padEnd(FIELD_LABEL_WIDTH)}${value}`;
+}
+
+export function wrapSnippet(value: string, width = SNIPPET_WIDTH): string[] {
+  const words = value.split(/\s+/).filter((word) => word !== '');
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    if (word.length > width) {
+      if (current !== '') {
+        lines.push(current);
+        current = '';
+      }
+      for (let offset = 0; offset < word.length; offset += width) {
+        const chunk = word.slice(offset, offset + width);
+        if (offset + width < word.length) {
+          lines.push(chunk);
+        } else {
+          current = chunk;
+        }
+      }
+    } else if (current === '') {
+      current = word;
+    } else if (current.length + 1 + word.length <= width) {
+      current += ` ${word}`;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current !== '') {
+    lines.push(current);
+  }
+  return lines;
+}
+
 function renderResult(result: AdResult, explain: boolean): string[] {
   const lines: string[] = [];
   const score = explain && result.score !== null ? `  ${result.score.toFixed(3)}` : '';
-  lines.push(` ${String(result.rank).padStart(2)}${score}  ${result.headline ?? '(ingen rubrik)'}`);
+  lines.push(
+    ` ${String(result.rank).padStart(2)}${score}  ${'title'.padEnd(FIELD_LABEL_WIDTH)}${result.headline ?? '(ingen rubrik)'}`,
+  );
 
-  const details = [result.employer_name ?? 'Okänd arbetsgivare', location(result)];
+  lines.push(fieldLine('employer', result.employer_name ?? 'Okänd arbetsgivare'));
+  lines.push(fieldLine('location', location(result)));
   if (result.employment_type !== null && result.employment_type !== '') {
-    details.push(result.employment_type);
+    lines.push(fieldLine('type', result.employment_type));
   }
-  lines.push(`    ${details.join(' · ')}`);
-
-  const dates: string[] = [];
   if (result.date_posted !== null) {
-    dates.push(`Publicerad ${result.date_posted}`);
+    lines.push(fieldLine('posted', result.date_posted));
   }
   if (result.deadline !== null) {
-    dates.push(`Sista ansökan ${result.deadline}`);
-  }
-  if (dates.length > 0) {
-    lines.push(`    ${dates.join(' · ')}`);
+    lines.push(fieldLine('deadline', result.deadline));
   }
 
   const links = displayLinks(result.url, result.application_url);
   if (links.apply !== null) {
-    lines.push(`    apply  ${links.apply}`);
+    lines.push(fieldLine('apply', links.apply));
   }
   if (links.ad !== null) {
-    lines.push(`    ad     ${links.ad}`);
+    lines.push(fieldLine('ad', links.ad));
   }
-  lines.push(`    id     ${result.ad_id}`);
+  lines.push(fieldLine('id', result.ad_id));
+
+  for (const category of ['required', 'preferred', 'optional'] as const) {
+    const values = result.requirements[category];
+    if (values === null) {
+      lines.push(fieldLine(category, 'unknown'));
+    } else if (values.length === 0) {
+      lines.push(fieldLine(category, '—'));
+    } else {
+      lines.push(fieldLine(category, values[0]));
+      for (let index = 1; index < values.length; index += 1) {
+        lines.push(`${VALUE_INDENT}${values[index]}`);
+      }
+    }
+  }
 
   const snippet = truncateSnippet(result.snippet);
   if (snippet !== null) {
-    lines.push(`    ${snippet}`);
+    const wrapped = wrapSnippet(snippet);
+    for (let index = 0; index < wrapped.length; index += 1) {
+      lines.push(
+        index === 0
+          ? fieldLine('text', wrapped[index])
+          : `${VALUE_INDENT}${wrapped[index]}`,
+      );
+    }
   }
   return lines;
 }
@@ -275,6 +336,7 @@ export function renderJson(result: SearchResult): string {
       url: row.url,
       application_url: row.application_url,
       snippet: truncateSnippet(row.snippet),
+      requirements: row.requirements,
     })),
   };
   return JSON.stringify(payload, null, 2);
