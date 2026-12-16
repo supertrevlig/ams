@@ -35,7 +35,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 5. **Addressed** — Unsupported ads persist a terminal per-ad resolution tied to `resolution_hash` (migration 012), exposed through `ad_documents`. Tests cover unchanged reruns, an input change that becomes crawlable, and a later change back to unsupported.
 6. **Addressed** — Per-ad API 404s are stored as terminal `removed` documents (preserving HTTP 404). Tests verify the client classification and that unchanged stage reruns do not request the ad again, while a changed resolution hash or `--refresh` does.
 7. **Addressed** — The API client and crawler use the same 200-character minimum for successful plain text. API tests cover 199 and 200 characters and preserve the `removed` classification for short descriptions.
-8. **Pending**
+8. **Addressed** — Ingest validates required source fields and nested objects in SQL before applying the delta. Synthetic missing-field and malformed-shape tests assert that a failed load leaves current ads, events and successful run records unchanged.
 9. **Pending**
 10. **Pending**
 11. **Pending**

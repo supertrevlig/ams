@@ -27,8 +27,9 @@ export async function applySnapshot(
   dryRun: boolean,
   startedAt: Date,
 ): Promise<ApplyResult> {
-  const [loadSql, deltaSql] = await Promise.all([
+  const [loadSql, validateSql, deltaSql] = await Promise.all([
     readFile(path.join(import.meta.dirname, 'load.sql'), 'utf8'),
+    readFile(path.join(import.meta.dirname, 'validate.sql'), 'utf8'),
     readFile(path.join(import.meta.dirname, 'delta.sql'), 'utf8'),
   ]);
 
@@ -39,6 +40,11 @@ export async function applySnapshot(
     await connection.run(loadSql, { path: jsonlPath });
     const staged = await connection.runAndReadAll('SELECT count(*) FROM staging');
     result.records = Number(staged.getRows()[0][0]);
+    const invalid = await connection.runAndReadAll(validateSql);
+    const first = invalid.getRows()[0];
+    if (first !== undefined) {
+      throw new Error(`invalid snapshot record ${String(first[0] ?? '<missing id>')}: ${String(first[1])}`);
+    }
 
     const watermarkReader = await connection.runAndReadAll(
       'SELECT coalesce(max(rowid), -1) FROM ingest_ad_events',

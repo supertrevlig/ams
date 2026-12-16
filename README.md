@@ -286,6 +286,11 @@ Properties that shape downstream work:
 - 867 of 41,532 records have no `application_deadline`; 5 have no employer name;
   19,136 have an empty `workplace_addresses`.
 - `occupation` and `text_enrichments_results` are polymorphic JSON.
+- Ingest validates `id`, `firstSeen`, `isValid`, `brief_description`,
+  `sourceLinks` (including link values), `workplace_addresses`, and the title,
+  URL and posting date in `originalJobPosting` before rebuilding current state.
+  Missing or malformed required fields roll back the snapshot; employer details,
+  deadlines and occupation data may be absent.
 - `https://jobsearch.api.jobtechdev.se/ad/<id>` returns one full Platsbanken ad.
   It is a per-ad lookup, not a bulk feed; never ingest a dataset through it.
 - The JobSearch API drops an ad after its `valid_through`, so expired ads keep

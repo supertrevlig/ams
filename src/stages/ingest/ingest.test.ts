@@ -129,6 +129,58 @@ test('loads fixture edge cases into ads', async () => {
   });
 });
 
+test('rejects missing required and malformed nested fields without changing current state', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'ams-ingest-invalid-'));
+  try {
+    const records = (await readFile(FIXTURE, 'utf8'))
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as FixtureAd);
+    const cases: Array<{ field: string | null; mutate: (ad: FixtureAd) => void }> = [
+      { field: 'id', mutate: (ad) => { delete ad.id; } },
+      { field: 'firstSeen', mutate: (ad) => { delete ad.firstSeen; } },
+      { field: 'isValid', mutate: (ad) => { delete ad.isValid; } },
+      { field: 'brief_description', mutate: (ad) => { delete ad.brief_description; } },
+      { field: 'sourceLinks', mutate: (ad) => { delete ad.sourceLinks; } },
+      { field: 'sourceLinks[].link', mutate: (ad) => { ad.sourceLinks = [{ displayName: 'missing link' }]; } },
+      { field: 'workplace_addresses', mutate: (ad) => { delete ad.workplace_addresses; } },
+      { field: 'originalJobPosting', mutate: (ad) => { delete ad.originalJobPosting; } },
+      { field: 'originalJobPosting.title', mutate: (ad) => { delete ad.originalJobPosting.title; } },
+      { field: 'originalJobPosting.url', mutate: (ad) => { delete ad.originalJobPosting.url; } },
+      { field: 'originalJobPosting.datePosted', mutate: (ad) => { delete ad.originalJobPosting.datePosted; } },
+      { field: null, mutate: (ad) => { ad.originalJobPosting = ['invalid object']; } },
+      { field: null, mutate: (ad) => { ad.sourceLinks = { link: 'invalid array' }; } },
+    ];
+    await withConnection(async (connection) => {
+      await applySnapshot(connection, FIXTURE, DAY_ONE, false, new Date());
+      for (const { field, mutate } of cases) {
+        const changed = structuredClone(records);
+        mutate(changed[0]);
+        const file = path.join(dir, 'invalid.jsonl');
+        await writeFile(file, changed.map((ad) => JSON.stringify(ad)).join('\n') + '\n');
+        if (field === null) {
+          await assert.rejects(applySnapshot(connection, file, DAY_TWO, false, new Date()));
+        } else {
+          await assert.rejects(
+            applySnapshot(connection, file, DAY_TWO, false, new Date()),
+            (error: unknown) => error instanceof Error && error.message.includes(`: ${field}`),
+            field,
+          );
+        }
+        assert.equal(Number((await one(connection, 'SELECT count(*) FROM ads'))[0]), 20);
+        assert.equal(Number((await one(connection, 'SELECT count(*) FROM ad_events'))[0]), 20);
+        assert.equal(Number((await one(connection, 'SELECT count(*) FROM stage_runs'))[0]), 1);
+        assert.equal(
+          (await one(connection, "SELECT last_seen_snapshot::VARCHAR FROM ads WHERE id = 'fixture-0001'"))[0],
+          DAY_ONE,
+        );
+      }
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('reapplying the same snapshot emits no events', async () => {
   await withConnection(async (connection) => {
     await applySnapshot(connection, FIXTURE, DAY_ONE, false, new Date());
