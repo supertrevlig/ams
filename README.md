@@ -171,6 +171,9 @@ Each text result prints the ad id. Use it with `show` for the full record.
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
 006 publishes `occupation_concept_embeddings`; any write-open stage applies it.
+Search tests include a migrated in-memory DuckDB integration case that seeds
+stage-owned tables and queries the actual published views, alongside the
+lightweight ranking tests.
 
 ## Show
 

@@ -37,6 +37,6 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 7. **Addressed** — The API client and crawler use the same 200-character minimum for successful plain text. API tests cover 199 and 200 characters and preserve the `removed` classification for short descriptions.
 8. **Addressed** — Ingest validates required source fields and nested objects in SQL before applying the delta. Synthetic missing-field and malformed-shape tests assert that a failed load leaves current ads, events and successful run records unchanged.
 9. **Addressed** — Local HTTP server tests cover HEAD/GET failures, missing or incorrect content lengths, streamed hashing and `.part` cleanup. Synthetic tarball tests cover extraction success, missing and empty members, invalid archives and preservation of a prior extraction on failure.
-10. **Pending**
+10. **Addressed** — Added a database-backed search integration test that applies all numbered migrations, seeds synthetic stage-owned tables, and runs ranking, filters, skill resolution, application links and occupation hints through the real published views. Lightweight query tests remain.
 11. **Pending**
 12. **Pending**
