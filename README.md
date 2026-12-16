@@ -332,6 +332,9 @@ Full text sources:
   terms (15,514 job titles, 705 alternative labels, 252 keywords), SSYK-4,
   ISCO-4, occupation field, `replaced_by` and `substituted_by`.
 - Cached in DuckDB and refreshed after 30 days or with `--refresh-taxonomy`.
+- Concept vectors are built in a temporary staging table; replacement of the
+  published vectors and their refresh metadata is atomic. A failed batch keeps
+  the previous vectors available for search and validation.
 - 39,925 ads carry a taxonomy concept; 1,607 do not. `ads.ssyk_lvl4` is not a
   function of the concept (93% of concepts appear with multiple SSYK codes);
   SSYK is derived from the concept.

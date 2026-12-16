@@ -31,7 +31,7 @@ The repository has clear stage boundaries, published views, synthetic fixtures, 
 1. **Addressed** — The crawler follows redirects manually, checking each destination's robots policy and host delay before requesting its page. Two-server tests cover blocked and allowed cross-host redirects. Typecheck and all 194 tests pass.
 2. **Addressed** — Skills now track a separate enrichment hash in `requirements_skill_state` (migration 011), so enrichment-only updates re-extract skills without rewriting requirements. A database-backed test covers adding and removing an enrichment-only skill and the unchanged rerun.
 3. **Addressed** — The occupation taxonomy client now rejects a full final page at its page limit rather than returning a partial catalog. Tests cover full and short final pages with a small page limit.
-4. **Pending**
+4. **Addressed** — Concept vectors are staged in batches and replace the published vectors and refresh metadata in one transaction. A database-backed test fails after the first staged batch, verifies the previous vectors and metadata remain available, and retries successfully.
 5. **Pending**
 6. **Pending**
 7. **Pending**

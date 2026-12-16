@@ -521,12 +521,8 @@ async function flushConceptVectors(
                                columns = ${CONCEPT_VECTOR_COLUMNS})`,
       { path: file },
     );
-    await connection.run(
-      `DELETE FROM occupations_concept_embeddings
-       WHERE concept_id IN (SELECT concept_id FROM occupations_concept_batch)`,
-    );
     await connection.run(`
-      INSERT INTO occupations_concept_embeddings (concept_id, model, vector, created_at)
+      INSERT INTO occupations_concept_staging (concept_id, model, vector, created_at)
       SELECT concept_id, model, vector, created_at FROM occupations_concept_batch
     `);
     await connection.run('COMMIT');
@@ -587,65 +583,74 @@ async function ensureConceptEmbeddings(
     byConcept.set(term.conceptId, list);
   }
 
-  const texts = active.map((concept) => {
-    const conceptTerms = byConcept.get(concept.conceptId) ?? [];
-    return conceptEmbeddingText({
-      preferredLabel: concept.preferredLabel,
-      definition: concept.definition,
-      alternatives: conceptTerms
-        .filter((term) => term.kind === 'alternative')
-        .map((term) => term.term),
-      jobTitles: conceptTerms
-        .filter((term) => term.kind === 'job_title')
-        .map((term) => term.term),
-    });
-  });
-
-  log.info('embedding concepts', { concepts: texts.length, model: deps.model });
-  const vectors = await deps.embedTexts(texts);
-  if (vectors.length !== texts.length) {
-    throw new Error(`concept embedding count mismatch: ${vectors.length} of ${texts.length}`);
-  }
-  for (const vector of vectors) {
-    if (vector.length !== EMBEDDING_DIMENSIONS) {
-      throw new Error(`concept vector has ${vector.length} dimensions`);
-    }
-  }
-
+  log.info('embedding concepts', { concepts: active.length, model: deps.model });
   const at = timestamp(new Date());
-  await connection.run('BEGIN');
-  try {
-    await connection.run('DELETE FROM occupations_concept_embeddings');
-    await connection.run('COMMIT');
-  } catch (error) {
-    await connection.run('ROLLBACK');
-    throw error;
-  }
+  await connection.run(`
+    CREATE OR REPLACE TEMP TABLE occupations_concept_staging AS
+    SELECT concept_id, model, vector, created_at
+    FROM occupations_concept_embeddings WHERE false
+  `);
 
   for (let offset = 0; offset < active.length; offset += BATCH_SIZE) {
-    const rows: ConceptVectorRow[] = [];
-    for (let position = offset; position < Math.min(active.length, offset + BATCH_SIZE); position++) {
-      rows.push({
-        concept_id: active[position].conceptId,
-        model: deps.model,
-        vector: vectors[position],
-        created_at: at,
+    const batch = active.slice(offset, offset + BATCH_SIZE);
+    const texts = batch.map((concept) => {
+      const conceptTerms = byConcept.get(concept.conceptId) ?? [];
+      return conceptEmbeddingText({
+        preferredLabel: concept.preferredLabel,
+        definition: concept.definition,
+        alternatives: conceptTerms
+          .filter((term) => term.kind === 'alternative')
+          .map((term) => term.term),
+        jobTitles: conceptTerms
+          .filter((term) => term.kind === 'job_title')
+          .map((term) => term.term),
       });
+    });
+    const vectors = await deps.embedTexts(texts);
+    if (vectors.length !== batch.length) {
+      throw new Error(`concept embedding count mismatch: ${vectors.length} of ${batch.length}`);
     }
+    for (const vector of vectors) {
+      if (vector.length !== EMBEDDING_DIMENSIONS) {
+        throw new Error(`concept vector has ${vector.length} dimensions`);
+      }
+    }
+    const rows: ConceptVectorRow[] = batch.map((concept, position) => ({
+      concept_id: concept.conceptId,
+      model: deps.model,
+      vector: vectors[position],
+      created_at: at,
+    }));
     await flushConceptVectors(connection, rows, tmpDir);
   }
 
-  await connection.run(
-    `INSERT OR REPLACE INTO occupations_meta (key, value) VALUES
-       ('embedding_model', $model),
-       ('embedding_dimensions', $dimensions),
-       ('concept_embeddings_taxonomy', $taxonomy)`,
-    {
-      model: deps.model,
-      dimensions: String(EMBEDDING_DIMENSIONS),
-      taxonomy: meta.get('taxonomy_fetched_at') ?? '',
-    },
-  );
+  await connection.run('BEGIN');
+  try {
+    await connection.run('DELETE FROM occupations_concept_embeddings');
+    await connection.run(`
+      INSERT INTO occupations_concept_embeddings (concept_id, model, vector, created_at)
+      SELECT concept_id, model, vector, created_at FROM occupations_concept_staging
+    `);
+    await connection.run(
+      `INSERT OR REPLACE INTO occupations_meta (key, value) VALUES
+        ('embedding_model', $model),
+        ('embedding_dimensions', $dimensions),
+        ('concept_embeddings_taxonomy', $taxonomy)`,
+      {
+        model: deps.model,
+        dimensions: String(EMBEDDING_DIMENSIONS),
+        taxonomy: meta.get('taxonomy_fetched_at') ?? '',
+      },
+    );
+    await connection.run('COMMIT');
+  } catch (error) {
+    try {
+      await connection.run('ROLLBACK');
+    } catch {
+      // The original error matters more.
+    }
+    throw error;
+  }
 
   return { created: active.length, total: active.length };
 }

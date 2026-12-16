@@ -449,6 +449,88 @@ test('refreshes the taxonomy and rewrites every assignment', async () => {
   }
 });
 
+test('keeps published concept vectors when a refresh fails after staging a batch', async () => {
+  const env = await makeEnv();
+  try {
+    await seed(env);
+    const options = { date: '2026-12-15', dryRun: false };
+    await execute(options, deps(env, async () => snapshot(), fakeEmbedder()));
+
+    const db = await openDb({ path: env.dbPath });
+    let previous: unknown[][];
+    let previousMeta: unknown[][];
+    try {
+      previous = (await db.connection.runAndReadAll(`
+        SELECT concept_id, model, len(vector), list_extract(vector, 1), created_at
+        FROM occupation_concept_embeddings ORDER BY concept_id
+      `)).getRowsJS();
+      previousMeta = (await db.connection.runAndReadAll(`
+        SELECT key, value FROM occupations_meta
+        WHERE key IN ('embedding_model', 'concept_embeddings_taxonomy') ORDER BY key
+      `)).getRowsJS();
+      await db.connection.run(`
+        INSERT INTO occupations_concepts (concept_id, preferred_label, deprecated)
+        SELECT 'extra-' || i::VARCHAR, 'Role ' || i::VARCHAR, false
+        FROM range(498) AS t(i)
+      `);
+    } finally {
+      db.close();
+    }
+
+    let batches = 0;
+    const working = fakeEmbedder();
+    const failing: OccupationsDeps = {
+      ...deps(env, async () => snapshot(), working),
+      embedTexts: async (texts) => {
+        batches++;
+        if (batches === 2) {
+          throw new Error('injected second concept batch failure');
+        }
+        return working.embedTexts(texts);
+      },
+    };
+    await assert.rejects(
+      execute({ ...options, refreshEmbeddings: true }, failing),
+      /injected second concept batch failure/,
+    );
+    assert.equal(batches, 2);
+
+    const check = await openDb({ path: env.dbPath });
+    try {
+      const published = await check.connection.runAndReadAll(`
+        SELECT concept_id, model, len(vector), list_extract(vector, 1), created_at
+        FROM occupation_concept_embeddings ORDER BY concept_id
+      `);
+      assert.deepEqual(published.getRowsJS(), previous);
+      const meta = await check.connection.runAndReadAll(`
+        SELECT key, value FROM occupations_meta
+        WHERE key IN ('embedding_model', 'concept_embeddings_taxonomy') ORDER BY key
+      `);
+      assert.deepEqual(meta.getRowsJS(), previousMeta);
+      const failed = await check.connection.runAndReadAll(`
+        SELECT count(*) FROM stage_runs WHERE stage = 'occupations' AND status = 'failed'
+      `);
+      assert.equal(Number(failed.getRows()[0][0]), 1);
+    } finally {
+      check.close();
+    }
+
+    const retry = await execute(options, deps(env, async () => snapshot(), fakeEmbedder()));
+    assert.equal(metric(retry, 'concepts'), '501');
+    const final = await openDb({ path: env.dbPath });
+    try {
+      const count = await final.connection.runAndReadAll(
+        'SELECT count(*) FROM occupation_concept_embeddings',
+      );
+      assert.equal(Number(count.getRows()[0][0]), 501);
+    } finally {
+      final.close();
+    }
+  } finally {
+    await rm(env.dir, { recursive: true, force: true });
+  }
+});
+
 test('validates labels, flags provisional conflicts and keeps unresolved ads', async () => {
   const env = await makeEnv();
   try {
