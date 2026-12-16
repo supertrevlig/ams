@@ -352,14 +352,67 @@ function highestLevel(matches: readonly EducationMatch[]): EducationLevel {
   );
 }
 
-function experienceValue(min: number | null, max: number | null): string {
-  if (min !== null && max !== null) {
-    return `${min}-${max} års erfarenhet`;
+const EXPERIENCE_QUALIFIER_PATTERN =
+  /\b([\p{L}\p{N}_-]*erfarenhet|erfaren|experience(?:d)?)\s+(av|från|inom|med|i|som|på|kring|gällande|rörande|in|with|of|from|as|using|regarding)\s+/giu;
+
+const QUALIFIER_BOUNDARIES: readonly RegExp[] = [
+  /[.!?](?=\s|$)/u,
+  /\s+[-–—]\s*/u,
+  /[,;]?\s+(?:är|krävs|behövs|erfordras|förutsätts|ska|skall|kan|måste|meriterande|önskvärt|önskvärd|önskade|önskas|gärna|helst|företrädesvis|dock|ett\s+krav|inget\s+krav|inte\s+ett\s+krav|ett\s+plus|en\s+fördel)\b/iu,
+  /[,;]?\s+men\b/iu,
+  /\s+och\s+(?:är|har|kan|vill|ska|kommer)\b/iu,
+  /[,;]?\s+(?:is|are|was|were|required|preferred|desired|needed|must|should|will|would|preferably|ideally|a\s+plus|an?\s+advantage|plus|bonus|but|however)\b/iu,
+  /\s+(?:and|or)\s+(?:is|are|you|must|should|will|have|has)\b/iu,
+];
+
+function lowerInitial(value: string): string {
+  if (/^\p{Lu}\p{Ll}/u.test(value)) {
+    return value[0].toLowerCase() + value.slice(1);
   }
-  if (min !== null) {
-    return `${min}+ års erfarenhet`;
+  return value;
+}
+
+/**
+ * A generic experience match has no years, so use the qualified phrase from
+ * the evidence instead of storing the bare word "erfarenhet". Returns null
+ * when the mention has no usable qualifier.
+ */
+function experienceQualifier(evidence: string): string | null {
+  for (const match of evidence.matchAll(EXPERIENCE_QUALIFIER_PATTERN)) {
+    const raw = evidence.slice((match.index ?? 0) + match[0].length);
+    let cut = raw.length;
+    for (const boundary of QUALIFIER_BOUNDARIES) {
+      const found = boundary.exec(raw);
+      if (found !== null && found.index < cut) {
+        cut = found.index;
+      }
+    }
+    let value = raw
+      .slice(0, cut)
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^[\s,;:.\-–—]+|[\s,;:.\-–—]+$/gu, '');
+    value = value.replace(
+      /\s+(?:och|eller|samt|or|and|men|but|som|att|för|med|av|på|i|till|the|a|an)$/iu,
+      '',
+    );
+    value = value.replace(/[\s,;:.\-–—]+$/u, '');
+    if (value.length < 2 || !/\p{L}/u.test(value)) {
+      continue;
+    }
+    return `${lowerInitial(match[1] ?? '')} ${match[2] ?? ''} ${value}`;
   }
-  return 'erfarenhet';
+  return null;
+}
+
+function experienceValue(match: ExperienceMatch): string | null {
+  if (match.min !== null && match.max !== null) {
+    return `${match.min}-${match.max} års erfarenhet`;
+  }
+  if (match.min !== null) {
+    return `${match.min}+ års erfarenhet`;
+  }
+  return experienceQualifier(match.evidence);
 }
 
 function strongestExperience(
@@ -369,12 +422,17 @@ function strongestExperience(
     return null;
   }
   const numeric = matches.filter((match) => match.min !== null);
-  if (numeric.length === 0) {
-    return matches[0];
+  if (numeric.length > 0) {
+    return numeric.reduce((best, match) =>
+      (match.min ?? 0) > (best.min ?? 0) ? match : best,
+    );
   }
-  return numeric.reduce((best, match) =>
-    (match.min ?? 0) > (best.min ?? 0) ? match : best,
-  );
+  for (const match of matches) {
+    if (experienceQualifier(match.evidence) !== null) {
+      return match;
+    }
+  }
+  return null;
 }
 
 function topEducation(matches: readonly EducationMatch[]): EducationMatch | null {
@@ -695,29 +753,29 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
 
   const requiredExperienceItem = strongestExperience(requiredExperience);
   if (experienceRequired === true && requiredExperienceItem !== null) {
-    addItem(requiredItems, {
-      category: 'experience',
-      value: experienceValue(
-        requiredExperienceItem.min,
-        requiredExperienceItem.max,
-      ),
-      evidence: requiredExperienceItem.evidence,
-      section: requiredExperienceItem.section,
-      confidence: requiredExperienceItem.confidence,
-    });
+    const value = experienceValue(requiredExperienceItem);
+    if (value !== null) {
+      addItem(requiredItems, {
+        category: 'experience',
+        value,
+        evidence: requiredExperienceItem.evidence,
+        section: requiredExperienceItem.section,
+        confidence: requiredExperienceItem.confidence,
+      });
+    }
   }
   const preferredExperienceItem = strongestExperience(preferredExperience);
   if (preferredExperienceItem !== null) {
-    addItem(preferredItems, {
-      category: 'experience',
-      value: experienceValue(
-        preferredExperienceItem.min,
-        preferredExperienceItem.max,
-      ),
-      evidence: preferredExperienceItem.evidence,
-      section: preferredExperienceItem.section,
-      confidence: preferredExperienceItem.confidence,
-    });
+    const value = experienceValue(preferredExperienceItem);
+    if (value !== null) {
+      addItem(preferredItems, {
+        category: 'experience',
+        value,
+        evidence: preferredExperienceItem.evidence,
+        section: preferredExperienceItem.section,
+        confidence: preferredExperienceItem.confidence,
+      });
+    }
   }
 
   const requiredEducationItem = topEducation(requiredEducation);
@@ -838,7 +896,12 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
   }
 
   const requirementsStated =
-    requiredItems.length > 0 || preferredItems.length > 0 || explicitNoExperience || explicitNoEducation;
+    requiredItems.length > 0 ||
+    preferredItems.length > 0 ||
+    requiredExperience.length > 0 ||
+    preferredExperience.length > 0 ||
+    explicitNoExperience ||
+    explicitNoEducation;
   // A language requirement is compatible with entry level; a degree, license,
   // certification or prior experience is not.
   const blockingRequiredItems = requiredItems.filter(
@@ -874,9 +937,10 @@ export function extractRequirements(input: RequirementInput): RequirementExtract
     flags.add('preferred_only');
   }
 
-  const itemConfidences = [...requiredItems, ...preferredItems].map(
-    (item) => item.confidence,
-  );
+  const itemConfidences = [
+    ...[...requiredItems, ...preferredItems].map((item) => item.confidence),
+    ...experienceMatches.map((match) => match.confidence),
+  ];
   if (explicitNoExperience || explicitNoEducation) {
     itemConfidences.push(EXPLICIT_NONE_CONFIDENCE);
   }

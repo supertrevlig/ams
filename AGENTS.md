@@ -203,10 +203,13 @@ changing a table or view.
   lower confidence.
 - Experience: numeric forms `minst N år`, `N-M år`, `N+ år` and `N år
   erfarenhet`. Generic `erfarenhet`/`erfaren` counts only with an applicant cue
-  or a required section. English and vague-year forms (`several`, `flera`,
-  `några års erfarenhet`) are supported. Negations set false: `ingen
-  erfarenhet`, `inga förkunskaper`, `tidigare erfarenhet är inget krav`.
-  `junior`, `nyexaminerad` and `trainee` are flags, not proof.
+  or a required section. Generic matches keep `experience_required` but store
+  the qualified phrase from the evidence (`erfarenhet av produktanalys`,
+  `experience from product analysis`); no bare `erfarenhet` item is emitted,
+  and a mention with no usable qualifier emits no item. English and vague-year
+  forms (`several`, `flera`, `några års erfarenhet`) are supported. Negations
+  set false: `ingen erfarenhet`, `inga förkunskaper`, `tidigare erfarenhet är
+  inget krav`. `junior`, `nyexaminerad` and `trainee` are flags, not proof.
 - Education maps to `none`, `primary`, `secondary`, `postsecondary` or
   `degree`; `gymnasieexamen` is secondary and keeps a credential item.
   `körkort`, `truckkort`, `svetslicens`, `legitimation` and `certifiering` are
@@ -247,7 +250,7 @@ changing a table or view.
 - The per-ad `requirements_skill_state` row distinguishes "extracted, zero
   skills" from "not extracted". Requirements and skills are invalidated
   independently by `source_hash` (text revision), `extractor_version` and, for
-  skills, the catalog hash. Versions are `requirements-5` and `skills-4`.
+  skills, the catalog hash. Versions are `requirements-6` and `skills-4`.
 - Batches hold 500 ads, write NDJSON through `read_json`, delete and insert per
   batch, and prune rows for ads no longer in `ads`. NDJSON rows carry
   `languages`, items and evidence as parsed values, never pre-stringified, so

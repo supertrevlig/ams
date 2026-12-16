@@ -26,7 +26,7 @@ import {
 const DB_PATH = dbPath();
 const TMP_DIR = tmpDir();
 const STAGE = 'requirements';
-const REQUIREMENTS_VERSION = 'requirements-5';
+const REQUIREMENTS_VERSION = 'requirements-6';
 const SKILLS_VERSION = 'skills-4';
 const BATCH_SIZE = 500;
 const TEXT_CHARS = 100_000;

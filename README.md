@@ -423,9 +423,12 @@ context is flagged `context_unclear`.
 Experience accepts `minst N år`, `N-M år`, `N+ år` and `N år erfarenhet`.
 Generic `erfarenhet` counts only with an applicant cue or a required/preferred section;
 English and vague-year forms (`several`, `flera`, `några års erfarenhet`) are
-supported. Negations such as `ingen erfarenhet`, `inga förkunskaper` and
-`tidigare erfarenhet är inget krav` set the field false. `junior`,
-`nyexaminerad` and `trainee` are flags, not proof of entry level.
+supported. Generic matches keep `experience_required` but store the qualified
+phrase from the evidence (`erfarenhet av produktanalys`, `experience from
+product analysis`) instead of the bare word; a mention with no usable
+qualifier emits no item. Negations such as `ingen erfarenhet`, `inga
+förkunskaper` and `tidigare erfarenhet är inget krav` set the field false.
+`junior`, `nyexaminerad` and `trainee` are flags, not proof of entry level.
 
 Education maps to `none`, `primary`, `secondary`, `postsecondary` or `degree`.
 `gymnasieexamen` is secondary and keeps a credential item. `körkort`,
@@ -446,7 +449,7 @@ wins. Enrichment adds catalog concepts missed by the lexicon with
 The catalog cache lives in `requirements_meta` under `skills_fetched_at` and
 `skills_catalog_hash`, refreshes after 30 days or with `--refresh-skills`, and
 re-extracts skills only when the hash changes. Current versions are
-`requirements-5` and `skills-4`. `requirements_skill_state` distinguishes
+`requirements-6` and `skills-4`. `requirements_skill_state` distinguishes
 "extracted, zero skills" from "not extracted" and stores the enrichment hash.
 
 Limits: extraction is catalog-bound, so unknown vendor tools are missed;

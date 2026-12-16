@@ -43,6 +43,7 @@ void test('separates preferred experience from required education', () => {
   assert.equal(result.educationRequired, true);
   assert.equal(result.educationLevel, 'secondary');
   assert.equal(result.preferredItems[0]?.category, 'experience');
+  assert.equal(result.preferredItems[0]?.value, 'erfarenhet av Python');
   assert.equal(result.requiredItems[0]?.value, 'gymnasieutbildning');
   assert.equal(result.entryLevel, false);
 });
@@ -114,7 +115,60 @@ void test('extracts an experience adjective without years', () => {
   const result = extract('Vi söker en erfaren utvecklare.');
   assert.equal(result.experienceRequired, true);
   assert.equal(result.experienceMinYears, null);
+  assert.equal(result.requiredItems.some((item) => item.category === 'experience'), false);
   assert.ok(result.flags.includes('context_unclear'));
+});
+
+void test('qualifies generic experience from the evidence', () => {
+  const swedish = extract('Krav: Erfarenhet av produktanalys krävs.');
+  assert.equal(swedish.experienceRequired, true);
+  assert.deepEqual(
+    swedish.requiredItems
+      .filter((item) => item.category === 'experience')
+      .map((item) => item.value),
+    ['erfarenhet av produktanalys'],
+  );
+
+  const english = extract('Requirements: Experience from product analysis required.');
+  assert.equal(english.experienceRequired, true);
+  assert.deepEqual(
+    english.requiredItems
+      .filter((item) => item.category === 'experience')
+      .map((item) => item.value),
+    ['experience from product analysis'],
+  );
+
+  const preferred = extract(
+    'Meriterande: Erfarenhet av lager är meriterande, men inget krav.',
+  );
+  assert.equal(preferred.experienceRequired, false);
+  assert.deepEqual(
+    preferred.preferredItems
+      .filter((item) => item.category === 'experience')
+      .map((item) => item.value),
+    ['erfarenhet av lager'],
+  );
+});
+
+void test('never stores a bare generic experience item', () => {
+  const adjective = extract('Vi söker en erfaren utvecklare.');
+  assert.equal(adjective.experienceRequired, true);
+  assert.equal(adjective.requirementsStated, true);
+  assert.equal(
+    [...adjective.requiredItems, ...adjective.preferredItems].some(
+      (item) => item.category === 'experience' && item.value === 'erfarenhet',
+    ),
+    false,
+  );
+
+  const bare = extract('Krav: Har erfarenhet.');
+  assert.equal(bare.experienceRequired, true);
+  assert.equal(
+    bare.requiredItems.some(
+      (item) => item.category === 'experience' && item.value === 'erfarenhet',
+    ),
+    false,
+  );
 });
 
 void test('a required license cancels entry level', () => {
@@ -260,10 +314,12 @@ void test('reads English and vague-year experience requirements', () => {
     'Significant experience in learning and development is required.',
   );
   assert.equal(english.experienceRequired, true);
+  assert.equal(english.requiredItems[0]?.value, 'experience in learning and development');
 
   const vague = extract('Krav: Flera års erfarenhet av lager.');
   assert.equal(vague.experienceRequired, true);
   assert.equal(vague.experienceMinYears, null);
+  assert.equal(vague.requiredItems[0]?.value, 'erfarenhet av lager');
 });
 
 void test('splits sentences on semicolons', () => {
