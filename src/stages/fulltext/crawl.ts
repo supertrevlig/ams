@@ -1,3 +1,5 @@
+import { normalizeHttpUrl } from '../../url.ts';
+
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_MS = 1_000;
@@ -587,7 +589,7 @@ export function createCrawler(options: CrawlerOptions): Crawler {
       lang: page.lang,
       headline: page.headline,
       employerName: page.employerName,
-      applicationUrl: page.applicationUrl,
+      applicationUrl: normalizeHttpUrl(page.applicationUrl, url),
       bytes: body.bytes,
       durationMs: Date.now() - startedAt,
       error: null,

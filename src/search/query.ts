@@ -1,5 +1,6 @@
 import { listValue, type DuckDBConnection, type DuckDBValue } from '@duckdb/node-api';
 import { EMBEDDING_MODEL } from '../embedding.ts';
+import { normalizeHttpUrl } from '../url.ts';
 import type { LocationEntry } from './parse.ts';
 
 export interface OccupationInfo {
@@ -22,6 +23,7 @@ export interface AdResult {
   date_posted: string | null;
   deadline: string | null;
   url: string | null;
+  application_url: string | null;
   snippet: string | null;
 }
 
@@ -168,11 +170,43 @@ export async function searchAds(
       date_posted: nullableText(row.date_posted),
       deadline: nullableText(row.deadline),
       url: nullableText(row.url),
+      application_url: null,
       snippet: nullableText(row.snippet),
     };
   });
 
+  const applicationUrls = await loadApplicationUrls(
+    connection,
+    results.map((result) => result.ad_id),
+  );
+  for (const result of results) {
+    result.application_url = applicationUrls.get(result.ad_id) ?? null;
+  }
+
   return { candidates, results };
+}
+
+async function loadApplicationUrls(
+  connection: DuckDBConnection,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  const urls = new Map<string, string>();
+  if (ids.length === 0) {
+    return urls;
+  }
+  const reader = await connection.runAndReadAll(
+    `SELECT ad_id, application_url
+     FROM ad_documents
+     WHERE ad_id IN (SELECT unnest($ids))`,
+    { ids: listValue(ids) },
+  );
+  for (const [adId, applicationUrl] of reader.getRows()) {
+    const normalized = normalizeHttpUrl(nullableText(applicationUrl));
+    if (normalized !== null) {
+      urls.set(String(adId), normalized);
+    }
+  }
+  return urls;
 }
 
 export async function searchHint(

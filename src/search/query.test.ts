@@ -52,6 +52,10 @@ await run(`
     occupation_name VARCHAR,
     ssyk_lvl4 VARCHAR
   );
+  CREATE TABLE ad_documents (
+    ad_id VARCHAR,
+    application_url VARCHAR
+  );
   CREATE TABLE occupation_concepts (
     concept_id VARCHAR,
     preferred_label VARCHAR,
@@ -125,6 +129,10 @@ await run(`
     ('g', 'Xenova/bge-m3', [0.5, 0.5, 0.0, 0.0]),
     ('h', 'Xenova/bge-m3', [1.0, 0.0, 0.0, 0.0]);
 
+  INSERT INTO ad_documents VALUES
+    ('a', 'www.apply.test/job'),
+    ('b', 'https://apply.test/b');
+
   INSERT INTO ad_occupations VALUES
     ('a', 'c1', 'Systemutvecklare', '2512'),
     ('b', 'c2', 'Sjuksköterska', '2221'),
@@ -181,6 +189,8 @@ test('ranks live Stockholm ads by similarity, then date', async () => {
     name: 'Systemutvecklare',
     ssyk_lvl4: '2512',
   });
+  const ad = results.find((result) => result.ad_id === 'a');
+  assert.equal(ad?.application_url, 'https://www.apply.test/job');
 });
 
 test('includes expired ads only when asked', async () => {

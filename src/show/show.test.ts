@@ -59,9 +59,10 @@ async function seed(env: Env): Promise<void> {
               TIMESTAMP '2026-12-16 00:40:00');
 
       INSERT INTO fulltext_documents
-        (doc_key, kind, source_url, status, fetched_at, text)
+        (doc_key, kind, source_url, status, fetched_at, text, application_url)
       VALUES ('pb:1', 'platsbanken', 'https://source.test/1', 'ok',
-              TIMESTAMP '2026-12-16 00:41:00', 'Full text body');
+              TIMESTAMP '2026-12-16 00:41:00', 'Full text body',
+              'www.apply.test/1');
 
       INSERT INTO ingest_ad_events
         (snapshot_date, id, event, hash_before, hash_after)
@@ -123,6 +124,8 @@ void test('prints metadata, assignment, document and full text', async () => {
     assert.match(result.out, /employer\s+Acme AB/);
     assert.match(result.out, /occupation\s+Systemutvecklare · SSYK 2512/);
     assert.match(result.out, /document\s+ok · platsbanken/);
+    assert.match(result.out, /apply\s+https:\/\/www\.apply\.test\/1/);
+    assert.match(result.out, /ad\s+https:\/\/ad\.test\/1/);
     assert.match(result.out, /Full text body/);
     assert.match(result.out, /source\.test/);
   } finally {
@@ -146,6 +149,7 @@ void test('emits a json record', async () => {
     assert.equal(occupation.ssyk_lvl4, '2512');
     const document = data.document as Record<string, unknown>;
     assert.equal(document.status, 'ok');
+    assert.equal(document.application_url, 'https://www.apply.test/1');
     assert.equal(document.text, 'Full text body');
   } finally {
     await rm(env.dir, { recursive: true, force: true });

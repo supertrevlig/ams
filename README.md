@@ -110,6 +110,11 @@ The occupation hint is the nearest active concept vector. It is shown at 0.55
 and above, and between 0.55 and 0.65 only when at least two results carry that
 concept. It never filters or reorders.
 
+Links: a valid `application_url` is shown as `apply` first and normalized to
+http(s); the ad page is shown as `ad` only when it differs. Missing or invalid
+apply urls fall back to the ad page. Scheme-less source values such as
+`www.example.se` get `https://`; relative values resolve against the page.
+
 `--json` emits `{ query, candidates, hint, timings, results }`. Each result has
 `rank`, `score`, `ad_id`, `headline`, `employer_name`, `municipality`,
 `region`, `occupation`, `employment_type`, `date_posted`, `deadline`, `url`
@@ -357,7 +362,7 @@ One row per live ad. `status IS NULL` means no document has been resolved yet.
 | `lang` | VARCHAR | From `<html lang>`, null for API documents |
 | `headline` | VARCHAR | From the API response or JSON-LD |
 | `employer_name` | VARCHAR | From the API response or JSON-LD |
-| `application_url` | VARCHAR | Apply link; falls back to the ad page |
+| `application_url` | VARCHAR | Normalized http(s); display falls back to the ad page |
 | `text` | VARCHAR | Full plain text |
 | `text_html` | VARCHAR | Description HTML when available |
 | `content_hash` | VARCHAR | MD5 of `text` |

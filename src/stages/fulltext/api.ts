@@ -1,3 +1,5 @@
+import { normalizeHttpUrl } from '../../url.ts';
+
 export const DEFAULT_API_BASE = 'https://jobsearch.api.jobtechdev.se';
 
 const DEFAULT_ATTEMPTS = 3;
@@ -104,8 +106,9 @@ function parseSuccess(platsbankenId: string, body: string, durationMs: number): 
     lang: null,
     headline: asString(object.headline),
     employerName: asString(asRecord(object.employer)?.name),
-    applicationUrl:
+    applicationUrl: normalizeHttpUrl(
       asString(asRecord(object.application_details)?.url) ?? asString(object.webpage_url),
+    ),
     documentJson: parsed,
     bytes: Buffer.byteLength(body),
     durationMs,

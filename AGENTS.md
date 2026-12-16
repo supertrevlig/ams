@@ -36,8 +36,8 @@ changing a table or view.
   `ad_embeddings`). Downstream stages never read `ingest_*`, `fulltext_*` or
   `occupations_*` tables.
 - Each stage owns a table-name prefix and never writes outside it.
-- No imports between stage folders. Shared code only through `db.ts`, `log.ts`
-  and `embedding.ts`; a helper used by one stage stays in that stage.
+- No imports between stage folders. Shared code only through `db.ts`, `log.ts`,
+  `embedding.ts` and `url.ts`; a helper used by one stage stays in that stage.
 - One DuckDB file. Runs are manual and sequential.
 - Stage SQL lives in the stage folder and may be rewritten. `migrations/` is
   append-only and numbered; never edit a migration that has run.
@@ -122,6 +122,9 @@ changing a table or view.
   dependency-free; do not add a DOM or readability library without a decision.
 - The raw API response is kept in `fulltext_documents.document_json`; later
   stages can expose fields without refetching.
+- `application_url` is normalized to http(s): trim, scheme-less domain values
+  get `https://`, relative values resolve against the page, other schemes are
+  dropped.
 - The crawler honors robots.txt (24 h cache in `fulltext_robots`), serializes
   per host with at least one second between requests, retries 429/5xx, and caps
   bodies at 5 MB. `saljpoolen.se` and `intenso.se` are client-rendered and are
@@ -194,6 +197,9 @@ changing a table or view.
 - The occupation hint is display-only. It shows at 0.55 and above, and between
   0.55 and 0.65 only when at least two results carry the concept. It never
   filters or reorders.
+- Links: a valid `ad_documents.application_url` is shown as `apply` first and
+  normalized to http(s). The ad url is shown as `ad` only when different.
+  Missing or invalid apply urls fall back to the ad url.
 - `src/embedding.ts` is shared; `adEmbeddingText`, `conceptEmbeddingText`,
   `textHash` and the stage thresholds stay in the occupations stage.
 
@@ -219,6 +225,8 @@ changing a table or view.
   [--json]`), not a stage: no `stage_runs` row, no writes, read-only database.
 - The id is `ads.id`, printed by `search` in text and JSON.
 - It reads only `ads`, `ad_occupations`, `ad_documents` and `ad_events`.
+- Apply and ad links use the same normalization and selection as search:
+  `apply` first, `ad` only when different.
 - Deleted ads are not retained. `ad_events` only supplies the deletion
   snapshot for the message.
 - `--json` emits `{ found, ad, occupation, document }`; dates are ISO strings.

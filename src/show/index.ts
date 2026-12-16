@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openDb, type Db } from '../db.ts';
 import { log } from '../log.ts';
+import { displayLinks, normalizeHttpUrl } from '../url.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'jobad.duckdb');
@@ -186,7 +187,7 @@ function documentPayload(row: Record<string, unknown>): Record<string, unknown> 
     lang: textValue(row.document_lang),
     headline: textValue(row.document_headline),
     employer_name: textValue(row.document_employer_name),
-    application_url: textValue(row.application_url),
+    application_url: normalizeHttpUrl(textValue(row.application_url)),
     content_hash: textValue(row.document_content_hash),
     fetched_at: textValue(row.fetched_at),
     text: textValue(row.document_text),
@@ -275,14 +276,18 @@ function renderText(row: Record<string, unknown>): string {
   }
   const language = textValue(data.ad.detected_language) ?? '—';
   lines.push(label('language', `${language} · ${data.ad.is_valid === true ? 'valid' : 'invalid'}`));
-  if (data.ad.url !== null) {
-    lines.push(label('ad', String(data.ad.url)));
+  const urlLinks = displayLinks(
+    textValue(data.ad.url),
+    textValue(data.document?.application_url),
+  );
+  if (urlLinks.apply !== null) {
+    lines.push(label('apply', urlLinks.apply));
+  }
+  if (urlLinks.ad !== null) {
+    lines.push(label('ad', urlLinks.ad));
   }
   if (data.ad.employer_url !== null) {
     lines.push(label('employer url', String(data.ad.employer_url)));
-  }
-  if (data.document !== null && data.document.application_url !== null) {
-    lines.push(label('apply', String(data.document.application_url)));
   }
   const firstSeen = textValue(data.ad.first_seen_snapshot);
   const lastSeen = textValue(data.ad.last_seen_snapshot);

@@ -43,6 +43,7 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         date_posted: '2026-12-10',
         deadline: '2027-01-09',
         url: 'https://example.test/a',
+        application_url: 'https://apply.test/a',
         snippet: 'Bygg API:er i TypeScript.',
       },
       {
@@ -63,6 +64,7 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         date_posted: '2026-12-09',
         deadline: '2027-01-09',
         url: 'https://example.test/b',
+        application_url: null,
         snippet: 'Systemutvecklare sökes.',
       },
     ],
@@ -86,8 +88,9 @@ test('hides the score and shows the hint in normal output', () => {
   const text = renderText(result(), { explain: false });
   assert.match(text, /Backend-utvecklare/);
   assert.match(text, /Acme AB/);
-  assert.match(text, /https:\/\/example\.test\/a/);
-  assert.match(text, /id  a/);
+  assert.match(text, /apply  https:\/\/apply\.test\/a/);
+  assert.match(text, /ad     https:\/\/example\.test\/a/);
+  assert.match(text, /id     a/);
   assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
   assert.doesNotMatch(text, /0\.712/);
 });
@@ -123,6 +126,27 @@ test('requires result agreement for a moderate hint', () => {
   assert.match(renderText(single, { explain: true }), /hint/);
 });
 
+test('shows one link when the apply url equals the ad url', () => {
+  const same = result({
+    results: [
+      {
+        ...result().results[0],
+        application_url: 'https://example.test/a',
+      },
+    ],
+  });
+  const text = renderText(same, { explain: false });
+  assert.match(text, /apply  https:\/\/example\.test\/a/);
+  assert.doesNotMatch(text, /ad     https:\/\/example\.test\/a/);
+
+  const missing = result({
+    results: [{ ...result().results[0], application_url: null }],
+  });
+  const missingText = renderText(missing, { explain: false });
+  assert.doesNotMatch(missingText, /apply  /);
+  assert.match(missingText, /ad     https:\/\/example\.test\/a/);
+});
+
 test('reports an empty result set', () => {
   const text = renderText(result({ candidates: 0, results: [], hint: null }), {
     explain: false,
@@ -146,6 +170,7 @@ test('renders a stable JSON payload without the internal address count', () => {
   assert.equal(query.deduped, true);
   const results = payload.results as Array<Record<string, unknown>>;
   assert.equal(results[0].score, 0.712);
+  assert.equal(results[0].application_url, 'https://apply.test/a');
   assert.equal('address_count' in results[0], false);
 });
 

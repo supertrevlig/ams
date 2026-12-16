@@ -1,3 +1,4 @@
+import { displayLinks } from '../url.ts';
 import type { ParsedQuery } from './parse.ts';
 import type { AdResult, Hint } from './query.ts';
 
@@ -130,10 +131,14 @@ function renderResult(result: AdResult, explain: boolean): string[] {
     lines.push(`    ${dates.join(' · ')}`);
   }
 
-  if (result.url !== null) {
-    lines.push(`    ${result.url}`);
+  const links = displayLinks(result.url, result.application_url);
+  if (links.apply !== null) {
+    lines.push(`    apply  ${links.apply}`);
   }
-  lines.push(`    id  ${result.ad_id}`);
+  if (links.ad !== null) {
+    lines.push(`    ad     ${links.ad}`);
+  }
+  lines.push(`    id     ${result.ad_id}`);
 
   const snippet = truncateSnippet(result.snippet);
   if (snippet !== null) {
@@ -219,6 +224,7 @@ export function renderJson(result: SearchResult): string {
       date_posted: row.date_posted,
       deadline: row.deadline,
       url: row.url,
+      application_url: row.application_url,
       snippet: truncateSnippet(row.snippet),
     })),
   };
