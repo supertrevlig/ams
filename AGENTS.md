@@ -320,12 +320,15 @@ changing a table or view.
 - Defaults: live ads only, newest `date_posted` first with null dates last,
   tie-break `ad_id`, `--limit 10`, `--offset 0`. `--include-expired` keeps
   expired ads and `--sort newest|oldest` selects the posted-date direction.
+- `--location NAME` resolves through the same gazetteer, aliases and
+  ambiguity rules as `search`, filters on `workplace_addresses`, and excludes
+  ads with no address. There is no `--include-unknown-location` for `list`.
 - `--skill NAME` uses the same `skill_terms` resolution, alias map, OR
   semantics and ambiguity errors as `search`. Any status matches.
 - Text output uses the same per-ad block as search with global ranks and no
   query, score, hint or timings. `--json` emits `{ query, candidates, results }`
-  with `query = { sort, live, deduped, skills, limit, offset }`; the JSON
-  `snippet` and `requirements` fields keep their search shape.
+  with `query = { sort, location, live, deduped, skills, limit, offset }`; the
+  JSON `snippet` and `requirements` fields keep their search shape.
 - `--urls` prints one apply-first URL per result, no headers, incompatible with
   `--json`.
 

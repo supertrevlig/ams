@@ -4,6 +4,12 @@ import { openDb, type Db } from '../db.ts';
 import { log } from '../log.ts';
 import { dbPath } from '../paths.ts';
 import {
+  loadGazetteer,
+  resolveLocation,
+  SearchUsageError,
+  type LocationEntry,
+} from './parse.ts';
+import {
   resolveSkills,
   searchAds,
   SkillResolutionError,
@@ -22,6 +28,7 @@ export interface ListOptions {
   limit: number;
   offset: number;
   sort: 'newest' | 'oldest';
+  location: string | null;
   skills: string[];
   includeExpired: boolean;
   dedupe: boolean;
@@ -65,6 +72,7 @@ export function parseListArgs(argv: string[]): ListArgs {
         limit: { type: 'string' },
         offset: { type: 'string' },
         sort: { type: 'string' },
+        location: { type: 'string' },
         skill: { type: 'string', multiple: true },
         'include-expired': { type: 'boolean', default: false },
         'no-dedupe': { type: 'boolean', default: false },
@@ -99,6 +107,14 @@ export function parseListArgs(argv: string[]): ListArgs {
     throw new ListUsageError('--skill name is empty');
   }
 
+  const location =
+    parsed.values.location === undefined
+      ? null
+      : parsed.values.location.trim();
+  if (location === '') {
+    throw new ListUsageError('--location is empty');
+  }
+
   return {
     help: false,
     options: {
@@ -111,6 +127,7 @@ export function parseListArgs(argv: string[]): ListArgs {
           ? 0
           : parseNonNegativeInteger(parsed.values.offset, '--offset'),
       sort,
+      location,
       skills,
       includeExpired: parsed.values['include-expired'] === true,
       dedupe: parsed.values['no-dedupe'] !== true,
@@ -129,6 +146,7 @@ Options:
   --limit N                    maximum results (default: 10)
   --offset N                   skip the first N results (default: 0)
   --sort newest|oldest         posted date order (default: newest)
+  --location <name>            municipality or region
   --skill NAME                 require a skill; repeat for OR
   --include-expired            keep ads past deadline or validity
   --no-dedupe                  do not collapse identical ads
@@ -140,6 +158,7 @@ Examples:
   ams list
   ams list --limit 20 --offset 20
   ams list --sort oldest
+  ams list --location Göteborg
   ams list --skill Java --skill Python
   ams list --include-expired --json
   ams list --urls`;
@@ -191,9 +210,24 @@ export async function runList(argv: string[]): Promise<number> {
       throw error;
     }
 
+    let location: LocationEntry | null = null;
+    if (options.location !== null) {
+      const gazetteer = await loadGazetteer(db.connection);
+      try {
+        location = resolveLocation(gazetteer, options.location, 'auto');
+      } catch (error) {
+        if (error instanceof SearchUsageError) {
+          log.error(error.message);
+          console.error(listUsage());
+          return 2;
+        }
+        throw error;
+      }
+    }
+
     const { candidates, results } = await searchAds(db.connection, {
       vector: null,
-      location: null,
+      location,
       includeExpired: options.includeExpired,
       includeUnknownLocation: false,
       dedupe: options.dedupe,
@@ -217,6 +251,7 @@ export async function runList(argv: string[]): Promise<number> {
 
     const result: ListResult = {
       sort: options.sort,
+      location,
       candidates,
       limit: options.limit,
       offset: options.offset,

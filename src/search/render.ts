@@ -1,5 +1,5 @@
 import { displayLinks } from '../url.ts';
-import type { ParsedQuery } from './parse.ts';
+import type { LocationEntry, ParsedQuery } from './parse.ts';
 import type { AdResult, Hint, ResolvedSkill } from './query.ts';
 
 // A hint below this cosine score is too weak to show at all. Between
@@ -32,6 +32,7 @@ export interface SearchResult {
 
 export interface ListResult {
   sort: 'newest' | 'oldest';
+  location: LocationEntry | null;
   candidates: number;
   limit: number;
   offset: number;
@@ -473,6 +474,10 @@ export function renderJson(result: SearchResult): string {
 
 export function renderListText(result: ListResult): string {
   const parts = [result.sort === 'newest' ? 'newest first' : 'oldest first'];
+  if (result.location !== null) {
+    const kind = result.location.kind === 'municipality' ? 'kommun' : 'region';
+    parts.push(`location=${result.location.name} (${kind})`);
+  }
   parts.push(result.includeExpired ? 'expired included' : 'live');
   if (result.dedupe) {
     parts.push('deduped');
@@ -499,6 +504,14 @@ export function renderListJson(result: ListResult): string {
   const payload = {
     query: {
       sort: result.sort,
+      location:
+        result.location === null
+          ? null
+          : {
+              kind: result.location.kind,
+              name: result.location.name,
+              region: result.location.region,
+            },
       live: !result.includeExpired,
       deduped: result.dedupe,
       skills: jsonSkills(result.skills),

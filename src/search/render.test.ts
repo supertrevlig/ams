@@ -435,6 +435,11 @@ test('preserves line breaks, caps blank lines at one and wraps long lines', () =
 test('renders a list view with metadata and the same result block', () => {
   const listResult: ListResult = {
     sort: 'oldest',
+    location: {
+      kind: 'municipality',
+      name: 'Göteborg',
+      region: 'Västra Götalands län',
+    },
     candidates: 2,
     limit: 10,
     offset: 0,
@@ -448,7 +453,7 @@ test('renders a list view with metadata and the same result block', () => {
   const text = renderListText(listResult);
   assert.match(
     text,
-    /^list     oldest first · expired included · skills=Java, programmeringsspråk$/m,
+    /^list     oldest first · location=Göteborg \(kommun\) · expired included · skills=Java, programmeringsspråk$/m,
   );
   assert.match(text, /2 candidates · 1–2 shown/);
   assert.match(text, /^    1  title           Backend-utvecklare$/m);
@@ -459,6 +464,11 @@ test('renders a list view with metadata and the same result block', () => {
   assert.deepEqual(Object.keys(json), ['query', 'candidates', 'results']);
   assert.deepEqual(json.query, {
     sort: 'oldest',
+    location: {
+      kind: 'municipality',
+      name: 'Göteborg',
+      region: 'Västra Götalands län',
+    },
     live: false,
     deduped: false,
     skills: [
@@ -473,6 +483,7 @@ test('renders a list view with metadata and the same result block', () => {
 test('renders list qualifications in required, preferred, optional order without labels', () => {
   const listResult: ListResult = {
     sort: 'newest',
+    location: null,
     candidates: 3,
     limit: 10,
     offset: 0,
@@ -515,6 +526,7 @@ test('prints the full document text in the list text field without truncation', 
   const fulltext = words.join(' ');
   const listResult: ListResult = {
     sort: 'newest',
+    location: null,
     candidates: 2,
     limit: 10,
     offset: 0,

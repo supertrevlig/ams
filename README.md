@@ -57,6 +57,7 @@ ams search "lager" --entry-level --max-experience 0
 ams list                        # live ads, newest first
 ams list --limit 20 --offset 20
 ams list --sort oldest
+ams list --location Göteborg
 ams list --skill Java --skill Python
 ams list --include-expired
 ams list --json
@@ -249,6 +250,7 @@ a query, query vector, embedding model, score or occupation hint.
 ams list
 ams list --limit 20 --offset 20
 ams list --sort oldest
+ams list --location Göteborg
 ams list --skill Java --skill Python
 ams list --include-expired
 ams list --no-dedupe
@@ -260,16 +262,20 @@ Defaults: live ads only, deduped with `jobs_deduped`, `date_posted` newest
 first (`NULLS LAST`), tie-break `ad_id`, `--limit 10`, `--offset 0`.
 `--include-expired` keeps ads past deadline or validity, `--no-dedupe` queries
 `ads`, and `--sort newest|oldest` selects the posted-date direction.
-`--skill NAME` is repeatable with OR semantics, resolved through `skill_terms`
-exactly like `search`, including aliases and ambiguity errors.
+`--location NAME` filters on `workplace_addresses` using the same gazetteer
+resolution and aliases as `search`: a bare name resolves to a municipality
+when one matches, regions accept `Skåne`/`Skåne län`, and ads with no workplace
+address are excluded. `--skill NAME` is repeatable with OR semantics, resolved
+through `skill_terms` exactly like `search`, including aliases and ambiguity
+errors.
 
 Text output prints a `list` metadata line, the candidate/range summary, and the
 same per-ad block as `search` with global rank numbers and without score or
 hint. `--json` emits `{ query, candidates, results }` where `query` carries
-`sort`, `live`, `deduped`, `skills`, `limit` and `offset`, and each result has
-the same fields as a search result (`score` is always `null`; the JSON `snippet`
-and `requirements` fields keep their search shape). `--urls` prints one
-apply-first URL per result in the same order.
+`sort`, `location`, `live`, `deduped`, `skills`, `limit` and `offset`, and each
+result has the same fields as a search result (`score` is always `null`; the
+JSON `snippet` and `requirements` fields keep their search shape). `--urls`
+prints one apply-first URL per result in the same order.
 
 ## Show
 
