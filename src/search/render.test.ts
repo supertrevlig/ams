@@ -397,7 +397,7 @@ test('starts a new line at sentence-ending periods without splitting abbreviatio
   assert.ok(rendered.slice(1).every((line) => line.length <= 100));
 });
 
-test('preserves original line breaks and blank lines while wrapping long lines', () => {
+test('preserves line breaks, caps blank lines at one and wraps long lines', () => {
   const longLine = Array.from(
     { length: 25 },
     (_, index) => `word${String(index).padStart(2, '0')}`,
@@ -415,9 +415,8 @@ test('preserves original line breaks and blank lines while wrapping long lines',
   assert.ok(start >= 0);
   const expectedWrapped = wrapText(longLine);
   assert.ok(expectedWrapped.length > 1);
-  assert.deepEqual(allLines.slice(start, start + expectedWrapped.length + 6), [
+  assert.deepEqual(allLines.slice(start, start + expectedWrapped.length + 5), [
     '       text            First line.',
-    '',
     '',
     ...expectedWrapped.map((line) => `                       ${line}`),
     '                       Second short line.',
@@ -429,6 +428,8 @@ test('preserves original line breaks and blank lines while wrapping long lines',
     assert.ok(`                       ${line}`.length <= 123);
   }
   assert.ok(text.includes('       text            Fallback brief.'));
+  assert.ok(!text.includes('\n\n\n'));
+  assert.deepEqual(wrapText('Första.\n\n\n\nAndra.\n\n'), ['Första.', '', 'Andra.']);
 });
 
 test('renders a list view with metadata and the same result block', () => {

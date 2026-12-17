@@ -226,10 +226,11 @@ duplicates. `unknown` means the JSON null above (any category unknown with no
 values); `—` means an empty set. Values keep their full labels without
 truncation and are printed one per row, with continuation rows aligned to the
 value column. The `text` row prints the full extracted document text from
-`ad_documents.text` without truncation, preserving original line breaks and
-blank lines while wrapping only lines wider than 100 content characters. Each
-sentence-ending period starts a new line (common abbreviations and decimals
-are not split); ads without full text fall back to the truncated brief snippet. Use the id with `show` for
+`ad_documents.text` without truncation, preserving original line breaks while
+collapsing consecutive blank lines to at most one empty line and wrapping only
+lines wider than 100 content characters. Each sentence-ending period starts a
+new line (common abbreviations and decimals are not split); ads without full
+text fall back to the truncated brief snippet. Use the id with `show` for
 the full record.
 
 Search opens the database read-only and writes no `stage_runs` row. The model

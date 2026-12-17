@@ -244,13 +244,18 @@ export function wrapText(value: string, width = TEXT_WIDTH): string[] {
   for (const sourceLine of value.split(/\r?\n/)) {
     const sentences = splitSentenceLine(sourceLine);
     if (sentences.length === 0) {
-      lines.push('');
+      if (lines.length > 0 && lines[lines.length - 1] !== '') {
+        lines.push('');
+      }
       continue;
     }
     for (const sentence of sentences) {
       const words = sentence.split(/\s+/).filter((word) => word !== '');
       lines.push(...wrapWords(words, width));
     }
+  }
+  while (lines.length > 0 && lines[lines.length - 1] === '') {
+    lines.pop();
   }
   return lines;
 }
