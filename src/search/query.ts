@@ -31,6 +31,7 @@ export interface AdResult {
   url: string | null;
   application_url: string | null;
   snippet: string | null;
+  fulltext: string | null;
   requirements: AdRequirements;
 }
 
@@ -332,14 +333,17 @@ export async function searchAds(
       url: nullableText(row.url),
       application_url: null,
       snippet: nullableText(row.snippet),
+      fulltext: null,
       requirements: { required: null, preferred: null, optional: null },
     };
   });
 
   const resultIds = results.map((result) => result.ad_id);
-  const applicationUrls = await loadApplicationUrls(connection, resultIds);
+  const documents = await loadDocuments(connection, resultIds);
   for (const result of results) {
-    result.application_url = applicationUrls.get(result.ad_id) ?? null;
+    const document = documents.get(result.ad_id);
+    result.application_url = document?.application_url ?? null;
+    result.fulltext = document?.fulltext ?? null;
   }
 
   const requirements = await loadRequirements(connection, resultIds);
@@ -492,27 +496,32 @@ async function loadRequirements(
   return summaries;
 }
 
-async function loadApplicationUrls(
+interface DocumentFields {
+  application_url: string | null;
+  fulltext: string | null;
+}
+
+async function loadDocuments(
   connection: DuckDBConnection,
   ids: readonly string[],
-): Promise<Map<string, string>> {
-  const urls = new Map<string, string>();
+): Promise<Map<string, DocumentFields>> {
+  const documents = new Map<string, DocumentFields>();
   if (ids.length === 0) {
-    return urls;
+    return documents;
   }
   const reader = await connection.runAndReadAll(
-    `SELECT ad_id, application_url
+    `SELECT ad_id, application_url, text
      FROM ad_documents
      WHERE ad_id IN (SELECT unnest($ids))`,
     { ids: listValue(ids) },
   );
-  for (const [adId, applicationUrl] of reader.getRows()) {
-    const normalized = normalizeHttpUrl(nullableText(applicationUrl));
-    if (normalized !== null) {
-      urls.set(String(adId), normalized);
-    }
+  for (const [adId, applicationUrl, text] of reader.getRows()) {
+    documents.set(String(adId), {
+      application_url: normalizeHttpUrl(nullableText(applicationUrl)),
+      fulltext: nullableText(text),
+    });
   }
-  return urls;
+  return documents;
 }
 
 export async function searchHint(

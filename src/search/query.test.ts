@@ -55,7 +55,8 @@ await run(`
   );
   CREATE TABLE ad_documents (
     ad_id VARCHAR,
-    application_url VARCHAR
+    application_url VARCHAR,
+    text VARCHAR
   );
   CREATE TABLE ad_skills (
     ad_id VARCHAR,
@@ -158,8 +159,8 @@ await run(`
     ('h', 'Xenova/bge-m3', [1.0, 0.0, 0.0, 0.0]);
 
   INSERT INTO ad_documents VALUES
-    ('a', 'www.apply.test/job'),
-    ('b', 'https://apply.test/b');
+    ('a', 'www.apply.test/job', 'Full text for a'),
+    ('b', 'https://apply.test/b', NULL);
 
   INSERT INTO ad_skills VALUES
     ('a', 'java', 'Java, programmeringsspråk', 'required'),
@@ -254,6 +255,8 @@ test('ranks live Stockholm ads by similarity, then date', async () => {
   });
   const ad = results.find((result) => result.ad_id === 'a');
   assert.equal(ad?.application_url, 'https://www.apply.test/job');
+  assert.equal(ad?.fulltext, 'Full text for a');
+  assert.equal(results.find((result) => result.ad_id === 'h')?.fulltext, null);
 });
 
 test('loads required, preferred and optional requirements and skills', async () => {

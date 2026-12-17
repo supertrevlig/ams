@@ -145,13 +145,10 @@ const RANK_WIDTH = 5;
 const RANK_GAP = '  ';
 const CONTINUATION_INDENT = ' '.repeat(RANK_WIDTH + RANK_GAP.length);
 const FIELD_LABEL_WIDTH = 11;
-const VALUE_INDENT = `${CONTINUATION_INDENT}${' '.repeat(FIELD_LABEL_WIDTH)}`;
+const LIST_FIELD_LABEL_WIDTH = 'qualifications'.length + 2;
 const SNIPPET_COLUMNS = 80;
-const SNIPPET_WIDTH = SNIPPET_COLUMNS - VALUE_INDENT.length;
-
-function fieldLine(name: string, value: string): string {
-  return `${CONTINUATION_INDENT}${name.padEnd(FIELD_LABEL_WIDTH)}${value}`;
-}
+const SNIPPET_WIDTH =
+  SNIPPET_COLUMNS - CONTINUATION_INDENT.length - FIELD_LABEL_WIDTH;
 
 export function wrapSnippet(value: string, width = SNIPPET_WIDTH): string[] {
   const words = value.split(/\s+/).filter((word) => word !== '');
@@ -186,54 +183,102 @@ export function wrapSnippet(value: string, width = SNIPPET_WIDTH): string[] {
   return lines;
 }
 
-function renderResult(result: AdResult, explain: boolean): string[] {
+interface RenderResultOptions {
+  fulltext?: boolean;
+  combinedQualifications?: boolean;
+  labelWidth?: number;
+}
+
+function renderResult(
+  result: AdResult,
+  explain: boolean,
+  options: RenderResultOptions = {},
+): string[] {
+  const labelWidth = options.labelWidth ?? FIELD_LABEL_WIDTH;
+  const valueIndent = `${CONTINUATION_INDENT}${' '.repeat(labelWidth)}`;
+  const textWidth = SNIPPET_COLUMNS - valueIndent.length;
+  const field = (name: string, value: string): string =>
+    `${CONTINUATION_INDENT}${name.padEnd(labelWidth)}${value}`;
   const lines: string[] = [];
   const score = explain && result.score !== null ? `  ${result.score.toFixed(3)}` : '';
   lines.push(
-    `${String(result.rank).padStart(RANK_WIDTH)}${score}${RANK_GAP}${'title'.padEnd(FIELD_LABEL_WIDTH)}${result.headline ?? '(ingen rubrik)'}`,
+    `${String(result.rank).padStart(RANK_WIDTH)}${score}${RANK_GAP}${'title'.padEnd(labelWidth)}${result.headline ?? '(ingen rubrik)'}`,
   );
 
-  lines.push(fieldLine('employer', result.employer_name ?? 'Okänd arbetsgivare'));
-  lines.push(fieldLine('location', location(result)));
+  lines.push(field('employer', result.employer_name ?? 'Okänd arbetsgivare'));
+  lines.push(field('location', location(result)));
   if (result.employment_type !== null && result.employment_type !== '') {
-    lines.push(fieldLine('type', result.employment_type));
+    lines.push(field('type', result.employment_type));
   }
   if (result.date_posted !== null) {
-    lines.push(fieldLine('posted', result.date_posted));
+    lines.push(field('posted', result.date_posted));
   }
   if (result.deadline !== null) {
-    lines.push(fieldLine('deadline', result.deadline));
+    lines.push(field('deadline', result.deadline));
   }
 
   const links = displayLinks(result.url, result.application_url);
   const link = links.apply ?? links.ad;
   if (link !== null) {
-    lines.push(fieldLine('link', link));
+    lines.push(field('link', link));
   }
-  lines.push(fieldLine('id', result.ad_id));
+  lines.push(field('id', result.ad_id));
 
-  for (const category of ['required', 'preferred', 'optional'] as const) {
-    const values = result.requirements[category];
-    if (values === null) {
-      lines.push(fieldLine(category, 'unknown'));
-    } else if (values.length === 0) {
-      lines.push(fieldLine(category, '—'));
+  if (options.combinedQualifications === true) {
+    const values: string[] = [];
+    const seen = new Set<string>();
+    let unknown = false;
+    for (const category of ['required', 'preferred', 'optional'] as const) {
+      const categoryValues = result.requirements[category];
+      if (categoryValues === null) {
+        unknown = true;
+        continue;
+      }
+      for (const value of categoryValues) {
+        if (!seen.has(value)) {
+          seen.add(value);
+          values.push(value);
+        }
+      }
+    }
+    if (values.length === 0) {
+      lines.push(field('qualifications', unknown ? 'unknown' : '—'));
     } else {
-      lines.push(fieldLine(category, values[0]));
+      lines.push(field('qualifications', values[0]));
       for (let index = 1; index < values.length; index += 1) {
-        lines.push(`${VALUE_INDENT}${values[index]}`);
+        lines.push(`${valueIndent}${values[index]}`);
+      }
+    }
+  } else {
+    for (const category of ['required', 'preferred', 'optional'] as const) {
+      const values = result.requirements[category];
+      if (values === null) {
+        lines.push(field(category, 'unknown'));
+      } else if (values.length === 0) {
+        lines.push(field(category, '—'));
+      } else {
+        lines.push(field(category, values[0]));
+        for (let index = 1; index < values.length; index += 1) {
+          lines.push(`${valueIndent}${values[index]}`);
+        }
       }
     }
   }
 
-  const snippet = truncateSnippet(result.snippet);
-  if (snippet !== null) {
-    const wrapped = wrapSnippet(snippet);
+  const fulltext =
+    options.fulltext === true &&
+    result.fulltext !== null &&
+    result.fulltext.trim() !== ''
+      ? result.fulltext
+      : null;
+  const text = fulltext ?? truncateSnippet(result.snippet);
+  if (text !== null) {
+    const wrapped = wrapSnippet(text, textWidth);
     for (let index = 0; index < wrapped.length; index += 1) {
       lines.push(
         index === 0
-          ? fieldLine('text', wrapped[index])
-          : `${VALUE_INDENT}${wrapped[index]}`,
+          ? field('text', wrapped[index])
+          : `${valueIndent}${wrapped[index]}`,
       );
     }
   }
@@ -396,7 +441,13 @@ export function renderListText(result: ListResult): string {
 
   for (const row of result.results) {
     lines.push('');
-    lines.push(...renderResult(row, false));
+    lines.push(
+      ...renderResult(row, false, {
+        fulltext: true,
+        combinedQualifications: true,
+        labelWidth: LIST_FIELD_LABEL_WIDTH,
+      }),
+    );
   }
   return lines.join('\n');
 }

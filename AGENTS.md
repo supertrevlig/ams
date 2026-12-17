@@ -314,8 +314,15 @@ changing a table or view.
 - `--skill NAME` uses the same `skill_terms` resolution, alias map, OR
   semantics and ambiguity errors as `search`. Any status matches.
 - Text output uses the same per-ad block as search with global ranks and no
-  query, score, hint or timings. `--json` emits `{ query, candidates, results }`
-  with `query = { sort, live, deduped, skills, limit, offset }`.
+  query, score, hint or timings, with two differences: the `text` row prints
+  the full `ad_documents.text` wrapped without truncation, falling back to the
+  truncated brief snippet when there is no full text; the three requirement
+  rows are replaced by one `qualifications` row listing required, then
+  preferred, then optional values without category labels (deduped, `unknown`
+  when all are unknown, `—` when empty). `--json` emits
+  `{ query, candidates, results }` with
+  `query = { sort, live, deduped, skills, limit, offset }`; the JSON `snippet`
+  and `requirements` fields keep their search shape.
 - `--urls` prints one apply-first URL per result, no headers, incompatible with
   `--json`.
 

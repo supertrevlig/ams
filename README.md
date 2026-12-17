@@ -256,12 +256,19 @@ first (`NULLS LAST`), tie-break `ad_id`, `--limit 10`, `--offset 0`.
 `--skill NAME` is repeatable with OR semantics, resolved through `skill_terms`
 exactly like `search`, including aliases and ambiguity errors.
 
-Text output prints a `list` metadata line, the candidate/range summary, and the
-same per-ad block as `search` without score or hint, with global rank numbers.
-`--json` emits `{ query, candidates, results }` where `query` carries `sort`,
-`live`, `deduped`, `skills`, `limit` and `offset`, and each result has the same
-fields as a search result (`score` is always `null`). `--urls` prints one
-apply-first URL per result in the same order.
+Text output prints a `list` metadata line, the candidate/range summary, and a
+per-ad block with global rank numbers, without score or hint. Instead of the
+separate `required`, `preferred` and `optional` rows used by `search`, list
+prints one `qualifications` row ordered required, then preferred, then optional,
+without category labels and without duplicates; `unknown` and `—` keep their
+meaning when there are no values. The `text` row prints the full extracted
+document text from `ad_documents.text`, wrapped without truncation; ads without
+full text fall back to the truncated brief snippet. `--json` emits
+`{ query, candidates, results }` where `query` carries `sort`, `live`, `deduped`,
+`skills`, `limit` and `offset`, and each result has the same fields as a search
+result (`score` is always `null`; the JSON `snippet` and `requirements` fields
+keep their search shape). `--urls` prints one apply-first URL per result in the
+same order.
 
 ## Show
 

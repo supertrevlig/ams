@@ -61,9 +61,9 @@ test('searches through the published views created by all migrations', async () 
         (ad_id, doc_key, kind, target_url, source_canonical_hash, resolved_at)
       VALUES ('developer', 'pb:1', 'platsbanken', 'https://api.test/ad/1', 'h1', current_timestamp);
       INSERT INTO fulltext_documents
-        (doc_key, kind, source_url, status, fetched_at, application_url)
+        (doc_key, kind, source_url, status, fetched_at, application_url, text)
       VALUES ('pb:1', 'platsbanken', 'https://api.test/ad/1', 'ok', current_timestamp,
-              'https://apply.test/developer');
+              'https://apply.test/developer', 'Synthetic full text');
 
       INSERT INTO requirements_skill_concepts
         (concept_id, preferred_label, deprecated)
@@ -103,6 +103,7 @@ test('searches through the published views created by all migrations', async () 
     assert.equal(result.results.length, 1);
     assert.equal(result.results[0].ad_id, 'developer');
     assert.equal(result.results[0].application_url, 'https://apply.test/developer');
+    assert.equal(result.results[0].fulltext, 'Synthetic full text');
     assert.deepEqual(result.results[0].occupation, {
       concept_id: 'developer-concept', name: 'Systemutvecklare', ssyk_lvl4: '2512',
     });

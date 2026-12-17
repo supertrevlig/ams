@@ -52,6 +52,7 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         url: 'https://example.test/a',
         application_url: 'https://apply.test/a',
         snippet: 'Bygg API:er i TypeScript.',
+        fulltext: 'Bygg API:er i TypeScript. Hela annonsens text.',
         requirements: {
           required: ['3 års erfarenhet', 'TypeScript, programmeringsspråk'],
           preferred: ['Docker, container-plattform'],
@@ -78,6 +79,7 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
         url: 'https://example.test/b',
         application_url: null,
         snippet: 'Systemutvecklare sökes.',
+        fulltext: null,
         requirements: {
           required: null,
           preferred: [],
@@ -368,7 +370,7 @@ test('renders a list view with metadata and the same result block', () => {
     /^list     oldest first · expired included · skills=Java, programmeringsspråk$/m,
   );
   assert.match(text, /2 candidates · 1–2 shown/);
-  assert.match(text, /^    1  title      Backend-utvecklare$/m);
+  assert.match(text, /^    1  title           Backend-utvecklare$/m);
   assert.doesNotMatch(text, /hint/);
   assert.doesNotMatch(text, /0\.712/);
 
@@ -385,6 +387,83 @@ test('renders a list view with metadata and the same result block', () => {
     offset: 0,
   });
   assert.equal(json.candidates, 2);
+});
+
+test('renders list qualifications in required, preferred, optional order without labels', () => {
+  const listResult: ListResult = {
+    sort: 'newest',
+    candidates: 3,
+    limit: 10,
+    offset: 0,
+    includeExpired: false,
+    dedupe: true,
+    skills: [],
+    results: [
+      {
+        ...result().results[0],
+        requirements: {
+          required: ['3 års erfarenhet', 'TypeScript, programmeringsspråk'],
+          preferred: ['Docker, container-plattform'],
+          optional: ['React', 'Docker, container-plattform'],
+        },
+      },
+      { ...result().results[1], requirements: { required: null, preferred: [], optional: [] } },
+      {
+        ...result().results[0],
+        requirements: { required: [], preferred: [], optional: [] },
+      },
+    ],
+  };
+  const text = renderListText(listResult);
+  assert.match(
+    text,
+    /       qualifications  3 års erfarenhet\n                       TypeScript, programmeringsspråk\n                       Docker, container-plattform\n                       React\n/,
+  );
+  assert.match(text, /       qualifications  unknown/);
+  assert.match(text, /       qualifications  —/);
+  assert.doesNotMatch(text, /       required /);
+  assert.doesNotMatch(text, /       preferred /);
+  assert.doesNotMatch(text, /       optional /);
+});
+
+test('prints the full document text in the list text field without truncation', () => {
+  const words = Array.from(
+    { length: 120 },
+    (_, index) => `word${String(index).padStart(3, '0')}`,
+  );
+  const fulltext = words.join(' ');
+  const listResult: ListResult = {
+    sort: 'newest',
+    candidates: 2,
+    limit: 10,
+    offset: 0,
+    includeExpired: false,
+    dedupe: true,
+    skills: [],
+    results: [
+      { ...result().results[0], snippet: 'Short brief.', fulltext },
+      { ...result().results[1], snippet: 'Fallback brief.', fulltext: null },
+    ],
+  };
+  const text = renderListText(listResult);
+  const textBlock = text.slice(text.indexOf('       text            '));
+  const normalized = textBlock
+    .split('\n')
+    .map((line) => line.slice(23))
+    .join(' ')
+    .split(/\s+/)
+    .filter((word) => word !== '');
+  const firstAdEnd = normalized.indexOf('word119');
+  assert.deepEqual(normalized.slice(0, firstAdEnd + 1), words);
+  assert.ok(textBlock.includes('Fallback brief.'));
+  assert.ok(!textBlock.includes('Short brief.'));
+
+  const searchText = renderText(
+    result({ results: [{ ...result().results[0], snippet: 'Short brief.', fulltext }] }),
+    { explain: false },
+  );
+  assert.ok(searchText.includes('Short brief.'));
+  assert.ok(!searchText.includes('word119'));
 });
 
 test('truncates snippets at a word boundary', () => {
