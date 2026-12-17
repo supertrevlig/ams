@@ -281,9 +281,11 @@ changing a table or view.
   preferred, then optional values without category labels (deduped, `unknown`
   when unknown with no values, `—` when empty), and a `text` row with the full
   `ad_documents.text` without truncation: original line breaks and blank lines
-  are preserved and only lines wider than the value column are wrapped,
-  falling back to the truncated brief snippet when there is no full text. JSON
-  keeps the separate `requirements` object and truncated `snippet`.
+  are preserved, sentence-ending periods start a new line without splitting
+  common abbreviations or decimals, and only lines wider than 100 content
+  characters are wrapped, falling back to the truncated brief snippet when
+  there is no full text. JSON keeps the separate `requirements` object and
+  truncated `snippet`.
 - The occupation hint is display-only. It shows at 0.55 and above, and between
   0.55 and 0.65 only when at least two results carry the concept. It never
   filters or reorders.

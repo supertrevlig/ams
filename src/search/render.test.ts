@@ -329,7 +329,7 @@ test('renders skill and requirement filters', () => {
   assert.equal(json.query.includeUnknownRequirements, true);
 });
 
-test('wraps the fallback snippet into a labeled 80-column block', () => {
+test('wraps the fallback snippet into a labeled block capped at 100 content chars', () => {
   const sentence = Array.from(
     { length: 30 },
     (_, index) => `word${String(index).padStart(2, '0')}`,
@@ -344,7 +344,10 @@ test('wraps the fallback snippet into a labeled 80-column block', () => {
   const snippetLines = allLines.slice(start);
   assert.ok(snippetLines.length > 1);
   for (const [index, line] of snippetLines.entries()) {
-    assert.ok(line.length <= 80, `line is ${line.length} columns: ${line}`);
+    assert.ok(
+      line.length - 23 <= 100,
+      `text content is ${line.length - 23} chars: ${line}`,
+    );
     assert.ok(
       index === 0
         ? line.startsWith('       text            ')
@@ -356,10 +359,42 @@ test('wraps the fallback snippet into a labeled 80-column block', () => {
     truncateSnippet(sentence),
   );
   assert.deepEqual(wrapText('x'.repeat(160)), [
-    'x'.repeat(57),
-    'x'.repeat(57),
-    'x'.repeat(46),
+    'x'.repeat(100),
+    'x'.repeat(60),
   ]);
+});
+
+test('starts a new line at sentence-ending periods without splitting abbreviations', () => {
+  assert.deepEqual(
+    wrapText(
+      'Första meningen. Andra meningen. Detta gäller t.ex. Java och Python. Sista meningen.',
+    ),
+    [
+      'Första meningen.',
+      'Andra meningen.',
+      'Detta gäller t.ex. Java och Python.',
+      'Sista meningen.',
+    ],
+  );
+  assert.deepEqual(wrapText('Priset är 3.5 procent. Nästa mening.'), [
+    'Priset är 3.5 procent.',
+    'Nästa mening.',
+  ]);
+  assert.deepEqual(wrapText('Se www.example.se för mer. Kontakta oss.'), [
+    'Se www.example.se för mer.',
+    'Kontakta oss.',
+  ]);
+  assert.deepEqual(wrapText('Första raden. Andra raden.\n\nTredje raden.'), [
+    'Första raden.',
+    'Andra raden.',
+    '',
+    'Tredje raden.',
+  ]);
+
+  const longSentence = `Första meningen. ${'Ord '.repeat(30).trim()}.`;
+  const rendered = wrapText(longSentence);
+  assert.equal(rendered[0], 'Första meningen.');
+  assert.ok(rendered.slice(1).every((line) => line.length <= 100));
 });
 
 test('preserves original line breaks and blank lines while wrapping long lines', () => {
@@ -390,7 +425,8 @@ test('preserves original line breaks and blank lines while wrapping long lines',
     '    2  title           Systemutvecklare',
   ]);
   for (const line of expectedWrapped) {
-    assert.ok(`                       ${line}`.length <= 80);
+    assert.ok(line.length <= 100);
+    assert.ok(`                       ${line}`.length <= 123);
   }
   assert.ok(text.includes('       text            Fallback brief.'));
 });

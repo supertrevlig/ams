@@ -145,9 +145,67 @@ const RANK_WIDTH = 5;
 const RANK_GAP = '  ';
 const CONTINUATION_INDENT = ' '.repeat(RANK_WIDTH + RANK_GAP.length);
 const FIELD_LABEL_WIDTH = 'qualifications'.length + 2;
-const SNIPPET_COLUMNS = 80;
-const SNIPPET_WIDTH =
-  SNIPPET_COLUMNS - CONTINUATION_INDENT.length - FIELD_LABEL_WIDTH;
+const TEXT_WIDTH = 100;
+
+const ABBREVIATIONS = new Set([
+  'bl.a.',
+  'ca.',
+  'dr.',
+  'dvs.',
+  'e.d.',
+  'e.g.',
+  'etc.',
+  'exkl.',
+  'fr.o.m.',
+  'i.e.',
+  'inkl.',
+  'jfr.',
+  'kl.',
+  'kr.',
+  'm.fl.',
+  'm.m.',
+  'nr.',
+  'osv.',
+  'p.g.a.',
+  'prof.',
+  'resp.',
+  's.k.',
+  'st.',
+  't.ex.',
+  't.o.m.',
+  'vs.',
+]);
+
+function endsWithAbbreviation(sentence: string): boolean {
+  const last = sentence.split(/\s+/).at(-1) ?? '';
+  return ABBREVIATIONS.has(last.replace(/^["'(]+/, '').toLowerCase());
+}
+
+function splitSentenceLine(line: string): string[] {
+  const sentences: string[] = [];
+  let start = 0;
+  const boundary = /\.(\s+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = boundary.exec(line)) !== null) {
+    const end = match.index + 1;
+    const restStart = match.index + match[0].length;
+    const rest = line.slice(restStart);
+    if (rest === '' || !/^(?:\p{Lu}|["“'(\[])/u.test(rest)) {
+      continue;
+    }
+    const sentence = line.slice(start, end).trim();
+    if (sentence === '' || endsWithAbbreviation(sentence)) {
+      continue;
+    }
+    sentences.push(sentence);
+    start = restStart;
+  }
+  const tail = line.slice(start).trim();
+  if (tail !== '') {
+    sentences.push(tail);
+  }
+  return sentences;
+}
 
 function wrapWords(words: readonly string[], width: number): string[] {
   const lines: string[] = [];
@@ -181,13 +239,16 @@ function wrapWords(words: readonly string[], width: number): string[] {
   return lines;
 }
 
-export function wrapText(value: string, width = SNIPPET_WIDTH): string[] {
+export function wrapText(value: string, width = TEXT_WIDTH): string[] {
   const lines: string[] = [];
   for (const sourceLine of value.split(/\r?\n/)) {
-    const words = sourceLine.split(/\s+/).filter((word) => word !== '');
-    if (words.length === 0) {
+    const sentences = splitSentenceLine(sourceLine);
+    if (sentences.length === 0) {
       lines.push('');
-    } else {
+      continue;
+    }
+    for (const sentence of sentences) {
+      const words = sentence.split(/\s+/).filter((word) => word !== '');
       lines.push(...wrapWords(words, width));
     }
   }
@@ -196,7 +257,6 @@ export function wrapText(value: string, width = SNIPPET_WIDTH): string[] {
 
 function renderResult(result: AdResult, explain: boolean): string[] {
   const valueIndent = `${CONTINUATION_INDENT}${' '.repeat(FIELD_LABEL_WIDTH)}`;
-  const textWidth = SNIPPET_COLUMNS - valueIndent.length;
   const field = (name: string, value: string): string =>
     `${CONTINUATION_INDENT}${name.padEnd(FIELD_LABEL_WIDTH)}${value}`;
   const lines: string[] = [];
@@ -254,7 +314,7 @@ function renderResult(result: AdResult, explain: boolean): string[] {
       ? result.fulltext
       : truncateSnippet(result.snippet);
   if (text !== null) {
-    const wrapped = wrapText(text, textWidth);
+    const wrapped = wrapText(text);
     for (let index = 0; index < wrapped.length; index += 1) {
       const line = wrapped[index];
       if (index === 0) {
