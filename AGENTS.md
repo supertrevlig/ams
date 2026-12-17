@@ -277,6 +277,13 @@ changing a table or view.
   when there is no deadline. `--include-expired` keeps them.
 - Ranking is cosine, then `date_posted` descending, then id. No recency boost.
 - Text output hides scores unless `--explain`; JSON always carries them.
+- Text output prints one `qualifications` row per ad listing required, then
+  preferred, then optional values without category labels (deduped, `unknown`
+  when unknown with no values, `—` when empty), and a `text` row with the full
+  `ad_documents.text` without truncation: original line breaks and blank lines
+  are preserved and only lines wider than the value column are wrapped,
+  falling back to the truncated brief snippet when there is no full text. JSON
+  keeps the separate `requirements` object and truncated `snippet`.
 - The occupation hint is display-only. It shows at 0.55 and above, and between
   0.55 and 0.65 only when at least two results carry the concept. It never
   filters or reorders.
@@ -314,15 +321,9 @@ changing a table or view.
 - `--skill NAME` uses the same `skill_terms` resolution, alias map, OR
   semantics and ambiguity errors as `search`. Any status matches.
 - Text output uses the same per-ad block as search with global ranks and no
-  query, score, hint or timings, with two differences: the `text` row prints
-  the full `ad_documents.text` wrapped without truncation, falling back to the
-  truncated brief snippet when there is no full text; the three requirement
-  rows are replaced by one `qualifications` row listing required, then
-  preferred, then optional values without category labels (deduped, `unknown`
-  when all are unknown, `—` when empty). `--json` emits
-  `{ query, candidates, results }` with
-  `query = { sort, live, deduped, skills, limit, offset }`; the JSON `snippet`
-  and `requirements` fields keep their search shape.
+  query, score, hint or timings. `--json` emits `{ query, candidates, results }`
+  with `query = { sort, live, deduped, skills, limit, offset }`; the JSON
+  `snippet` and `requirements` fields keep their search shape.
 - `--urls` prints one apply-first URL per result, no headers, incompatible with
   `--json`.
 

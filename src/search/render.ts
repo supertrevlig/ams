@@ -144,14 +144,12 @@ function hintLine(result: SearchResult, explain: boolean): string | null {
 const RANK_WIDTH = 5;
 const RANK_GAP = '  ';
 const CONTINUATION_INDENT = ' '.repeat(RANK_WIDTH + RANK_GAP.length);
-const FIELD_LABEL_WIDTH = 11;
-const LIST_FIELD_LABEL_WIDTH = 'qualifications'.length + 2;
+const FIELD_LABEL_WIDTH = 'qualifications'.length + 2;
 const SNIPPET_COLUMNS = 80;
 const SNIPPET_WIDTH =
   SNIPPET_COLUMNS - CONTINUATION_INDENT.length - FIELD_LABEL_WIDTH;
 
-export function wrapSnippet(value: string, width = SNIPPET_WIDTH): string[] {
-  const words = value.split(/\s+/).filter((word) => word !== '');
+function wrapWords(words: readonly string[], width: number): string[] {
   const lines: string[] = [];
   let current = '';
   for (const word of words) {
@@ -183,26 +181,28 @@ export function wrapSnippet(value: string, width = SNIPPET_WIDTH): string[] {
   return lines;
 }
 
-interface RenderResultOptions {
-  fulltext?: boolean;
-  combinedQualifications?: boolean;
-  labelWidth?: number;
+export function wrapText(value: string, width = SNIPPET_WIDTH): string[] {
+  const lines: string[] = [];
+  for (const sourceLine of value.split(/\r?\n/)) {
+    const words = sourceLine.split(/\s+/).filter((word) => word !== '');
+    if (words.length === 0) {
+      lines.push('');
+    } else {
+      lines.push(...wrapWords(words, width));
+    }
+  }
+  return lines;
 }
 
-function renderResult(
-  result: AdResult,
-  explain: boolean,
-  options: RenderResultOptions = {},
-): string[] {
-  const labelWidth = options.labelWidth ?? FIELD_LABEL_WIDTH;
-  const valueIndent = `${CONTINUATION_INDENT}${' '.repeat(labelWidth)}`;
+function renderResult(result: AdResult, explain: boolean): string[] {
+  const valueIndent = `${CONTINUATION_INDENT}${' '.repeat(FIELD_LABEL_WIDTH)}`;
   const textWidth = SNIPPET_COLUMNS - valueIndent.length;
   const field = (name: string, value: string): string =>
-    `${CONTINUATION_INDENT}${name.padEnd(labelWidth)}${value}`;
+    `${CONTINUATION_INDENT}${name.padEnd(FIELD_LABEL_WIDTH)}${value}`;
   const lines: string[] = [];
   const score = explain && result.score !== null ? `  ${result.score.toFixed(3)}` : '';
   lines.push(
-    `${String(result.rank).padStart(RANK_WIDTH)}${score}${RANK_GAP}${'title'.padEnd(labelWidth)}${result.headline ?? '(ingen rubrik)'}`,
+    `${String(result.rank).padStart(RANK_WIDTH)}${score}${RANK_GAP}${'title'.padEnd(FIELD_LABEL_WIDTH)}${result.headline ?? '(ingen rubrik)'}`,
   );
 
   lines.push(field('employer', result.employer_name ?? 'Okänd arbetsgivare'));
@@ -224,62 +224,46 @@ function renderResult(
   }
   lines.push(field('id', result.ad_id));
 
-  if (options.combinedQualifications === true) {
-    const values: string[] = [];
-    const seen = new Set<string>();
-    let unknown = false;
-    for (const category of ['required', 'preferred', 'optional'] as const) {
-      const categoryValues = result.requirements[category];
-      if (categoryValues === null) {
-        unknown = true;
-        continue;
-      }
-      for (const value of categoryValues) {
-        if (!seen.has(value)) {
-          seen.add(value);
-          values.push(value);
-        }
-      }
+  const values: string[] = [];
+  const seen = new Set<string>();
+  let unknown = false;
+  for (const category of ['required', 'preferred', 'optional'] as const) {
+    const categoryValues = result.requirements[category];
+    if (categoryValues === null) {
+      unknown = true;
+      continue;
     }
-    if (values.length === 0) {
-      lines.push(field('qualifications', unknown ? 'unknown' : '—'));
-    } else {
-      lines.push(field('qualifications', values[0]));
-      for (let index = 1; index < values.length; index += 1) {
-        lines.push(`${valueIndent}${values[index]}`);
-      }
-    }
-  } else {
-    for (const category of ['required', 'preferred', 'optional'] as const) {
-      const values = result.requirements[category];
-      if (values === null) {
-        lines.push(field(category, 'unknown'));
-      } else if (values.length === 0) {
-        lines.push(field(category, '—'));
-      } else {
-        lines.push(field(category, values[0]));
-        for (let index = 1; index < values.length; index += 1) {
-          lines.push(`${valueIndent}${values[index]}`);
-        }
+    for (const value of categoryValues) {
+      if (!seen.has(value)) {
+        seen.add(value);
+        values.push(value);
       }
     }
   }
+  if (values.length === 0) {
+    lines.push(field('qualifications', unknown ? 'unknown' : '—'));
+  } else {
+    lines.push(field('qualifications', values[0]));
+    for (let index = 1; index < values.length; index += 1) {
+      lines.push(`${valueIndent}${values[index]}`);
+    }
+  }
 
-  const fulltext =
-    options.fulltext === true &&
-    result.fulltext !== null &&
-    result.fulltext.trim() !== ''
+  const text =
+    result.fulltext !== null && result.fulltext.trim() !== ''
       ? result.fulltext
-      : null;
-  const text = fulltext ?? truncateSnippet(result.snippet);
+      : truncateSnippet(result.snippet);
   if (text !== null) {
-    const wrapped = wrapSnippet(text, textWidth);
+    const wrapped = wrapText(text, textWidth);
     for (let index = 0; index < wrapped.length; index += 1) {
-      lines.push(
-        index === 0
-          ? field('text', wrapped[index])
-          : `${valueIndent}${wrapped[index]}`,
-      );
+      const line = wrapped[index];
+      if (index === 0) {
+        lines.push(field('text', line));
+      } else if (line === '') {
+        lines.push('');
+      } else {
+        lines.push(`${valueIndent}${line}`);
+      }
     }
   }
   return lines;
@@ -441,13 +425,7 @@ export function renderListText(result: ListResult): string {
 
   for (const row of result.results) {
     lines.push('');
-    lines.push(
-      ...renderResult(row, false, {
-        fulltext: true,
-        combinedQualifications: true,
-        labelWidth: LIST_FIELD_LABEL_WIDTH,
-      }),
-    );
+    lines.push(...renderResult(row, false));
   }
   return lines.join('\n');
 }

@@ -8,7 +8,7 @@ import {
   renderText,
   renderUrls,
   truncateSnippet,
-  wrapSnippet,
+  wrapText,
   type ListResult,
   type SearchResult,
 } from './render.ts';
@@ -111,44 +111,53 @@ test('hides the score and shows the hint in normal output', () => {
   const text = renderText(result(), { explain: false });
   assert.match(text, /Backend-utvecklare/);
   assert.match(text, /Acme AB/);
-  assert.match(text, /       link       https:\/\/apply\.test\/a/);
-  assert.doesNotMatch(text, /       apply      /);
-  assert.doesNotMatch(text, /       ad         /);
+  assert.match(text, /       link            https:\/\/apply\.test\/a/);
+  assert.doesNotMatch(text, /       apply           /);
+  assert.doesNotMatch(text, /       ad              /);
   assert.doesNotMatch(text, /https:\/\/example\.test\/a/);
-  assert.match(text, /       id         a/);
+  assert.match(text, /       id              a/);
   assert.match(text, /hint     Systemutvecklare \(SSYK 2512\)/);
   assert.doesNotMatch(text, /0\.712/);
 });
 
 test('prints each result field on its own row', () => {
   const text = renderText(result(), { explain: false });
-  assert.match(text, /^    1  title      Backend-utvecklare$/m);
-  assert.match(text, /       employer   Acme AB/);
-  assert.match(text, /       location   Stockholm/);
-  assert.match(text, /       type       Vanlig anställning/);
-  assert.match(text, /       posted     2026-12-10/);
-  assert.match(text, /       deadline   2027-01-09/);
+  assert.match(text, /^    1  title           Backend-utvecklare$/m);
+  assert.match(text, /       employer        Acme AB/);
+  assert.match(text, /       location        Stockholm/);
+  assert.match(text, /       type            Vanlig anställning/);
+  assert.match(text, /       posted          2026-12-10/);
+  assert.match(text, /       deadline        2027-01-09/);
   assert.doesNotMatch(text, /Acme AB · Stockholm/);
   assert.doesNotMatch(text, /Publicerad/);
 });
 
-test('renders fixed required, preferred and optional rows without shortening', () => {
+test('renders combined qualifications in required, preferred, optional order without labels', () => {
   const text = renderText(result(), { explain: false });
   assert.match(
     text,
-    /       required   3 års erfarenhet\n                  TypeScript, programmeringsspråk/,
+    /       qualifications  3 års erfarenhet\n                       TypeScript, programmeringsspråk\n                       Docker, container-plattform\n                       React/,
   );
-  assert.match(text, /       preferred  Docker, container-plattform/);
-  assert.match(text, /       optional   React/);
-  assert.match(text, /       required   unknown/);
-  assert.match(text, /       preferred  —/);
-  assert.match(text, /       optional   —/);
+  assert.match(text, /       qualifications  unknown/);
+  assert.doesNotMatch(text, /       required /);
+  assert.doesNotMatch(text, /       preferred /);
+  assert.doesNotMatch(text, /       optional /);
+
+  const empty = result({
+    results: [
+      {
+        ...result().results[0],
+        requirements: { required: [], preferred: [], optional: [] },
+      },
+    ],
+  });
+  assert.match(renderText(empty, { explain: false }), /       qualifications  —/);
 });
 
 test('shows scores, model and timings under --explain', () => {
   const text = renderText(result(), { explain: true });
   assert.match(text, /0\.712/);
-  assert.match(text, /^    1  0\.712  title      Backend-utvecklare$/m);
+  assert.match(text, /^    1  0\.712  title           Backend-utvecklare$/m);
   assert.match(text, /Xenova\/bge-m3 · 1024d · cuda/);
   assert.match(text, /timing   model 2\.1 s/);
   assert.match(text, /0\.61/);
@@ -187,21 +196,21 @@ test('shows one apply-first link with ad-page fallback', () => {
     ],
   });
   const text = renderText(same, { explain: false });
-  assert.match(text, /       link       https:\/\/example\.test\/a/);
-  assert.equal(text.match(/       link       /g)?.length, 1);
+  assert.match(text, /       link            https:\/\/example\.test\/a/);
+  assert.equal(text.match(/       link            /g)?.length, 1);
 
   const missing = result({
     results: [{ ...result().results[0], application_url: null }],
   });
   const missingText = renderText(missing, { explain: false });
-  assert.match(missingText, /       link       https:\/\/example\.test\/a/);
-  assert.equal(missingText.match(/       link       /g)?.length, 1);
+  assert.match(missingText, /       link            https:\/\/example\.test\/a/);
+  assert.equal(missingText.match(/       link            /g)?.length, 1);
 
   const none = result({
     results: [{ ...result().results[0], url: null, application_url: null }],
   });
   const noneText = renderText(none, { explain: false });
-  assert.doesNotMatch(noneText, /       link       /);
+  assert.doesNotMatch(noneText, /       link            /);
 });
 
 test('paginates ranks and the shown range', () => {
@@ -214,8 +223,8 @@ test('paginates ranks and the shown range', () => {
   });
   const text = renderText(page, { explain: false });
   assert.match(text, /3,394 candidates · 11–12 shown/);
-  assert.match(text, /   11  title      Backend-utvecklare/);
-  assert.match(text, /   12  title      Systemutvecklare/);
+  assert.match(text, /   11  title           Backend-utvecklare/);
+  assert.match(text, /   12  title           Systemutvecklare/);
   assert.doesNotMatch(text, /hint/);
   assert.match(renderText(page, { explain: true }), /hint/);
 });
@@ -228,11 +237,11 @@ test('keeps the title column aligned for wide ranks', () => {
     ],
   });
   const text = renderText(wide, { explain: false });
-  assert.match(text, /^  100  title      Backend-utvecklare$/m);
-  assert.match(text, /^12345  title      Systemutvecklare$/m);
+  assert.match(text, /^  100  title           Backend-utvecklare$/m);
+  assert.match(text, /^12345  title           Systemutvecklare$/m);
   const lines = text.split('\n');
-  const titleLine = lines.find((line) => line.includes('title      Backend-utvecklare'))!;
-  const employerLine = lines.find((line) => line.includes('employer   Acme AB'))!;
+  const titleLine = lines.find((line) => line.includes('title           Backend-utvecklare'))!;
+  const employerLine = lines.find((line) => line.includes('employer        Acme AB'))!;
   assert.equal(titleLine.indexOf('title'), employerLine.indexOf('employer'));
 });
 
@@ -320,35 +329,70 @@ test('renders skill and requirement filters', () => {
   assert.equal(json.query.includeUnknownRequirements, true);
 });
 
-test('wraps the snippet into a labeled 80-column block', () => {
+test('wraps the fallback snippet into a labeled 80-column block', () => {
   const sentence = Array.from(
     { length: 30 },
     (_, index) => `word${String(index).padStart(2, '0')}`,
   ).join(' ');
   const wrapped = result({
-    results: [{ ...result().results[0], snippet: sentence }],
+    results: [{ ...result().results[0], snippet: sentence, fulltext: null }],
   });
   const text = renderText(wrapped, { explain: false });
   const allLines = text.split('\n');
-  const start = allLines.findIndex((line) => /^       text       word\d\d/.test(line));
+  const start = allLines.findIndex((line) => /^       text            word\d\d/.test(line));
   assert.ok(start >= 0);
   const snippetLines = allLines.slice(start);
   assert.ok(snippetLines.length > 1);
   for (const [index, line] of snippetLines.entries()) {
     assert.ok(line.length <= 80, `line is ${line.length} columns: ${line}`);
     assert.ok(
-      index === 0 ? line.startsWith('       text       ') : line.startsWith('                  '),
+      index === 0
+        ? line.startsWith('       text            ')
+        : line.startsWith('                       '),
     );
   }
   assert.equal(
-    snippetLines.map((line) => line.slice(18)).join(' '),
+    snippetLines.map((line) => line.slice(23)).join(' '),
     truncateSnippet(sentence),
   );
-  assert.deepEqual(wrapSnippet('x'.repeat(160)), [
-    'x'.repeat(62),
-    'x'.repeat(62),
-    'x'.repeat(36),
+  assert.deepEqual(wrapText('x'.repeat(160)), [
+    'x'.repeat(57),
+    'x'.repeat(57),
+    'x'.repeat(46),
   ]);
+});
+
+test('preserves original line breaks and blank lines while wrapping long lines', () => {
+  const longLine = Array.from(
+    { length: 25 },
+    (_, index) => `word${String(index).padStart(2, '0')}`,
+  ).join(' ');
+  const fulltext = `First line.\n\n\n${longLine}\nSecond short line.`;
+  const content = result({
+    results: [
+      { ...result().results[0], fulltext },
+      { ...result().results[1], snippet: 'Fallback brief.', fulltext: null },
+    ],
+  });
+  const text = renderText(content, { explain: false });
+  const allLines = text.split('\n');
+  const start = allLines.indexOf('       text            First line.');
+  assert.ok(start >= 0);
+  const expectedWrapped = wrapText(longLine);
+  assert.ok(expectedWrapped.length > 1);
+  assert.deepEqual(allLines.slice(start, start + expectedWrapped.length + 6), [
+    '       text            First line.',
+    '',
+    '',
+    ...expectedWrapped.map((line) => `                       ${line}`),
+    '                       Second short line.',
+    '',
+    '    2  title           Systemutvecklare',
+  ]);
+  for (const line of expectedWrapped) {
+    assert.ok(`                       ${line}`.length <= 80);
+  }
+  assert.ok(text.includes('       text            Fallback brief.'));
 });
 
 test('renders a list view with metadata and the same result block', () => {
@@ -462,8 +506,8 @@ test('prints the full document text in the list text field without truncation', 
     result({ results: [{ ...result().results[0], snippet: 'Short brief.', fulltext }] }),
     { explain: false },
   );
-  assert.ok(searchText.includes('Short brief.'));
-  assert.ok(!searchText.includes('word119'));
+  assert.ok(searchText.includes('word119'));
+  assert.ok(!searchText.includes('Short brief.'));
 });
 
 test('truncates snippets at a word boundary', () => {

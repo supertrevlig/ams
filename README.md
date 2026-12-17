@@ -220,11 +220,16 @@ combines `preferred_items` with `preferred` skills, and `optional` lists
 `mentioned` skills. An empty array means extraction found nothing in that
 category.
 
-Each text result prints the ad id followed by three fixed rows:
-`required`, `preferred` and `optional`. `unknown` means the JSON null above;
-`—` means an empty array. Values keep their full labels without truncation and
-are printed one per row, with continuation rows aligned to the value column.
-Use the id with `show` for the full record.
+Each text result prints the ad id followed by one `qualifications` row ordered
+required, then preferred, then optional, without category labels and without
+duplicates. `unknown` means the JSON null above (any category unknown with no
+values); `—` means an empty set. Values keep their full labels without
+truncation and are printed one per row, with continuation rows aligned to the
+value column. The `text` row prints the full extracted document text from
+`ad_documents.text` without truncation, preserving original line breaks and
+blank lines while wrapping only lines wider than the value column; ads without
+full text fall back to the truncated brief snippet. Use the id with `show` for
+the full record.
 
 Search opens the database read-only and writes no `stage_runs` row. The model
 loads per invocation (a few seconds); `AMS_EMBED_DEVICE=cpu` works. Migration
@@ -256,19 +261,13 @@ first (`NULLS LAST`), tie-break `ad_id`, `--limit 10`, `--offset 0`.
 `--skill NAME` is repeatable with OR semantics, resolved through `skill_terms`
 exactly like `search`, including aliases and ambiguity errors.
 
-Text output prints a `list` metadata line, the candidate/range summary, and a
-per-ad block with global rank numbers, without score or hint. Instead of the
-separate `required`, `preferred` and `optional` rows used by `search`, list
-prints one `qualifications` row ordered required, then preferred, then optional,
-without category labels and without duplicates; `unknown` and `—` keep their
-meaning when there are no values. The `text` row prints the full extracted
-document text from `ad_documents.text`, wrapped without truncation; ads without
-full text fall back to the truncated brief snippet. `--json` emits
-`{ query, candidates, results }` where `query` carries `sort`, `live`, `deduped`,
-`skills`, `limit` and `offset`, and each result has the same fields as a search
-result (`score` is always `null`; the JSON `snippet` and `requirements` fields
-keep their search shape). `--urls` prints one apply-first URL per result in the
-same order.
+Text output prints a `list` metadata line, the candidate/range summary, and the
+same per-ad block as `search` with global rank numbers and without score or
+hint. `--json` emits `{ query, candidates, results }` where `query` carries
+`sort`, `live`, `deduped`, `skills`, `limit` and `offset`, and each result has
+the same fields as a search result (`score` is always `null`; the JSON `snippet`
+and `requirements` fields keep their search shape). `--urls` prints one
+apply-first URL per result in the same order.
 
 ## Show
 
